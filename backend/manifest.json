@@ -1,16 +1,34 @@
 {
-  "backend_mode": "WORKER_REQUIRED",
-  "implementation_status": "READY",
+  "name": "Playlist Analyzer",
+  "worker": "worker.mjs",
+  "contract": "shipsite.backend-manifest.v1",
+  "contracts": { "backend": "WORKER_REQUIRED" },
   "auth_methods": ["google"],
   "api_routes": [
-    { "path": "/api/pay/status", "method": "GET", "auth_required": false, "probe_safe": true },
-    { "path": "/api/contact", "method": "POST", "auth_required": false, "probe_safe": false },
-    { "path": "/api/analytics/config", "method": "GET", "auth_required": false, "probe_safe": true },
-    { "path": "/api/analytics/events", "method": "POST", "auth_required": false, "probe_safe": false }
+    { "method": "GET", "path": "/api/auth/config", "auth_required": false },
+    { "method": "GET", "path": "/api/auth/me", "auth_required": false },
+    { "method": "GET", "path": "/api/auth/google/start", "auth_required": false },
+    { "method": "GET", "path": "/api/auth/google/callback", "auth_required": false },
+    { "method": "GET", "path": "/api/auth/logout", "auth_required": false },
+    { "method": "GET", "path": "/api/pay/plan", "auth_required": false },
+    { "method": "GET", "path": "/api/pay/status", "auth_required": false },
+    { "method": "GET", "path": "/api/pay/checkout", "auth_required": false },
+    { "method": "POST", "path": "/api/pay/webhook", "auth_required": false },
+    { "method": "POST", "path": "/api/_site/contact", "auth_required": false },
+    { "method": "POST", "path": "/api/_site/events", "auth_required": false }
   ],
   "data_stores": [
-    { "id": "contact_messages", "binding": "DB", "type": "d1" },
-    { "id": "analytics_events", "binding": "DB", "type": "d1" }
+    "shipsite_sessions",
+    "shipsite_plans",
+    "contact_messages",
+    "analytics_events"
   ],
-  "notes": "Sign-in and checkout are deferred: the site launches free first (freeFirstLaunch). Sales are paused (publicSalesAllowed false), so /api/pay/status reports keysBound false with products [] and no checkout or webhook routes exist yet. Analytics events are written to the D1 analytics_events table when WRITES-AUTH is set, otherwise acknowledged without storage."
+  "migrations": ["migrations/0001_init.sql", "migrations/0002_sessions.sql"],
+  "secrets": [
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "PAYMENT_SECRET_KEY",
+    "PAYMENT_TEST_SECRET_KEY",
+    "PAYMENT_WEBHOOK_SECRET"
+  ]
 }

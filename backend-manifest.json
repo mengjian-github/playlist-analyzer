@@ -1,0 +1,167 @@
+{
+  "contract": "shipsite.backend-manifest.v1",
+  "backendMode": "WORKER_REQUIRED",
+  "auth_methods": ["google"],
+  "worker": "worker.mjs",
+  "implementation_status": "implemented",
+  "api_routes": [
+    {
+      "path": "/api/auth/config",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": true,
+      "responses": { "200": "auth_config" },
+      "sample": {
+        "request": "GET /api/auth/config",
+        "response": { "status": 200, "body": { "sign_in_ready": false } }
+      }
+    },
+    {
+      "path": "/api/auth/me",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": true,
+      "responses": { "200": "auth_me" },
+      "sample": {
+        "request": "GET /api/auth/me",
+        "response": { "status": 200, "body": { "signed_in": false, "email": null } }
+      }
+    },
+    {
+      "path": "/api/auth/google/start",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "302": "google_start", "409": "google_auth_not_configured" },
+      "sample": {
+        "request": "GET /api/auth/google/start",
+        "response": { "status": 409, "body": { "error": "google_auth_not_configured" } }
+      }
+    },
+    {
+      "path": "/api/auth/google/callback",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "302": "session_set" },
+      "sample": {
+        "request": "GET /api/auth/google/callback?code=…&state=…",
+        "response": { "status": 302, "body": null }
+      }
+    },
+    {
+      "path": "/api/auth/logout",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "302": "session_cleared" },
+      "sample": { "request": "GET /api/auth/logout", "response": { "status": 302, "body": null } }
+    },
+    {
+      "path": "/api/pay/plan",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": true,
+      "responses": { "200": "pay_plan" },
+      "sample": {
+        "request": "GET /api/pay/plan",
+        "response": {
+          "status": 200,
+          "body": { "tier": "free", "tracks_per_audit": 500, "audio_files_per_audit": 50, "audio_mb_per_audit": 200, "saved_workspaces": 0 }
+        }
+      }
+    },
+    {
+      "path": "/api/pay/status",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": true,
+      "responses": { "200": "pay_status" },
+      "sample": {
+        "request": "GET /api/pay/status",
+        "response": { "status": 200, "body": { "keysBound": false, "mode": "setup", "ready": false, "project": null, "products": {} } }
+      }
+    },
+    {
+      "path": "/api/pay/checkout",
+      "method": "GET",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "302": "hosted_checkout_or_sign_in", "503": "stripe_not_connected" },
+      "sample": {
+        "request": "GET /api/pay/checkout?plan=pro_monthly",
+        "response": { "status": 503, "body": { "error": "stripe_not_connected" } }
+      }
+    },
+    {
+      "path": "/api/pay/webhook",
+      "method": "POST",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "200": "webhook_acknowledged", "400": "invalid_signature" },
+      "sample": {
+        "request": "POST /api/pay/webhook",
+        "response": { "status": 400, "body": { "error": "invalid_signature" } }
+      }
+    },
+    {
+      "path": "/api/_site/contact",
+      "method": "POST",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "200": "contact_stored", "429": "rate_limited" },
+      "sample": {
+        "request": "POST /api/_site/contact",
+        "response": { "status": 200, "body": { "ok": true } }
+      }
+    },
+    {
+      "path": "/api/_site/events",
+      "method": "POST",
+      "auth_required": false,
+      "probe_safe": false,
+      "responses": { "202": "event_stored", "429": "rate_limited" },
+      "sample": {
+        "request": "POST /api/_site/events",
+        "response": { "status": 202, "body": { "ok": true } }
+      }
+    }
+  ],
+  "data_stores": [
+    {
+      "table": "shipsite_sessions",
+      "columns": ["id", "google_sub", "email", "created_at", "expires_at"],
+      "migration": "migrations/0002_sessions.sql"
+    },
+    {
+      "table": "shipsite_plans",
+      "columns": ["stripe_customer_id", "stripe_subscription_id", "tier", "status", "current_period_end"],
+      "migration": "migrations/0002_sessions.sql"
+    },
+    {
+      "table": "contact_messages",
+      "columns": ["id", "name", "email", "message", "received_at", "user_agent", "referer", "ip", "country"],
+      "migration": "migrations/0001_init.sql"
+    },
+    {
+      "table": "analytics_events",
+      "columns": ["id", "name", "props", "route", "session", "received_at"],
+      "migration": "migrations/0001_init.sql"
+    }
+  ],
+  "migrations": ["migrations/0001_init.sql", "migrations/0002_sessions.sql"],
+  "secret_names": [
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "PAYMENT_SECRET_KEY",
+    "PAYMENT_TEST_SECRET_KEY",
+    "PAYMENT_WEBHOOK_SECRET"
+  ],
+  "new_services": [],
+  "external_hosts": [],
+  "acceptance_tests": [
+    "GET /api/auth/config answers sign_in_ready=false with no key",
+    "GET /api/pay/plan answers free-tier limits to any caller",
+    "POST /api/_site/contact stores a message and answers 429 past the site rate limit"
+  ]
+}

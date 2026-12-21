@@ -67,7 +67,14 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   return (
     <header className="ss-header">
       <Container className="ss-header-row">
-        <Brand name={config.brand.name} logo={config.brand.logo ?? undefined} />
+        <Brand
+          name={config.brandName}
+          logo={
+            config.brandLogo ? (
+              <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+            ) : undefined
+          }
+        />
         <nav className="ss-nav" aria-label={ui.navLabel}>
           {links.map((item) => (
             <NavLink key={item.href} item={item} currentPath={activePath} />
