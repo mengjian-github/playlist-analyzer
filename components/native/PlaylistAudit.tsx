@@ -27,9 +27,9 @@ import {
   LimitCard,
   OfferCard,
   PaywallMoments,
-  usePaywallSession,
   WaitCompare,
 } from "@/components/Paywall";
+import { usePaywallSession } from "@/components/native/PageParts";
 import { track } from "@/lib/shipsite-events";
 
 type Props = { t: UiStrings; language?: string };

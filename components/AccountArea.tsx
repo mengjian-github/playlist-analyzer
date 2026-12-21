@@ -22,7 +22,7 @@
 // home page when the request is a browser navigation (a form post or link, an Accept for text/html, no fetch
 // marker), so signing out never leaves a raw {"ok":true} page on screen; a fetch keeps the JSON answer.
 
-[read earlier in this turn and set aside: the old_text you sent to edit_file, 106 characters. read_output("t1.51.args") reads it again, and read_file reads a file as it is now]
+// (no imports: free-first, the account store below keeps the starter's shape)
 
 export type AccountUser = { email: string; name: string | null; picture: string | null };
 export type Account =

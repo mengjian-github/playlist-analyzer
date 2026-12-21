@@ -24,7 +24,7 @@ export default function AnalyzePage({ content }: Props) {
         <div className="plm-hero">
           <p className="ss-eyebrow">{content.eyebrow ?? "Playlist Analyzer"}</p>
           <h1 className="ss-h1">{content.h1}</h1>
-          {content.heroText && <p className="ss-lede">{content.heroText}</p>}
+          {content.heroText && <p className="ss-lede">{renderCopy(content.heroText)}</p>}
           {ctas.length > 0 && (
             <div className="ss-hero-actions">
               {ctas.map((cta) => (
@@ -75,4 +75,22 @@ export default function AnalyzePage({ content }: Props) {
       )}
     </main>
   );
+}
+
+
+function renderCopy(value: string) {
+  const text = String(value ?? "");
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return chunks.map((chunk, index) => {
+    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
+    if (bold) return <strong key={index}>{bold[1]}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
+    if (!link) return chunk;
+    const label = link[1];
+    const href = link[2];
+    if (href.startsWith("https://")) {
+      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
+    }
+    return <a key={index} href={href} data-prose-link="">{label}</a>;
+  });
 }

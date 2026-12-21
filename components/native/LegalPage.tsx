@@ -46,7 +46,7 @@ export function LegalPage({ content }: LegalPageProps) {
                 {faq.map((item) => (
                   <div key={item.question} className="ss-faq-item">
                     <dt>{item.question}</dt>
-                    <dd>{item.answer}</dd>
+                    <dd>{renderCopy(item.answer)}</dd>
                   </div>
                 ))}
               </dl>
@@ -64,4 +64,22 @@ export function LegalPage({ content }: LegalPageProps) {
       <SiteFooter />
     </>
   );
+}
+
+
+function renderCopy(value: string) {
+  const text = String(value ?? "");
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return chunks.map((chunk, index) => {
+    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
+    if (bold) return <strong key={index}>{bold[1]}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
+    if (!link) return chunk;
+    const label = link[1];
+    const href = link[2];
+    if (href.startsWith("https://")) {
+      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
+    }
+    return <a key={index} href={href} data-prose-link="">{label}</a>;
+  });
 }
