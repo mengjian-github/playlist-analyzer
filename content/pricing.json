@@ -1,0 +1,184 @@
+{
+  "title": "Pricing — Playlist Analyzer Pro",
+  "description": "Playlist Analyzer Pro plans: $6 a month or $60 a year for 5,000 tracks and 300 audio files per audit, saved projects, larger file limits. Cancel anytime.",
+  "h1": "Playlist Analyzer Pro pricing",
+  "heroText": "Playlist Analyzer is free to use, anonymous and local. Pro is for people who audit much larger playlists and want their work saved: pick a plan below, and cancel whenever you like.",
+  "ctas": [
+    {
+      "label": "Start your audit",
+      "href": "/analyze/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Every plan uses the same local analysis — the audit you can try free on the [analyze page](/analyze/). Pro raises the audit size and keeps your projects.",
+      "items": [
+        {
+          "title": "Free",
+          "body": "$0. The full audit in your browser: duplicates, missing metadata, artist distribution, BPM, key and energy curve, safe CSV export. Anonymous, no sign-up."
+        },
+        {
+          "title": "Pro — $6 a month",
+          "body": "5,000 tracks per audit, 300 audio files per audit, up to 2,000 MB of audio, and 20 saved projects. The full audit, sized for big libraries."
+        },
+        {
+          "title": "Pro yearly — $5 a month equivalent",
+          "body": "Same limits as monthly Pro, billed $60 a year. Save 17% against paying monthly."
+        }
+      ]
+    },
+    {
+      "id": "faq",
+      "title": "Billing questions",
+      "body": "The billing basics, answered plainly. Anything the terms of use own is linked from the answer, not restated here.",
+      "items": [
+        {
+          "title": "What if a charge looks wrong?",
+          "body": "Write to us through the [contact page](/contact/) with the date and amount, and we will look into it. Refund details sit in the [terms of use](/terms/)."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What the plans differ in",
+      "body": "Only size and saved work separate the tiers; the analysis itself is identical, as you can check yourself in a free audit on the [analyze page](/analyze/).",
+      "table": {
+        "caption": "Plan comparison",
+        "columns": [
+          "What differs",
+          "Free",
+          "Pro monthly",
+          "Pro yearly"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Price",
+              "$0",
+              "$6 per month",
+              "$5 per month equivalent, billed $60 yearly"
+            ],
+            "status": "working",
+            "recordKey": "plan-price"
+          },
+          {
+            "cells": [
+              "Tracks per audit",
+              "Free audit size",
+              "5,000",
+              "5,000"
+            ],
+            "status": "working",
+            "recordKey": "plan-tracks"
+          },
+          {
+            "cells": [
+              "Audio files per audit",
+              "Free audit size",
+              "300",
+              "300"
+            ],
+            "status": "working",
+            "recordKey": "plan-audio"
+          },
+          {
+            "cells": [
+              "Maximum audio size",
+              "Free audit size",
+              "2,000 MB",
+              "2,000 MB"
+            ],
+            "status": "working",
+            "recordKey": "plan-mb"
+          },
+          {
+            "cells": [
+              "Saved projects",
+              "Not available",
+              "20",
+              "20"
+            ],
+            "status": "working",
+            "recordKey": "plan-projects"
+          }
+        ],
+        "lastCheckedAt": "2026-12-22"
+      }
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Playlist Analyzer Pro",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "6.00",
+            "priceCurrency": "USD",
+            "url": "https://playlist-analyzer.net/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro yearly",
+            "price": "60.00",
+            "priceCurrency": "USD",
+            "url": "https://playlist-analyzer.net/pricing/"
+          }
+        ],
+        "url": "https://playlist-analyzer.net/pricing/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I switch between monthly and yearly?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The yearly plan is the same Pro billed $60 a year, about $5 a month."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Cancel any time from your account; you keep access until the end of the period you paid for."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if a charge looks wrong?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Write through the contact page with the date and amount."
+            }
+          }
+        ]
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Playlist Analyzer",
+            "item": "https://playlist-analyzer.net/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Pricing",
+            "item": "https://playlist-analyzer.net/pricing/"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Terms of Use — Playlist Analyzer",
+  "description": "The terms for using Playlist Analyzer: what the tool provides, how your files are treated, and the limits of the service. Read before you import anything.",
+  "h1": "Playlist Analyzer terms of use",
+  "heroText": "These terms cover the free audit tools and the optional Pro plan on Playlist Analyzer. Using the site means you accept them.",
+  "ctas": [
+    {
+      "label": "Analyze a playlist",
+      "href": "/analyze/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "using-the-tool",
+      "title": "Using the tool",
+      "body": "The audit tools are provided as they are, free to use for any lawful purpose.",
+      "items": [
+        {
+          "title": "Results are estimates",
+          "body": "BPM detection, the musical key of an audio file and Camelot compatibility are estimates produced by audio analysis, not certified measurements. Check a result before you rely on it for a live set."
+        },
+        {
+          "title": "Duplicate flags need review",
+          "body": "The tool flags duplicate titles and missing metadata for review. A flag is a prompt to look, not a verdict: two tracks may share a title legitimately."
+        },
+        {
+          "title": "No account needed for free use",
+          "body": "The free tools run anonymously in your browser. Only the optional Pro plan uses an account, under the same terms."
+        }
+      ]
+    },
+    {
+      "id": "your-content",
+      "title": "Your files and your rights",
+      "body": "You keep every right to the files you import, and so does every rights holder in them.",
+      "items": [
+        {
+          "title": "Nothing leaves your browser",
+          "body": "Playlist CSV files, Spotify export JSON and local files are parsed and analyzed on your device. The site does not receive, store or publish them."
+        },
+        {
+          "title": "You are responsible for what you import",
+          "body": "Only import files you have the right to hold and analyze. The tool reports on files; it does not license, distribute or clear them."
+        },
+        {
+          "title": "Exported results are yours",
+          "body": "A CSV export or printable report built from your own audit is yours to keep, edit and share."
+        }
+      ]
+    },
+    {
+      "id": "independence-and-trademarks",
+      "title": "Independence and trademarks",
+      "body": "Playlist Analyzer is an independent site run by its owner. It is not affiliated with, endorsed by or connected to Spotify or any other platform or vendor named on the site. Those names appear only to describe file formats and inputs the tool actually supports."
+    },
+    {
+      "id": "limits-and-liability",
+      "title": "Limits and liability",
+      "body": "The site is provided without warranty of any kind. To the extent the law allows, its owner is not liable for losses that come from using the results, from files you import, or from the site being unavailable. Nothing here limits liability that cannot be limited by law."
+    },
+    {
+      "id": "changes",
+      "title": "Changes to these terms",
+      "body": "These terms may be updated as the tool changes. The version on this page is the one that applies to your visit."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Terms of Use — Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/terms/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Playlist Analyzer",
+      "url": "https://playlist-analyzer.net/"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "title": "Contact — Playlist Analyzer",
+  "description": "Reach Playlist Analyzer through the message form: a result that looks wrong, a missing feature, a Pro billing question, or a privacy request. Say what to include.",
+  "h1": "Contact Playlist Analyzer",
+  "heroText": "Playlist Analyzer is an independent site run by its owner, and the form on this page is the way to reach them. Write in English, include the details listed for your subject, and you will get a reply.",
+  "ctas": [
+    {
+      "label": "Analyze a playlist",
+      "href": "/analyze/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "Each kind of message needs different details. Include yours so the answer can be specific.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Say which audit it was and what you expected. For a flagged duplicate or an odd artist distribution, paste the row or the playlist CSV lines involved; for a wrong BPM or musical key, name the file's format. Your file itself never left your browser, so describe it rather than sending it."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Say what you tried to do and where you got stuck. Requests that several visitors make are the ones most likely to be built."
+        },
+        {
+          "title": "A Pro billing question",
+          "body": "Include the email on the account and roughly when you paid. See [what each plan includes](/pricing/) first — price and limits are listed there."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Include the account email. Free audits run on local files in your own browser, so there is nothing on the site's server to delete for anonymous use; requests concern Pro account data."
+        }
+      ]
+    },
+    {
+      "id": "what-we-cannot-help-with",
+      "title": "What the site cannot help with",
+      "body": "The tool audits files on your device. That scope sets what support can and cannot do.",
+      "items": [
+        {
+          "title": "Spotify accounts and streaming",
+          "body": "The site has no access to any streaming account and no remote data. Account, playlist or playback problems go to the platform's own support."
+        },
+        {
+          "title": "Recovering an upload",
+          "body": "Nothing you analyze is uploaded anywhere, so nothing can be recovered from the site if your browser tab closes. Save a CSV export of important results."
+        },
+        {
+          "title": "Copyright or licensing advice",
+          "body": "The audit reports on your files; it does not clear rights or advise on licensing."
+        }
+      ]
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Contact — Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/contact/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Playlist Analyzer",
+      "url": "https://playlist-analyzer.net/"
+    }
+  }
+}
