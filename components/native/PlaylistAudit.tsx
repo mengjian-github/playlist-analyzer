@@ -244,7 +244,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         className="ss-tool"
         data-capability="playlist-audit"
         data-operation="audit"
-        data-state={working ? "working" : report ? "result" : error ? "error" : "idle"}
+        data-state={working ? "working" : report ? "success" : error ? "error" : "idle"}
         id="tool"
       >
         <div onDragOver={event => event.preventDefault()} onDrop={event => {
@@ -288,6 +288,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           onClick={start}
           disabled={!ready}
           aria-busy={working}
+          data-jtbd-action="audit"
         >
           {primaryLabel}
         </PrimaryAction>
@@ -335,7 +336,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           </div>
         )}
         {report && (
-          <div ref={resultRef} className="ss-result" data-testid="tool-result">
+          <div ref={resultRef} className="ss-result" data-testid="tool-result" data-tool-output>
             <h3 className="ss-result-title">{ui.toolResultTitle}</h3>
             <dl className="ss-summary">
               <div>
