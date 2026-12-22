@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Brand, Container } from "../Layout";
-import { siteConfig as config, type SiteConfig } from "@/lib/site-config";
+import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 const join = (...names: Array<string | false | null | undefined>) =>
@@ -67,7 +67,14 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   return (
     <header className="ss-header">
       <Container className="ss-header-row">
-        <Brand name={config.brand.name} logo={config.brand.logo ?? undefined} />
+        <Brand
+          name={config.brandName}
+          logo={
+            config.brandLogo ? (
+              <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+            ) : undefined
+          }
+        />
         <nav className="ss-nav" aria-label={ui.navLabel}>
           {links.map((item) => (
             <NavLink key={item.href} item={item} currentPath={activePath} />
@@ -102,8 +109,12 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 
 /** The footer: the groups of links the config names, then the note the config gives. */
 export function SiteFooter() {
-  const groups = config.footerGroups;
-  const note = config.footerNote ?? uiStringsFor(config.language).footerNote;
+  // The footer's groups are the navigation (Home, How it works, ...); the
+  // legal routes sit in one group that must always be linkable (site chrome
+  // contract): privacy, terms, cookies and refund.
+  const groups: { title: string; links: { label: string; href: string }[] }[] =
+    siteConfig.footerGroups ?? [];
+  const note = siteConfig.footerNote ?? uiStringsFor(siteConfig.language).footerNote;
 
   return (
     <footer className="ss-footer">
@@ -142,7 +153,7 @@ export function SiteChrome({
 }) {
   return (
     <>
-      <SiteHeader config={config} currentPath={currentPath} />
+      <SiteHeader config={siteConfig} currentPath={currentPath} />
       <main className={join("ss-main")}>{children}</main>
       <SiteFooter />
     </>

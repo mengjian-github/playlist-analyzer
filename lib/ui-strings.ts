@@ -112,6 +112,26 @@ const primary = {
   limitWorkaround: "Trim the file and run it again, or go Pro for {paid} a time.",
 } satisfies Record<string, string>;
 
+/** Strings the tool uses on top of `primary`: file-list chrome, free-plan
+ * labels, the summary's own words and the unknown-error line. */
+const extraCopy = {
+  filesRemove: "Remove",
+  filesLabel: "Selected files",
+  dropLabel: "Playlist files",
+  dropHint: "or drop them here",
+  audioHintLabel: "Audio files",
+  tierPaidName: "Pro",
+  tierUnlimitedLabel: "unlimited",
+  waitFreeLabel: "Free plan",
+  waitPaidLabel: "Pro plan",
+  waitDismiss: "Continue on the free plan",
+  summaryPlaylists: "Playlists",
+  summaryTracks: "Tracks",
+  summaryDuplicates: "Duplicates",
+  summaryMissing: "Missing fields",
+  toolErrorUnknown: "The audit did not finish. Your files stay on this page — try again.",
+} satisfies Record<string, string>;
+
 /** The offer every paywall card carries: the entry plan's checkout. */
 const offerCopy = {
   button: "Go Pro for $6/month",
@@ -124,7 +144,7 @@ const offerCopy = {
 } as const;
 
 export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string> & { offer: typeof offerCopy };
+export type UiStrings = Record<UiStringKey, string> & { offer: typeof offerCopy } & typeof extraCopy;
 
 /** Each secondary language, keyed by its locale code ("es", "pt"). Written
  * for that market, not translated word for word: its examples, units and
@@ -137,7 +157,7 @@ export function uiStringsFor(language: string): UiStrings {
   const code = (language || "").trim().toLowerCase();
   const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
   const { offer, ...flat } = own;
-  return { ...primary, ...flat, offer: { ...offerCopy, ...offer } } as UiStrings;
+  return { ...primary, ...extraCopy, ...flat, offer: { ...offerCopy, ...offer } } as UiStrings;
 }
 
 /** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */

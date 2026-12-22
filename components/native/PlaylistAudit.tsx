@@ -11,7 +11,7 @@ import {
   csvCell,
   formatDuration,
   type AuditInput,
-  type AuditProgress,
+  type JobProgress,
   type AuditReport,
   type JobStage,
 } from "@/lib/audit";
@@ -27,9 +27,9 @@ import {
   LimitCard,
   OfferCard,
   PaywallMoments,
-  usePaywallSession,
   WaitCompare,
 } from "@/components/Paywall";
+import { usePaywallSession } from "@/components/native/PageParts";
 import { track } from "@/lib/shipsite-events";
 
 type Props = { t: UiStrings; language?: string };
@@ -43,7 +43,6 @@ const STAGE_KEY: Record<JobStage, keyof UiStrings> = {
 };
 
 const FREE = pricingContract.free;
-const MAX_MB = pricingContract.free.maxAudioMb ?? 50;
 
 export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [files, setFiles] = useState<File[]>([]);
@@ -106,7 +105,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         bytes: file.size,
         blob: file,
       }));
-      const out = await auditFiles(inputs, (p: AuditProgress) => {
+      const out = await auditFiles(inputs, (p: JobProgress) => {
         if (controller.signal.aborted || attemptRef.current !== attempt) return;
         setStage(p.stage);
         setProgress({ stage: p.stage, done: p.done, total: p.total });
@@ -135,12 +134,18 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
 
   const totals = useMemo(() => {
     if (!report) return null;
+    // Totals come from what the audit actually reports: per playlist, not from
+    // fields the report shape does not carry.
+    const rows = report.playlists.reduce((n, p) => n + p.rows.length, 0);
+    const duplicates = report.playlists.reduce((n, p) => n + p.duplicates.length, 0);
+    const missing = report.playlists.reduce((n, p) => n + p.missing.length, 0);
+    const seconds = report.playlists.reduce((n, p) => n + p.totalKnownSeconds, 0);
     return {
-      tracks: report.rows.length,
+      tracks: rows,
       playlists: report.playlists.length,
-      duplicates: report.duplicates.length + report.sameTitleOtherArtists.length,
-      missing: report.missing.length,
-      seconds: report.totalKnownSeconds,
+      duplicates,
+      missing,
+      seconds,
     };
   }, [report]);
 
@@ -157,22 +162,19 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const downloadCsv = useCallback(() => {
     if (!report) return;
     const rows: string[] = ["block,detail,value"];
-    for (const d of report.duplicates) rows.push(`duplicate,${csvCell(d.track)},${d.count}`);
-    for (const d of report.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.track)},${d.count}`);
-    for (const m of report.missing) rows.push(`missing,${csvCell(m.field)},${m.missingCount} of ${m.total}`);
     for (const p of report.playlists) {
-      rows.push(`playlist,${csvCell(p.name)},${p.tracks} tracks`);
-      rows.push(`duration,${csvCell(p.name)},${formatDuration(p.seconds)}`);
-      if (p.bpm) rows.push(`bpm,${csvCell(p.name)},${p.bpm}`);
-      if (p.key) rows.push(`key,${csvCell(p.name)},${p.key}`);
+      for (const d of p.duplicates) rows.push(`duplicate,${csvCell(d.title)},${d.count}`);
+      for (const d of p.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.title)},${d.count}`);
+      for (const m of p.missing) rows.push(`missing,${csvCell(m.field)},row ${m.row} (${m.value || "—"})`);
+      rows.push(`playlist,${csvCell(p.source)},${p.rows.length} tracks`);
+      rows.push(`duration,${csvCell(p.source)},${formatDuration(p.totalKnownSeconds)}`);
+      for (const a of p.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
     }
     for (const a of report.audio) {
-      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds)}`);
+      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds ?? 0)}`);
       if (a.bpm) rows.push(`bpm,${csvCell(a.name)},${a.bpm}`);
       if (a.key) rows.push(`key,${csvCell(a.name)},${a.key}`);
-      rows.push(`energy,${csvCell(a.name)},${a.energy.toFixed(2)}`);
     }
-    for (const a of report.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -193,8 +195,10 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       lines.push(`${ui.summaryMissing}: ${totals.missing}`);
       lines.push(`${ui.toolTotal}: ${formatDuration(totals.seconds)}`);
     }
-    for (const d of report.duplicates) lines.push(`${ui.toolDuplicates}: ${d.track} (${d.count})`);
-    for (const m of report.missing) lines.push(`${ui.toolMissing}: ${m.field} (${m.missingCount}/${m.total})`);
+    for (const p of report.playlists) {
+      for (const d of p.duplicates) lines.push(`${ui.toolDuplicates}: ${d.title} (${d.count})`);
+      for (const m of p.missing) lines.push(`${ui.toolMissing}: ${m.field} (row ${m.row})`);
+    }
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
       setCopied(true);
@@ -217,8 +221,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       }
       limit={
         limitHit === "audio"
-          ? { free: FREE.audioFiles, paid: tier === "free" ? 300 : null, unit: "audio files" }
-          : { free: FREE.tracks, paid: tier === "free" ? 5000 : null, unit: "tracks" }
+          ? { free: FREE.audioFiles, paid: 300, unit: "audio files" }
+          : { free: FREE.tracks, paid: 5000, unit: "tracks" }
       }
       freeLabel={ui.limitFreeLine.replace("{picked}", String(files.length)).replace("{free}", String(FREE.audioFiles))}
       paidLabel={ui.tierPaidName}
@@ -353,25 +357,28 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             <p className="ss-result-total">
               {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
             </p>
-            {report.duplicates.length > 0 && (
+            {report.playlists.some((p) => p.duplicates.length > 0) && (
               <section className="ss-block">
                 <h4>{ui.toolDuplicates}</h4>
                 <ul>
-                  {report.duplicates.slice(0, 20).map((d, i) => (
-                    <li key={i}>
-                      {d.track} — {d.count}×
-                    </li>
-                  ))}
+                  {report.playlists
+                    .flatMap((p) => p.duplicates)
+                    .slice(0, 20)
+                    .map((d, i) => (
+                      <li key={i}>
+                        {d.title} — {d.count}×
+                      </li>
+                    ))}
                 </ul>
               </section>
             )}
-            {report.missing.length > 0 && (
+            {report.playlists.some((p) => p.missing.length > 0) && (
               <section className="ss-block">
                 <h4>{ui.toolMissing}</h4>
                 <ul>
-                  {report.missing.map((m, i) => (
+                  {report.playlists.flatMap((p) => p.missing).map((m, i) => (
                     <li key={i}>
-                      {m.field}: {m.missingCount} of {m.total}
+                      {m.field} (row {m.row}): {m.value || "—"}
                     </li>
                   ))}
                 </ul>
@@ -394,11 +401,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                     <tbody>
                       {report.playlists.map((p, i) => (
                         <tr key={i}>
-                          <td>{p.name}</td>
-                          <td>{p.tracks}</td>
-                          <td>{formatDuration(p.seconds)}</td>
-                          <td>{p.bpm ? `${p.bpm}` : "—"}</td>
-                          <td>{p.key ?? "—"}</td>
+                          <td>{p.source}</td>
+                          <td>{p.rows.length}</td>
+                          <td>{formatDuration(p.totalKnownSeconds)}</td>
+                          <td>—</td>
+                          <td>—</td>
                         </tr>
                       ))}
                     </tbody>

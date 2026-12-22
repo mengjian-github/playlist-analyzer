@@ -11,12 +11,12 @@
 import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Plans, Faq, Closing } from "@/components/Layout";
-import { PageParts } from "@/components/native/PageParts";
-import type { ContentPage } from "@/lib/content";
+import type { PageContent } from "@/lib/content";
+import { siteConfig } from "@/lib/site-config";
 
 type Props = {
   route?: string;
-  content: ContentPage;
+  content: PageContent;
   config: { language?: string };
 };
 
@@ -43,6 +43,7 @@ type TierLike = {
 };
 
 type TableLike = { headers?: string[]; rows?: string[][] };
+type FaqLike = { question?: string; answer?: string; key?: string }[];
 
 export default function PricingPage({ content, config }: Props) {
   const [status, setStatus] = useState<PayStatus | null>(null);
@@ -65,7 +66,7 @@ export default function PricingPage({ content, config }: Props) {
   const selling = status?.keysBound === true && (status?.mode === "live" || status?.mode === "test");
   const tiers = (content.tiers ?? []) as TierLike[];
   const table = content.table as TableLike | undefined;
-  const faq = content.faq ?? [];
+  const faq = (content.faq ?? []) as FaqLike;
 
   // The prices the page states, and the prices the Worker would charge. The
   // page never invents a price id; when the two disagree it says so rather
@@ -84,14 +85,13 @@ export default function PricingPage({ content, config }: Props) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} currentPath="/pricing/" />
       <main id="main" className="ss-page ss-pricing">
         <HeroTool
-          eyebrow={content.eyebrow}
           title={content.h1}
           lead={content.heroText}
           id="plans"
-          actions={content.ctas?.map((cta) => ({ label: cta.label, href: cta.href ?? "#plans" }))}
+          actions={(content.ctas ?? []).map((cta) => ({ label: cta.label, href: cta.href ?? "#plans" }))}
         >
           {table ? (
             <div className="ss-scroll">
@@ -120,31 +120,33 @@ export default function PricingPage({ content, config }: Props) {
         </HeroTool>
 
         {tiers.length > 0 ? (
-          <Section id="plans" title="Plans" tone="alt">
+          <Section id="plans" title="Plans" band={true}>
             <Plans
-              tiers={tiers.map((tier, i) => ({
-                id: tier.id ?? `tier-${i}`,
-                name: tier.name ?? "",
-                price: tier.price === undefined ? undefined : String(tier.price),
-                period: tier.period,
-                recommended: tier.recommended,
-                badge: tier.badge ?? tier.note,
-                features: tier.features ?? (tier.featuresText ? [tier.featuresText] : tier.detail ? [tier.detail] : []),
-                cta: { label: tier.cta ?? (selling ? "Start" : "Coming soon"), href: "#plans" },
-              }))}
-              note={
-                selling
-                  ? mismatch
-                    ? "The prices above are this page's own plan copy. Connect billing before publishing them — the Worker reports a different amount."
-                    : "Prices in USD, billed for the period shown. Cancel anytime."
-                  : "Payments are not connected on this build yet, so nothing can be bought today. Free use stays open."
-              }
-            />
+              periods={{ month: content.billing?.monthly ?? "month", year: content.billing?.annual ?? "year" }}
+            >
+              {tiers.map((tier, i) => (
+                <PlanCard
+                  key={tier.id ?? `tier-${i}`}
+                  id={tier.id ?? `tier-${i}`}
+                  name={tier.name ?? ""}
+                  price={tier.price === undefined ? undefined : String(tier.price)}
+                  period={tier.period}
+                  currency={tier.currency}
+                  recommended={tier.recommended === true}
+                  badge={tier.badge ?? tier.note}
+                  features={tier.features ?? (tier.featuresText ? [tier.featuresText] : tier.detail ? [tier.detail] : [])}
+                  cta={{
+                    label: tier.cta ?? (selling ? "Start" : "Coming soon"),
+                    href: "#plans",
+                  }}
+                />
+              ))}
+            </Plans>
           </Section>
         ) : null}
 
         {table ? (
-          <Section id="compare" title="Compare" >
+          <Section id="compare" title="Compare" band={false}>
             <div className="ss-scroll">
               <table className="ss-table">
                 <thead>
@@ -171,20 +173,78 @@ export default function PricingPage({ content, config }: Props) {
         ) : null}
 
         {faq.length > 0 ? (
-          <Section id="faq" title={content.faqTitle ?? "Questions"}>
-            <Faq items={faq} />
+          <Section id="faq" title="FAQ" band={true}>
+            <Faq items={faq.map((item) => ({ question: item.question ?? "", answer: item.answer ?? "" }))} />
           </Section>
         ) : null}
 
-        {content.closing ? (
-          <Closing
-            title={content.closing.title}
-            body={content.closing.body}
-            action={{ label: content.closing.cta, href: content.closing.href ?? "/" }}
-          />
-        ) : null}
+        <Closing
+          id="pricing-close"
+          title={content.h2 ?? content.h1}
+          line={content.lead ?? content.heroText ?? ""}
+          action={
+            <a className="ss-btn ss-btn-primary" href="/">
+              {content.ctas?.[0]?.label ?? "Open the analyzer"}
+            </a>
+          }
+        />
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+/** One plan card inside the kit's Plans row. */
+function PlanCard({
+  id,
+  name,
+  price,
+  period,
+  currency,
+  recommended,
+  badge,
+  features,
+  cta,
+}: {
+  id: string;
+  name: string;
+  price?: string;
+  period?: string;
+  currency?: string;
+  recommended: boolean;
+  badge?: string;
+  features: string[];
+  cta: { label: string; href: string };
+}) {
+  return (
+    <div
+      id={id}
+      className={`ss-plan${recommended ? " ss-plan-recommended" : ""}`}
+      data-tier={id}
+    >
+      {badge ? <span className="ss-plan-badge">{badge}</span> : null}
+      <h3 className="ss-plan-name">{name}</h3>
+      <p className="ss-plan-price">
+        {price ? (
+          <>
+            <span className="ss-plan-amount">
+              {currency ? `${currency} ` : ""}
+              {price}
+            </span>
+            {period ? <span className="ss-plan-period"> / {period}</span> : null}
+          </>
+        ) : (
+          <span className="ss-plan-amount">—</span>
+        )}
+      </p>
+      <ul className="ss-plan-features">
+        {features.map((feature, i) => (
+          <li key={i}>{feature}</li>
+        ))}
+      </ul>
+      <a className="ss-btn ss-btn-secondary" href={cta.href}>
+        {cta.label}
+      </a>
+    </div>
   );
 }

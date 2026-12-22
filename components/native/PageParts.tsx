@@ -65,7 +65,28 @@ export function ContentSection({ block, index }: { block: SectionBlock; index: n
   );
 }
 
-export function ContentSections({ sections }: { sections?: SectionBlock[] }) {
+/** The frozen copy's own section shape, for pages that compose it themselves. */
+export type PageSection = PageContent["sections"][number];
+
+export function ContentSection({ section }: { section: PageSection }) {
+  const items = section.items ?? [];
+  return (
+    <>
+      {section.body ? <p className="ss-body">{section.body}</p> : null}
+      {items.length > 0 ? (
+        <ul className="ss-list">
+          {items.map((item, index) => (
+            <li key={item.title ?? index}>
+              {item.title ? <strong>{item.title}</strong> : null} {item.body}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
+export function ContentSections({ sections }: { sections?: PageSection[] }) {
   return (
     <>
       {(sections ?? []).map((block, index) => (
