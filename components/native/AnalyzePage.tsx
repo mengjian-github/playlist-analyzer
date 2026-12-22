@@ -8,7 +8,7 @@ type Props = {
 };
 
 function Body({ text }: { text: string }) {
-  return <p className="ss-prose">{text}</p>;
+  return <p className="ss-prose">{renderCopy(text)}</p>;
 }
 
 /** The analyze page: the frozen copy's own sections, in their order, from

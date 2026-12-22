@@ -37,7 +37,7 @@ function BlockSection({ block, index }: { block: SectionBlock; index: number }) 
         <h2 className="ss-h2" id={block.id ? `${block.id}-title` : undefined}>
           {block.title}
         </h2>
-        {block.body && <p className="ss-body">{block.body}</p>}
+        {block.body && <p>{renderCopy(block.body)}</p>}
         {block.items && block.items.length > 0 && (
           <ul className="ss-list">
             {block.items.map((item, i) =>
@@ -72,7 +72,7 @@ export function ContentSection({ section }: { section: PageSection }) {
   const items = section.items ?? [];
   return (
     <>
-      {section.body ? <p className="ss-body">{renderCopy(section.body)}</p> : null}
+      {section.body ? <p>{renderCopy(section.body)}</p> : null}
       {items.length > 0 ? (
         <ul className="ss-list">
           {items.map((item, index) => (

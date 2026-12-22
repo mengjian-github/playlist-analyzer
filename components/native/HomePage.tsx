@@ -103,7 +103,7 @@ export default function HomePage({ content, config }: Props) {
                   return (
                     <div key={i} className="ss-faq-item">
                       <dt>{q}</dt>
-                      <dd>{a}</dd>
+                      <dd>{renderCopy(a)}</dd>
                     </div>
                   );
                 })}

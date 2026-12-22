@@ -412,6 +412,11 @@ async function handleApi(request, env) {
   const origin = url.origin;
   const ip = clientIp(request);
 
+  // ---- health ----
+  if (path === "/api/health" && method === "GET") {
+    return apiJson({ ok: true }, 200);
+  }
+
   // ---- auth ----
   if (path === "/api/auth/config" && method === "GET") {
     if (rateLimited(`auth-config:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
