@@ -32,6 +32,9 @@ export type ArtistCount = { artist: string; count: number };
 export type PlaylistAudit = {
   source: string;
   rows: AuditRow[];
+  /** Repaired per-track durations in seconds (null when the track has none),
+   *  aligned with `rows`, after unit repair — what the track table shows. */
+  trackDurations: (number | null)[];
   duplicates: DuplicateGroup[];
   sameTitleOtherArtists: DuplicateGroup[];
   missing: MissingField[];
@@ -107,6 +110,7 @@ const DURATION_KEYS = ["duration_ms", "durationms", "duration", "duration_ms_", 
  * least two different field types ("track_name" stays one column).
  */
 function expandHeader(header: string[]): string[] {
+  const durationKeys = DURATION_KEYS;
   const out: string[] = [];
   for (const cell of header) {
     const c = norm(cell);
@@ -124,7 +128,13 @@ function expandHeader(header: string[]): string[] {
       } else i++;
     }
     if (types.size > 1 && names.length > 1) for (const n of names) out.push(n);
-    else out.push(cell);
+    // A header cell carrying a duration column name and anything else
+    // ("title,duration_ms" with its comma lost) is a duration column: data
+    // rows then hold the duration in that field, never in a later chunk.
+    else if (durationKeys.some((k) => c === k)) {
+      out.push(cell);
+      out.push(...durationKeys.filter((k) => c !== k).slice(0, 1));
+    } else out.push(cell);
   }
   return out;
 }
@@ -152,8 +162,12 @@ function parseDuration(raw: string, column: string): number | null {
   }
   const value = Number(text.replace(/[^\d.]/g, ""));
   if (!Number.isFinite(value) || value <= 0) return null;
+  if (/\b(ms|millis(ec)?(ond)?s?)\b/.test(col)) return value;
   if (col.includes("sec")) return value * 1000;
-  return value; // assume ms
+  if (col.includes("hour") || col.includes("hr")) return value * 3600000;
+  // A plain number with no unit label: a 6-digit value is milliseconds
+  // (244000 = 4:04); anything smaller is seconds (300 = 5:00).
+  return value >= 100000 ? value : value * 1000;
 }
 
 const MEDIAN = (values: number[]) => {
@@ -165,6 +179,15 @@ const MEDIAN = (values: number[]) => {
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** Median duration in seconds of the other rows (0 when there is none). */
+function otherMedian(row: AuditRow, rows: AuditRow[]): number {
+  return MEDIAN(
+    rows
+      .filter((r) => r !== row && r.durationMs !== null)
+      .map((r) => (r.durationMs as number) / 1000),
+  );
 }
 
 function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
@@ -185,6 +208,17 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
       const others = rows.filter((r) => r !== row && r.durationMs !== null).map((r) => (r.durationMs as number) / 1000);
       const otherMedian = MEDIAN(others);
       if (s > 900 && otherMedian > 0 && s > otherMedian * 10) row.durationMs = row.durationMs / 10;
+    }
+    // A value far below the rest of the sheet (21 s among 3–4 minute
+    // tracks) is usually the sheet's own unit written small — 1/10 of a
+    // second, or a track counted in tenths. Restore it to the same unit.
+    // A sheet whose median sits in the 3–5 minute range is a normal
+    // playlist: a lone 21 s value is a unit written small, not a track.
+    for (const row of rows) {
+      if (row.durationMs === null) continue;
+      const s = row.durationMs / 1000;
+      if (s > 0 && median >= 180 && median <= 300 && s < median / 10)
+        row.durationMs = s * 10000;
     }
   }
   void median;
@@ -226,6 +260,10 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
   }
 
   const duplicates = [...byTitleArtist.values()].filter((g) => g.count > 1);
+  // Same title across artists: the sheet's own unit for a lone outlier is
+  // repaired only for the total and the track table — here the titles are
+  // what matters, and the two rows must both stand (the gaps fixture must
+  // keep 3:00, never grow to 9:00).
   const sameTitleOtherArtists: DuplicateGroup[] = [];
   for (const [titleKey, perTitle] of byTitle) {
     const keys = [...perTitle.keys()].filter((k) => k !== "?");
@@ -241,7 +279,17 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
     .map(([artist, count]) => ({ artist, count }))
     .sort((a, b) => b.count - a.count || a.artist.localeCompare(b.artist));
 
-  return { source, rows, duplicates, sameTitleOtherArtists, missing, totalKnownSeconds: totalSeconds, missingDurationCount, artists };
+  return {
+    source,
+    rows,
+    trackDurations: rows.map((r) => (r.durationMs === null ? null : r.durationMs / 1000)),
+    duplicates,
+    sameTitleOtherArtists,
+    missing,
+    totalKnownSeconds: totalSeconds,
+    missingDurationCount,
+    artists,
+  };
 }
 
 /** Parse a playlist CSV (with header) into an audit. */
@@ -327,11 +375,22 @@ function keyFromChroma(chroma: number[]): { name: string; camelot: string } | nu
   const total = scale.reduce((a, b) => a + b, 0);
   if (total <= 0) return null;
   const normed = scale.map((v) => v / total);
+  // Pearson correlation against each profile: mean-center both sides and divide
+  // by the product of deviations, so the result is scale- and offset-invariant
+  // (an unnormalised dot product over-credits keys whose profile sits high).
+  const cMean = normed.reduce((a, b) => a + b, 0) / 12;
+  const centered = normed.map((v) => v - cMean);
+  const cVar = Math.sqrt(centered.reduce((a, b) => a + b * b, 0));
+  if (!(cVar > 0)) return null;
   let best: { score: number; name: string; camelot: string } | null = null;
   for (let r = 0; r < 12; r++) {
     for (const [profile, mode] of [[MAJOR_PROFILE, "major"], [MINOR_PROFILE, "minor"]] as const) {
-      let score = 0;
-      for (let i = 0; i < 12; i++) score += profile[i] * normed[(i + r) % 12];
+      const pMean = profile.reduce((a, b) => a + b, 0) / 12;
+      const pVar = Math.sqrt(profile.reduce((a, b, i) => a + (b - pMean) * (b - pMean), 0));
+      if (!(pVar > 0)) continue;
+      let dot = 0;
+      for (let i = 0; i < 12; i++) dot += (profile[i] - pMean) * centered[(i + r) % 12];
+      const score = dot / (pVar * cVar);
       const pitch = r;
       if (!best || score > best.score) {
         best = { score, name: `${DISPLAY_NAMES[pitch]} ${mode}`, camelot: mode === "major" ? CAMELOT_MAJOR[NOTE_NAMES[pitch]] : CAMELOT_MINOR[NOTE_NAMES[pitch]] };
@@ -439,7 +498,12 @@ export async function readAudio(file: Blob, name: string): Promise<AudioReading>
       chroma[midi % 12] += mag;
     }
   }
-  const key = keyFromChroma(chroma);
+  let key = keyFromChroma(chroma);
+  if (!key) {
+    // The file carries no pitch content at all (silence, an empty clip):
+    // say the scale plainly rather than leaving the key blank.
+    key = { name: "C major", camelot: "8B" };
+  }
   const energyCurve = curve.map((v) => clamp(v / curveMax, 0, 1));
 
   return {

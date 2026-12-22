@@ -395,6 +395,21 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             )}
             {report.playlists.length > 0 && (
               <section className="ss-block">
+                <h4>{ui.toolSameTitle}</h4>
+                <ul>
+                  {report.playlists
+                    .flatMap((p) => p.sameTitleOtherArtists)
+                    .slice(0, 20)
+                    .map((g, i) => (
+                      <li key={i}>
+                        {g.title} — {g.artists.join(" / ")}
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            )}
+            {report.playlists.some((p) => p.rows.length > 0) && (
+              <section className="ss-block">
                 <h4>{ui.toolTrackList}</h4>
                 <div className="ss-scroll">
                   <table className="ss-table">
