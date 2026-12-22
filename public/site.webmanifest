@@ -1,0 +1,16 @@
+{
+  "name": "Playlist Analyzer",
+  "short_name": "Playlist Analyzer",
+  "description": "Drop in playlist CSV, Spotify export JSON or audio files to flag duplicates, missing fields, durations and artist spread. Runs in your browser: no login, no upload.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#f4f6e6",
+  "theme_color": "#f4f6e6",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

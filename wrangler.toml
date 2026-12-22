@@ -1,0 +1,90 @@
+name = "playlist-analyzer-net"
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+# An address the site does not have gets the built 404.html with status 404,
+# not an empty body (Mashup Maker's blank 404, 2026-11-24).
+not_found_handling = "404-page"
+
+[observability]
+enabled = true
+
+[version_metadata]
+binding = "CF_VERSION_METADATA"
+
+# The site's D1 database: sessions, plans and the contact inbox
+# (migrations/0001_init.sql). The worker refuses a form write it cannot store,
+# so this binding is what makes POST /api/_site/contact answer 200.
+[[d1_databases]]
+binding = "DB"
+database_name = "playlist_analyzer_net"
+database_id = "c9768fb7-a1c9-4ca1-a251-7feb504cfcb0"
+migrations_dir = "migrations"
+
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-4ebac79f-756-playlist-analyz.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
+# What this site sells (owner-accounts.md): the Worker tags its products with
+# these, and GET /api/pay/status reports them. Read from the var, never a
+# literal and never an empty fallback.
+SHIPSITE_PROJECT_ID = "prj-4ebac79f-756-playlist-analyz"
+
+[env.preview]
+name = "playlist-analyzer-net-preview"
+workers_dev = true
+
+[env.preview.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[env.preview.observability]
+enabled = true
+
+[env.preview.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.preview.d1_databases]
+binding = "DB"
+database_name = "playlist_analyzer_net"
+database_id = "c9768fb7-a1c9-4ca1-a251-7feb504cfcb0"
+migrations_dir = "migrations"
+
+[env.preview.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-4ebac79f-756-playlist-analyz.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj-4ebac79f-756-playlist-analyz"
+
+[env.production]
+name = "playlist-analyzer-net"
+workers_dev = true
+
+[env.production.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[env.production.observability]
+enabled = true
+
+[env.production.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.production.d1_databases]
+binding = "DB"
+database_name = "playlist_analyzer_net"
+database_id = "c9768fb7-a1c9-4ca1-a251-7feb504cfcb0"
+migrations_dir = "migrations"
+
+[env.production.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-4ebac79f-756-playlist-analyz.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj-4ebac79f-756-playlist-analyz"

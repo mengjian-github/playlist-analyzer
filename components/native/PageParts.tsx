@@ -1,0 +1,85 @@
+import type { ReactNode } from "react";
+import type { PageContent } from "@/lib/content";
+import { SiteChrome } from "@/components/site/SiteChrome";
+
+// One page body for the site's interior pages: the frozen copy's heading and
+// lead, then the blocks the page's own composition names, in order. The site's
+// chrome (header, footer) wraps it, so every page carries the same shell.
+
+type SectionBlock = {
+  id?: string;
+  title?: string;
+  body?: string;
+  items?: Array<{ title: string; body: string }> | string[];
+  steps?: string[];
+};
+
+export function PageChrome({ title, lead, children }: { title?: string; lead?: string; children: ReactNode }) {
+  return (
+    <SiteChrome>
+      <main id="main" className="ss-page">
+        {title ? <h1 className="ss-h1">{title}</h1> : null}
+        {lead ? <p className="ss-lede">{lead}</p> : null}
+        {children}
+      </main>
+    </SiteChrome>
+  );
+}
+
+export function ContentSection({ block, index }: { block: SectionBlock; index: number }) {
+  return (
+    <section
+      className="ss-section"
+      id={block.id}
+      aria-labelledby={block.id ? `${block.id}-title` : undefined}
+    >
+      <div className="plm-prose">
+        <h2 className="ss-h2" id={block.id ? `${block.id}-title` : undefined}>
+          {block.title}
+        </h2>
+        {block.body && <p className="ss-body">{block.body}</p>}
+        {block.items && block.items.length > 0 && (
+          <ul className="ss-list">
+            {block.items.map((item, i) =>
+              typeof item === "string" ? (
+                <li key={i}>{item}</li>
+              ) : (
+                <li key={i}>
+                  <strong>{item.title}</strong>
+                  {item.body ? <> — {item.body}</> : null}
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+        {block.steps && block.steps.length > 0 && (
+          <ol className="ss-steps">
+            {block.steps.map((step, i) => (
+              <li key={i}>{step}</li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {index % 2 === 1 && null}
+    </section>
+  );
+}
+
+export function ContentSections({ sections }: { sections?: SectionBlock[] }) {
+  return (
+    <>
+      {(sections ?? []).map((block, index) => (
+        <ContentSection key={block.id ?? index} block={block} index={index} />
+      ))}
+    </>
+  );
+}
+
+/** The account state a paywall moment reads (free-first: always the free tier). */
+export type PaywallSession = { tier: string | null };
+
+export function usePaywallSession(): PaywallSession {
+  return { tier: null };
+}
+
+export type { PageContent };

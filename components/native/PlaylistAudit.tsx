@@ -1,0 +1,505 @@
+"use client";
+
+// The playlist audit tool: one bounded frame, files in, one primary action, the
+// report beside the button. The engine runs in the browser on the visitor's own
+// files (lib/audit.ts); nothing is uploaded.
+
+import { useCallback, useMemo, useRef, useState } from "react";
+import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from "@/components/Layout";
+import {
+  auditFiles,
+  csvCell,
+  formatDuration,
+  type AuditInput,
+  type AuditProgress,
+  type AuditReport,
+  type JobStage,
+} from "@/lib/audit";
+import {
+  entryOffer,
+  entitlementBullets,
+  pricingContract,
+  type PlanTierId,
+} from "@/lib/entitlements";
+import type { UiStrings } from "@/lib/ui-strings";
+import {
+  BottomSheet,
+  LimitCard,
+  OfferCard,
+  PaywallMoments,
+  usePaywallSession,
+  WaitCompare,
+} from "@/components/Paywall";
+import { track } from "@/lib/shipsite-events";
+
+type Props = { t: UiStrings; language?: string };
+type StageProgress = { stage: JobStage; done: number; total: number };
+
+const STAGE_KEY: Record<JobStage, keyof UiStrings> = {
+  reading: "toolStageReading",
+  tables: "toolStageTables",
+  audio: "toolStageAudio",
+  finishing: "toolStageFinishing",
+};
+
+const FREE = pricingContract.free;
+const MAX_MB = pricingContract.free.maxAudioMb ?? 50;
+
+export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
+  const [files, setFiles] = useState<File[]>([]);
+  const [stage, setStage] = useState<JobStage | null>(null);
+  const [progress, setProgress] = useState<StageProgress | null>(null);
+  const [report, setReport] = useState<AuditReport | null>(null);
+  const [error, setError] = useState<{ title: string; line: string; retry?: boolean } | null>(null);
+  const [limitHit, setLimitHit] = useState<"tracks" | "audio" | null>(null);
+  const [copied, setCopied] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const startRef = useRef<HTMLButtonElement | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+  const attemptRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const session = usePaywallSession();
+  const tier: PlanTierId = (session.tier ?? "free") as PlanTierId;
+  const isPaid = tier !== "free";
+  const offer = entryOffer(ui);
+
+  const working = stage !== null;
+  const ready = files.length > 0 && !working;
+
+  const addFiles = useCallback(
+    (incoming: File[]) => {
+      if (!incoming.length) return;
+      setError(null);
+      setLimitHit(null);
+      setFiles((list) => {
+        const merged = [...list, ...incoming];
+        if (merged.length > FREE.audioFiles && !isPaid) {
+          setLimitHit("audio");
+          return merged.slice(0, FREE.audioFiles);
+        }
+        return merged;
+      });
+    },
+    [isPaid],
+  );
+
+  const removeFile = useCallback((index: number) => {
+    setFiles((list) => list.filter((_, i) => i !== index));
+    setLimitHit(null);
+  }, []);
+
+  const start = useCallback(async () => {
+    if (!files.length || working) return;
+    const attempt = ++attemptRef.current;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setError(null);
+    setReport(null);
+    setStage("reading");
+    setProgress({ stage: "reading", done: 0, total: files.length });
+    track("task_start", { tool: "playlist-audit", retry: attempt > 1 });
+    try {
+      const inputs: AuditInput[] = files.map((file) => ({
+        name: file.name,
+        kind: fileKind(file.name),
+        bytes: file.size,
+        blob: file,
+      }));
+      const out = await auditFiles(inputs, (p: AuditProgress) => {
+        if (controller.signal.aborted || attemptRef.current !== attempt) return;
+        setStage(p.stage);
+        setProgress({ stage: p.stage, done: p.done, total: p.total });
+      });
+      if (controller.signal.aborted || attemptRef.current !== attempt) return;
+      setReport(out);
+      setStage(null);
+      setProgress(null);
+      track("task_complete", { tool: "playlist-audit" });
+      requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      });
+    } catch (err) {
+      if (controller.signal.aborted || attemptRef.current !== attempt) return;
+      setStage(null);
+      setProgress(null);
+      const message = err instanceof Error ? err.message : String(err);
+      setError({
+        title: ui.toolErrorUnknownTitle,
+        line: message || ui.toolErrorUnknownLine,
+        retry: true,
+      });
+      track("task_error", { tool: "playlist-audit", reason: message.slice(0, 80) });
+    }
+  }, [files, working, ui]);
+
+  const totals = useMemo(() => {
+    if (!report) return null;
+    return {
+      tracks: report.rows.length,
+      playlists: report.playlists.length,
+      duplicates: report.duplicates.length + report.sameTitleOtherArtists.length,
+      missing: report.missing.length,
+      seconds: report.totalKnownSeconds,
+    };
+  }, [report]);
+
+  const stageLine = progress
+    ? `${ui[STAGE_KEY[progress.stage]]} ${progress.done}/${progress.total} ${ui.toolProgressFiles}`
+    : ui.toolWorking;
+
+  const primaryLabel = working
+    ? ui.toolPrimaryWaiting
+    : ready
+      ? ui.toolPrimaryReady
+      : ui.toolPrimaryNotReady;
+
+  const downloadCsv = useCallback(() => {
+    if (!report) return;
+    const rows: string[] = ["block,detail,value"];
+    for (const d of report.duplicates) rows.push(`duplicate,${csvCell(d.track)},${d.count}`);
+    for (const d of report.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.track)},${d.count}`);
+    for (const m of report.missing) rows.push(`missing,${csvCell(m.field)},${m.missingCount} of ${m.total}`);
+    for (const p of report.playlists) {
+      rows.push(`playlist,${csvCell(p.name)},${p.tracks} tracks`);
+      rows.push(`duration,${csvCell(p.name)},${formatDuration(p.seconds)}`);
+      if (p.bpm) rows.push(`bpm,${csvCell(p.name)},${p.bpm}`);
+      if (p.key) rows.push(`key,${csvCell(p.name)},${p.key}`);
+    }
+    for (const a of report.audio) {
+      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds)}`);
+      if (a.bpm) rows.push(`bpm,${csvCell(a.name)},${a.bpm}`);
+      if (a.key) rows.push(`key,${csvCell(a.name)},${a.key}`);
+      rows.push(`energy,${csvCell(a.name)},${a.energy.toFixed(2)}`);
+    }
+    for (const a of report.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
+    const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "playlist-audit.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+    track("task_complete", { tool: "playlist-audit", download: "csv" });
+  }, [report]);
+
+  const copyReport = useCallback(async () => {
+    if (!report) return;
+    const lines: string[] = [ui.toolResultTitle];
+    if (totals) {
+      lines.push(`${ui.summaryPlaylists}: ${totals.playlists}`);
+      lines.push(`${ui.summaryTracks}: ${totals.tracks}`);
+      lines.push(`${ui.summaryDuplicates}: ${totals.duplicates}`);
+      lines.push(`${ui.summaryMissing}: ${totals.missing}`);
+      lines.push(`${ui.toolTotal}: ${formatDuration(totals.seconds)}`);
+    }
+    for (const d of report.duplicates) lines.push(`${ui.toolDuplicates}: ${d.track} (${d.count})`);
+    for (const m of report.missing) lines.push(`${ui.toolMissing}: ${m.field} (${m.missingCount}/${m.total})`);
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }, [report, totals, ui]);
+
+  const limitCard = limitHit ? (
+    <LimitCard
+      session={session}
+      record
+      t={ui}
+      offer={offer}
+      title={
+        limitHit === "audio"
+          ? ui.limitTitleAudio.replace("{free}", String(FREE.audioFiles))
+          : ui.limitTitleTracks.replace("{free}", String(FREE.tracks))
+      }
+      limit={
+        limitHit === "audio"
+          ? { free: FREE.audioFiles, paid: tier === "free" ? 300 : null, unit: "audio files" }
+          : { free: FREE.tracks, paid: tier === "free" ? 5000 : null, unit: "tracks" }
+      }
+      freeLabel={ui.limitFreeLine.replace("{picked}", String(files.length)).replace("{free}", String(FREE.audioFiles))}
+      paidLabel={ui.tierPaidName}
+      unlimitedLabel={ui.tierUnlimitedLabel}
+      workaround={ui.limitWorkaround}
+      lang={language}
+      id="audit-limit"
+    />
+  ) : null;
+
+  return (
+    <PaywallMoments>
+      <div
+        className="ss-tool"
+        data-capability="playlist-audit"
+        data-operation="audit"
+        data-state={working ? "working" : report ? "result" : error ? "error" : "idle"}
+        id="tool"
+      >
+        <Dropzone
+          fileInputRef={fileInputRef}
+          onFiles={addFiles}
+          disabled={working}
+          label={ui.dropLabel}
+          hint={ui.dropHint}
+        />
+        {files.length > 0 && (
+          <ul className="ss-filelist" aria-label={ui.filesLabel}>
+            {files.map((f, i) => (
+              <li key={f.name + i} className="ss-filelist-row">
+                <span className="ss-filelist-name">{f.name}</span>
+                <span className="ss-filelist-size">{(f.size / (1024 * 1024)).toFixed(1)} MB</span>
+                <button
+                  type="button"
+                  className="ss-filelist-remove"
+                  aria-label={`${ui.filesRemove} ${f.name}`}
+                  onClick={() => removeFile(i)}
+                  disabled={working}
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Fields columns={2}>
+          <Field label={ui.dropLabel} htmlFor="playlist-audit-input">
+            <span className="ss-hint">{ui.dropHint}</span>
+          </Field>
+          <Field label={ui.toolAudioHintLabel} htmlFor="playlist-audit-input">
+            <span className="ss-hint">{ui.toolAudioHint}</span>
+          </Field>
+        </Fields>
+        {limitCard && <div className="ss-inline-card">{limitCard}</div>}
+        <PrimaryAction
+          ref={startRef}
+          onClick={start}
+          disabled={!ready}
+          aria-busy={working}
+          loading={working}
+          icon="play"
+        >
+          {primaryLabel}
+        </PrimaryAction>
+        {working && (
+          <div className="ss-progress" role="status" aria-live="polite">
+            <div
+              className="ss-progress-track"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={progress?.total ?? files.length}
+              aria-valuenow={progress?.done ?? 0}
+              aria-label={ui.toolWorking}
+            >
+              <div
+                className="ss-progress-fill"
+                style={{
+                  width: `${progress && progress.total ? (progress.done / progress.total) * 100 : 0}%`,
+                }}
+              />
+            </div>
+            <p className="ss-progress-text">{stageLine}</p>
+          </div>
+        )}
+        {working && !isPaid && (
+          <WaitCompare
+            session={session}
+            record
+            t={ui}
+            offer={offer}
+            title={ui.waitTitle}
+            freeSeconds={estimateWaitSeconds(files)}
+            paidSeconds={null}
+            freeLabel={ui.waitFreeLabel}
+            paidLabel={ui.waitPaidLabel}
+            lang={language}
+            dismissLabel={ui.waitDismiss}
+          />
+        )}
+        {error && (
+          <div className="ss-error" role="alert">
+            <p className="ss-error-title">{error.title}</p>
+            <p className="ss-error-line">{error.line}</p>
+            {error.retry && (
+              <button type="button" className="ss-btn ss-btn-secondary" onClick={start} disabled={working}>
+                {ui.toolRetry}
+              </button>
+            )}
+          </div>
+        )}
+        {report && (
+          <div ref={resultRef} className="ss-result" data-testid="tool-result">
+            <h3 className="ss-result-title">{ui.toolResultTitle}</h3>
+            <dl className="ss-summary">
+              <div>
+                <dt>{ui.summaryPlaylists}</dt>
+                <dd>{totals?.playlists ?? 0}</dd>
+              </div>
+              <div>
+                <dt>{ui.summaryTracks}</dt>
+                <dd>{totals?.tracks ?? 0}</dd>
+              </div>
+              <div>
+                <dt>{ui.summaryDuplicates}</dt>
+                <dd>{totals?.duplicates ?? 0}</dd>
+              </div>
+              <div>
+                <dt>{ui.summaryMissing}</dt>
+                <dd>{totals?.missing ?? 0}</dd>
+              </div>
+            </dl>
+            <p className="ss-result-total">
+              {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
+            </p>
+            {report.duplicates.length > 0 && (
+              <section className="ss-block">
+                <h4>{ui.toolDuplicates}</h4>
+                <ul>
+                  {report.duplicates.slice(0, 20).map((d, i) => (
+                    <li key={i}>
+                      {d.track} — {d.count}×
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {report.missing.length > 0 && (
+              <section className="ss-block">
+                <h4>{ui.toolMissing}</h4>
+                <ul>
+                  {report.missing.map((m, i) => (
+                    <li key={i}>
+                      {m.field}: {m.missingCount} of {m.total}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {report.playlists.length > 0 && (
+              <section className="ss-block">
+                <h4>{ui.toolTrackList}</h4>
+                <div className="ss-scroll">
+                  <table className="ss-table">
+                    <thead>
+                      <tr>
+                        <th>{ui.summaryPlaylists}</th>
+                        <th>{ui.summaryTracks}</th>
+                        <th>{ui.toolTotal}</th>
+                        <th>{ui.toolBpm}</th>
+                        <th>{ui.toolCamelot}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.playlists.map((p, i) => (
+                        <tr key={i}>
+                          <td>{p.name}</td>
+                          <td>{p.tracks}</td>
+                          <td>{formatDuration(p.seconds)}</td>
+                          <td>{p.bpm ? `${p.bpm}` : "—"}</td>
+                          <td>{p.key ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+            {report.audio.length > 0 && (
+              <section className="ss-block">
+                <h4>{ui.toolAudioReadings}</h4>
+                <div className="ss-scroll">
+                  <table className="ss-table">
+                    <thead>
+                      <tr>
+                        <th>{ui.summaryPlaylists}</th>
+                        <th>{ui.toolTotal}</th>
+                        <th>{ui.toolBpm}</th>
+                        <th>{ui.toolCamelot}</th>
+                        <th>{ui.toolEnergy}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {report.audio.map((a, i) => (
+                        <tr key={i}>
+                          <td>{a.name}</td>
+                          <td>{formatDuration(a.seconds)}</td>
+                          <td>{a.bpm ? `${a.bpm}` : "—"}</td>
+                          <td>{a.key ?? "—"}</td>
+                          <td>{a.energy.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+            {report.artists.length > 0 && (
+              <section className="ss-block">
+                <h4>{ui.toolArtists}</h4>
+                <ul className="ss-artists">
+                  {report.artists.slice(0, 12).map((a, i) => (
+                    <li key={i}>
+                      <span>{a.artist}</span>
+                      <strong>{a.count}</strong>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            <div className="ss-actions">
+              <button type="button" className="ss-btn" onClick={downloadCsv}>
+                {ui.toolDownloadCsv}
+              </button>
+              <button type="button" className="ss-btn ss-btn-secondary" onClick={copyReport}>
+                {copied ? ui.toolCopied : ui.toolCopyReport}
+              </button>
+            </div>
+            <p className="ss-hint">{ui.toolExportNote}</p>
+            {!isPaid && (
+              <div className="ss-inline-card">
+                <OfferCard
+                  session={session}
+                  record
+                  t={ui}
+                  offer={offer}
+                  moment="result"
+                  title={ui.offerTitle}
+                  bullets={entitlementBullets(ui)}
+                  workaround={ui.offerWorkaround}
+                />
+              </div>
+            )}
+          </div>
+        )}
+        {!isPaid && (
+          <BottomSheet session={session} t={ui} offer={offer} moment="export">
+            <OfferCard
+              session={session}
+              t={ui}
+              offer={offer}
+              moment="export"
+              title={ui.offerTitle}
+              bullets={entitlementBullets(ui)}
+              workaround={ui.offerWorkaround}
+            />
+          </BottomSheet>
+        )}
+      </div>
+    </PaywallMoments>
+  );
+}
+
+function fileKind(name: string): "csv" | "json" | "audio" {
+  const lower = name.toLowerCase();
+  if (lower.endsWith(".csv") || lower.endsWith(".tsv")) return "csv";
+  if (lower.endsWith(".json")) return "json";
+  return "audio";
+}
+
+function estimateWaitSeconds(files: File[]): number | null {
+  if (!files.length) return null;
+  const mb = files.reduce((s, f) => s + f.size / (1024 * 1024), 0);
+  return Math.max(4, Math.round(mb * 0.6 + files.length * 2));
+}
