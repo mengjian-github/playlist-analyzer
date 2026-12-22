@@ -6,843 +6,335 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Playlist Analyzer — Audit Playlist Files in Your Browser",
-    "description": "Import a playlist CSV, Spotify export JSON or local audio files. Check duplicates, missing fields, durations, BPM and key — then export a safe CSV. Free, no sign-up.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Home",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "a13c2c1a1a38135fce023f1eefbe0437b061b407e01e6ea633c2dc1c588b68d7",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:e4bfff648eadab31ef4c3d68084c11fbc63bfb6266c4791cef4f48b29666f1ad",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/analyze/",
-    "contentKey": "analyze",
-    "title": "Playlist Analyzer for Spotify Exports — CSV, JSON & Audio",
-    "description": "Analyze a Spotify playlist export or local audio files in your browser: duplicates, missing metadata, BPM, key and energy curve. Nothing is uploaded.",
-    "index": true,
-    "canonical": "/analyze/",
-    "navLabel": "Analyze",
-    "role": "tool",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/analyze/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "52c61cd53bafb73d6965ead33f4500275727f2f4dd6ad2679cca0b59dea1d040",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:282853d3f1841e86fae899a8f059771f869c7b9cae16291c10a64136175fabe2",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Pricing — Playlist Analyzer Pro",
-    "description": "Playlist Analyzer Pro plans: $6 a month or $60 a year for 5,000 tracks and 300 audio files per audit, saved projects, larger file limits. Cancel anytime.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "07cdd5a08412b3219c020aae4b0d716337b5f5391aafcecf90a9678c35b942b4",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:433bb97f0af7899fa15b90ab2ec764e431e02472b30cc761d342fa24431bda7d",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy — Playlist Analyzer",
-    "description": "Playlist Analyzer processes your files in your browser only. Nothing is uploaded, stored or tracked. How that works, and how to reach us.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "32561473a63e156c58e634eccd16e7d538184c4958bc782458a926adec918d2e",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:5be1edc9a36f7607fc4df0a12f9de2e985c8aa7209c6125da6496fd5bd7580c7",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Use — Playlist Analyzer",
-    "description": "The terms for using Playlist Analyzer: what the tool provides, how your files are treated, and the limits of the service. Read before you import anything.",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "09ba5fc3fc938c66cc70c2140721649d7834637c2df863f25806ea572bc3741f",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:e97edcb37b290423348fe983632455826c66f94fccf020772e8c8ccca3e1f7a7",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact — Playlist Analyzer",
-    "description": "Reach Playlist Analyzer through the message form: a result that looks wrong, a missing feature, a Pro billing question, or a privacy request. Say what to include.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "90d8774ab4abf2bc4d6ef1a9e145de1d6edd291697115b9ca82a1f88ab6e30b4",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:e1656f98fbea670031b11e083c97b6c76058a631fbd97f52424db08f91ae990c",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookie Policy — Playlist Analyzer",
-    "description": "What Playlist Analyzer sets and does not set: a session cookie only when you sign in to Pro, no analytics or advertising cookies, no tracking of your files.",
-    "index": true,
-    "canonical": "/cookies/",
-    "navLabel": "Cookie Policy — Playlist Analyzer",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "81a13c60b0ae5a10ca86e7f6178d87557216f2119d2f821c7078c4c4bcf089e3",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:ab685a5d56249095317c9b931e4da8ee9af0c7303d424ebfa6aa84eb7196f1cf",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refunds & Cancellation — Playlist Analyzer",
-    "description": "How to cancel Playlist Analyzer Pro and how to request a refund: cancel anytime, keep access to the end of the paid period, request a refund through the contact form.",
-    "index": true,
-    "canonical": "/refund/",
-    "navLabel": "Refunds & Cancellation — Playlist Analyzer",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "cbf66b81d3d03125ec4dad88bbf66e5fcdb64326457965f31d76dddd01b5f331",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:f9635953a2d5e3509c6e97368d9007132e0b45180fae31040dcd38250bccab63",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-21"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Playlist Analyzer — Audit Playlist Files in Your Browser",
+      "description": "Import a playlist CSV, Spotify export JSON or local audio files. Check duplicates, missing fields, durations, BPM and key — then export a safe CSV. Free, no sign-up.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Home",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "a13c2c1a1a38135fce023f1eefbe0437b061b407e01e6ea633c2dc1c588b68d7",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:e4bfff648eadab31ef4c3d68084c11fbc63bfb6266c4791cef4f48b29666f1ad",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/analyze/",
+      "contentKey": "analyze",
+      "title": "Playlist Analyzer for Spotify Exports — CSV, JSON & Audio",
+      "description": "Analyze a Spotify playlist export or local audio files in your browser: duplicates, missing metadata, BPM, key and energy curve. Nothing is uploaded.",
+      "index": true,
+      "canonical": "/analyze/",
+      "navLabel": "Analyze",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/analyze/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "52c61cd53bafb73d6965ead33f4500275727f2f4dd6ad2679cca0b59dea1d040",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:282853d3f1841e86fae899a8f059771f869c7b9cae16291c10a64136175fabe2",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Pricing — Playlist Analyzer Pro",
+      "description": "Playlist Analyzer Pro plans: $6 a month or $60 a year for 5,000 tracks and 300 audio files per audit, saved projects, larger file limits. Cancel anytime.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "07cdd5a08412b3219c020aae4b0d716337b5f5391aafcecf90a9678c35b942b4",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:433bb97f0af7899fa15b90ab2ec764e431e02472b30cc761d342fa24431bda7d",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy — Playlist Analyzer",
+      "description": "Playlist Analyzer processes your files in your browser only. Nothing is uploaded, stored or tracked. How that works, and how to reach us.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "32561473a63e156c58e634eccd16e7d538184c4958bc782458a926adec918d2e",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5be1edc9a36f7607fc4df0a12f9de2e985c8aa7209c6125da6496fd5bd7580c7",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Use — Playlist Analyzer",
+      "description": "The terms for using Playlist Analyzer: what the tool provides, how your files are treated, and the limits of the service. Read before you import anything.",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "09ba5fc3fc938c66cc70c2140721649d7834637c2df863f25806ea572bc3741f",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:e97edcb37b290423348fe983632455826c66f94fccf020772e8c8ccca3e1f7a7",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact — Playlist Analyzer",
+      "description": "Reach Playlist Analyzer through the message form: a result that looks wrong, a missing feature, a Pro billing question, or a privacy request. Say what to include.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "90d8774ab4abf2bc4d6ef1a9e145de1d6edd291697115b9ca82a1f88ab6e30b4",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:e1656f98fbea670031b11e083c97b6c76058a631fbd97f52424db08f91ae990c",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookie Policy — Playlist Analyzer",
+      "description": "What Playlist Analyzer sets and does not set: a session cookie only when you sign in to Pro, no analytics or advertising cookies, no tracking of your files.",
+      "index": true,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie Policy — Playlist Analyzer",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "81a13c60b0ae5a10ca86e7f6178d87557216f2119d2f821c7078c4c4bcf089e3",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:ab685a5d56249095317c9b931e4da8ee9af0c7303d424ebfa6aa84eb7196f1cf",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refunds & Cancellation — Playlist Analyzer",
+      "description": "How to cancel Playlist Analyzer Pro and how to request a refund: cancel anytime, keep access to the end of the paid period, request a refund through the contact form.",
+      "index": true,
+      "canonical": "/refund/",
+      "navLabel": "Refunds & Cancellation — Playlist Analyzer",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "cbf66b81d3d03125ec4dad88bbf66e5fcdb64326457965f31d76dddd01b5f331",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:f9635953a2d5e3509c6e97368d9007132e0b45180fae31040dcd38250bccab63",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-21"
+    }
+  ],
   "nav": [
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  },
-  {
-    "label": "Analyze",
-    "href": "/analyze/"
-  }
-],
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Analyze",
+      "href": "/analyze/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f4f6e6",
-  "surface": "#ffffff",
-  "text": "#1b2418",
-  "accent": "#17594a",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "",
-  "navigationModel": "",
-  "heroComposition": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "dataDisplay": "",
-  "iconLanguage": "",
-  "sectionSequence": [],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    "",
-    ""
-  ],
-  "typeScale": 1.4,
-  "headingWeight": 700,
-  "headingCase": "none",
-  "contentMeasure": 72,
-  "maxWidth": 1200,
-  "colors": {
     "background": "#f4f6e6",
     "surface": "#ffffff",
     "text": "#1b2418",
     "accent": "#17594a",
-    "secondary": "#4a5546",
-    "gradient": {
-      "angle": 150,
-      "from": "#d9e3d3",
-      "to": "#b2c7b7"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.4,
+    "headingWeight": 700,
+    "headingCase": "none",
+    "contentMeasure": 72,
+    "maxWidth": 1200,
+    "colors": {
+      "background": "#f4f6e6",
+      "surface": "#ffffff",
+      "text": "#1b2418",
+      "accent": "#17594a",
+      "secondary": "#4a5546",
+      "gradient": {
+        "angle": 150,
+        "from": "#d9e3d3",
+        "to": "#b2c7b7"
+      },
+      "font": "'Source Serif 4', Georgia, 'Times New Roman', serif",
+      "headingFont": "'Space Grotesk', 'DM Sans', ui-sans-serif, system-ui, sans-serif"
     },
-    "font": "'Source Serif 4', Georgia, 'Times New Roman', serif",
-    "headingFont": "'Space Grotesk', 'DM Sans', ui-sans-serif, system-ui, sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "",
-    "tool": "",
-    "toast": "",
-    "prose": "",
-    "cards": "",
-    "steps": "",
-    "dataGrid": "",
-    "media": "",
-    "table": "",
-    "faq": "",
-    "form": "",
-    "actions": ""
-  },
-  "aestheticDirection": "",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1.15,
-      "section": 1.3
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "toast": "",
+      "prose": "",
+      "cards": "",
+      "steps": "",
+      "dataGrid": "",
+      "media": "",
+      "table": "",
+      "faq": "",
+      "form": "",
+      "actions": ""
     },
-    "headingTracking": "0.01em",
-    "displayFloorBoost": 1.15,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 0.6,
-      "ease": "cubic-bezier(0.2,0.7,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Your playlist file already holds the answers.",
-    "lede": "Drop in a CSV, Spotify export or audio files and read the audit: duplicates, missing fields, durations, BPM and key, with no upload."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1.15,
+        "section": 1.3
       },
-      {
-        "type": "stack",
-        "variant": "首屏：一行紧凑工具题名 + 整块工作台 + 状态行 + 工具下的短答",
-        "children": [
-          {
-            "type": "hero",
-            "variant": "一行紧凑 H1，贴左内容边，无导语、徽章或图片",
-            "emphasis": "lead"
-          },
-          {
-            "type": "tool",
-            "variant": "一整块有边界的白色工作台：全宽虚线投放区、一颗实心主按钮；结果在同一块内原地出现",
-            "capability": "playlist-audit"
-          },
-          {
-            "type": "toast",
-            "variant": "工作台底边一行 role=status 活文本，报阶段与错误；不做胶囊",
-            "label": "Reading your files…"
-          },
-          {
-            "type": "prose",
-            "variant": "工具正下方的短答，一段，不重复工具上已有的字"
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "variant": "体检读数跨栏：左栏正文，右侧粘性读数栏",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "无框定义行：标题在上、一句正文在下",
-                "source": "what-the-audit-shows"
-              }
-            ]
-          },
-          {
-            "type": "aside",
-            "span": 5,
-            "sticky": true,
-            "children": [
-              {
-                "type": "dataGrid",
-                "variant": "代码绘制的读数：Camelot 邻居格与能量曲线",
-                "source": "bpm-key-and-energy",
-                "mobilePresentation": "cards"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "cards",
-                "variant": "两种导出做成同宽登记行，格式清单一处说清",
-                "source": "safe-export"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "variant": "一段说明，来源链接随原句出现",
-                "source": "files-not-links"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "stack",
-        "variant": "收尾：短段、问答、唯一回到工具的动作",
-        "children": [
-          {
-            "type": "prose",
-            "variant": "收尾前的短段，不带按钮",
-            "source": "try-it"
-          },
-          {
-            "type": "faq",
-            "variant": "单列问上答下折叠，无框无底色"
-          },
-          {
-            "type": "actions",
-            "variant": "收尾唯一动作：带下划线的工具动词，href 指向本页 #tool，可点区不小于 44px",
-            "label": "Analyze a playlist"
-          }
-        ]
-      },
-      {
-        "type": "footer"
+      "headingTracking": "0.01em",
+      "displayFloorBoost": 1.15,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 0.6,
+        "ease": "cubic-bezier(0.2,0.7,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/analyze/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "stack",
-          "variant": "首屏：同一块工作台，预置为 Spotify 导出 JSON 场景",
-          "children": [
-            {
-              "type": "hero",
-              "variant": "一行紧凑 H1，贴左内容边，无导语、徽章或图片",
-              "emphasis": "lead"
-            },
-            {
-              "type": "tool",
-              "variant": "与首页同一块白色工作台；投放区的提示与示例换成 Spotify 导出 JSON，结果在同一块内原地出现",
-              "capability": "playlist-audit"
-            },
-            {
-              "type": "toast",
-              "variant": "工作台底边一行 role=status 活文本",
-              "label": "Reading your files…"
-            },
-            {
-              "type": "prose",
-              "variant": "工具正下方的短答，一段"
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "steps",
-                  "variant": "真实顺序：普通数字在左窄列，标题在上、一句正文在下",
-                  "source": "how-it-works"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 5,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "无框定义行",
-                  "source": "the-audit-report"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 7,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "无框定义行",
-                  "source": "audio-analysis"
-                }
-              ]
-            },
-            {
-              "type": "aside",
-              "span": 5,
-              "children": [
-                {
-                  "type": "media",
-                  "variant": "代码绘制的 Camelot 邻居环，方形，填满所在栏宽，14px 图注在下方左对齐，不加框",
-                  "source": "audio-analysis"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "无框定义行，Pro 的说法只在原句里出现一次",
-                  "source": "ordering-and-export"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "actions",
-          "variant": "收尾唯一动作：带下划线的工具动词，href 指向本页 #tool",
-          "label": "Analyze a playlist"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Your playlist file already holds the answers.",
+      "lede": "Drop in a CSV, Spotify export or audio files and read the audit: duplicates, missing fields, durations, BPM and key, with no upload."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语，无徽章、无图片",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 12,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "三张计划卡并排：Free、Pro monthly、Pro yearly；月付年付切换在卡片上方；推荐档用强调色顶边与唯一",
-                  "source": "plans"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "table",
-          "variant": "首列为行身份，数字等宽右对齐，只保留表头下一条线；手机重排为带标签的行卡",
-          "source": "comparison",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "faq",
-          "variant": "单列问上答下折叠，无框无底色",
-          "source": "faq"
-        },
-        {
-          "type": "prose",
-          "variant": "卡片下方一行已核实的信任说明：分析在浏览器本地完成，链接到取消与退款政策"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "form",
-                  "variant": "真实联系表单：明确标签、可见边框、Send message 与状态行；手机端排在说明之前",
-                  "capability": "contact-message",
-                  "children": [
-                    {
-                      "type": "input",
-                      "label": "Your name",
-                      "name": "name",
-                      "placeholder": "Ada Lovelace",
-                      "required": true
-                    },
-                    {
-                      "type": "input",
-                      "label": "Email to reply to",
-                      "name": "email",
-                      "placeholder": "you@example.com",
-                      "required": true,
-                      "inputType": "email"
-                    },
-                    {
-                      "type": "textarea",
-                      "label": "Your message",
-                      "name": "message",
-                      "placeholder": "Which audit it was, what you expected, and the rows or file format involved",
-                      "required": true
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "无框定义行：每类消息需要的细节",
-                  "source": "what-to-write-about"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "prose",
-          "variant": "一段说明",
-          "source": "what-we-cannot-help-with"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "variant": "阅读栏：每节一个标题加正文",
-          "children": [
-            {
-              "type": "prose",
-              "source": "local-processing"
-            },
-            {
-              "type": "prose",
-              "source": "what-is-not-collected"
-            },
-            {
-              "type": "prose",
-              "source": "paid-plans-and-contact"
-            },
-            {
-              "type": "prose",
-              "source": "changes"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "variant": "阅读栏：每节一个标题加正文",
-          "children": [
-            {
-              "type": "prose",
-              "source": "using-the-tool"
-            },
-            {
-              "type": "prose",
-              "source": "your-content"
-            },
-            {
-              "type": "prose",
-              "source": "independence-and-trademarks"
-            },
-            {
-              "type": "prose",
-              "source": "limits-and-liability"
-            },
-            {
-              "type": "prose",
-              "source": "changes"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "variant": "阅读栏：每节一个标题加正文",
-          "children": [
-            {
-              "type": "prose",
-              "source": "what-this-site-sets"
-            },
-            {
-              "type": "prose",
-              "source": "what-this-site-does-not-set"
-            },
-            {
-              "type": "prose",
-              "source": "third-party-cookies"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "一行页标题加冻结导语",
-          "emphasis": "lead"
-        },
-        {
-          "type": "stack",
-          "variant": "阅读栏：每节一个标题加正文",
-          "children": [
-            {
-              "type": "prose",
-              "source": "cancelling"
-            },
-            {
-              "type": "prose",
-              "source": "requesting-a-refund"
-            },
-            {
-              "type": "prose",
-              "source": "problems-first"
-            }
-          ]
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -956,410 +448,947 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/analyze/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "variant": "首屏：同一块工作台，预置为 Spotify 导出 JSON 场景",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行紧凑 H1，贴左内容边，无导语、徽章或图片",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "与首页同一块白色工作台；投放区的提示与示例换成 Spotify 导出 JSON，结果在同一块内原地出现",
+                "capability": "playlist-audit"
+              },
+              {
+                "type": "toast",
+                "variant": "工作台底边一行 role=status 活文本",
+                "label": "Reading your files…"
+              },
+              {
+                "type": "prose",
+                "variant": "工具正下方的短答，一段"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "steps",
+                    "variant": "真实顺序：普通数字在左窄列，标题在上、一句正文在下",
+                    "source": "how-it-works"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框定义行",
+                    "source": "the-audit-report"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框定义行",
+                    "source": "audio-analysis"
+                  }
+                ]
+              },
+              {
+                "type": "aside",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "代码绘制的 Camelot 邻居环，方形，填满所在栏宽，14px 图注在下方左对齐，不加框",
+                    "source": "audio-analysis"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框定义行，Pro 的说法只在原句里出现一次",
+                    "source": "ordering-and-export"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "actions",
+            "variant": "收尾唯一动作：带下划线的工具动词，href 指向本页 #tool",
+            "label": "Analyze a playlist"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语，无徽章、无图片",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 12,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "三张计划卡并排：Free、Pro monthly、Pro yearly；月付年付切换在卡片上方；推荐档用强调色顶边与唯一",
+                    "source": "plans"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "table",
+            "variant": "首列为行身份，数字等宽右对齐，只保留表头下一条线；手机重排为带标签的行卡",
+            "source": "comparison",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "faq",
+            "variant": "单列问上答下折叠，无框无底色",
+            "source": "faq"
+          },
+          {
+            "type": "prose",
+            "variant": "卡片下方一行已核实的信任说明：分析在浏览器本地完成，链接到取消与退款政策"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "form",
+                    "variant": "真实联系表单：明确标签、可见边框、Send message 与状态行；手机端排在说明之前",
+                    "capability": "contact-message",
+                    "children": [
+                      {
+                        "type": "input",
+                        "label": "Your name",
+                        "name": "name",
+                        "placeholder": "Ada Lovelace",
+                        "required": true
+                      },
+                      {
+                        "type": "input",
+                        "label": "Email to reply to",
+                        "name": "email",
+                        "placeholder": "you@example.com",
+                        "required": true,
+                        "inputType": "email"
+                      },
+                      {
+                        "type": "textarea",
+                        "label": "Your message",
+                        "name": "message",
+                        "placeholder": "Which audit it was, what you expected, and the rows or file format involved",
+                        "required": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框定义行：每类消息需要的细节",
+                    "source": "what-to-write-about"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "prose",
+            "variant": "一段说明",
+            "source": "what-we-cannot-help-with"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "variant": "阅读栏：每节一个标题加正文",
+            "children": [
+              {
+                "type": "prose",
+                "source": "local-processing"
+              },
+              {
+                "type": "prose",
+                "source": "what-is-not-collected"
+              },
+              {
+                "type": "prose",
+                "source": "paid-plans-and-contact"
+              },
+              {
+                "type": "prose",
+                "source": "changes"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "variant": "阅读栏：每节一个标题加正文",
+            "children": [
+              {
+                "type": "prose",
+                "source": "using-the-tool"
+              },
+              {
+                "type": "prose",
+                "source": "your-content"
+              },
+              {
+                "type": "prose",
+                "source": "independence-and-trademarks"
+              },
+              {
+                "type": "prose",
+                "source": "limits-and-liability"
+              },
+              {
+                "type": "prose",
+                "source": "changes"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "variant": "阅读栏：每节一个标题加正文",
+            "children": [
+              {
+                "type": "prose",
+                "source": "what-this-site-sets"
+              },
+              {
+                "type": "prose",
+                "source": "what-this-site-does-not-set"
+              },
+              {
+                "type": "prose",
+                "source": "third-party-cookies"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "一行页标题加冻结导语",
+            "emphasis": "lead"
+          },
+          {
+            "type": "stack",
+            "variant": "阅读栏：每节一个标题加正文",
+            "children": [
+              {
+                "type": "prose",
+                "source": "cancelling"
+              },
+              {
+                "type": "prose",
+                "source": "requesting-a-refund"
+              },
+              {
+                "type": "prose",
+                "source": "problems-first"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "variant": "首屏：一行紧凑工具题名 + 整块工作台 + 状态行 + 工具下的短答",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行紧凑 H1，贴左内容边，无导语、徽章或图片",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "一整块有边界的白色工作台：全宽虚线投放区、一颗实心主按钮；结果在同一块内原地出现",
+                "capability": "playlist-audit"
+              },
+              {
+                "type": "toast",
+                "variant": "工作台底边一行 role=status 活文本，报阶段与错误；不做胶囊",
+                "label": "Reading your files…"
+              },
+              {
+                "type": "prose",
+                "variant": "工具正下方的短答，一段，不重复工具上已有的字"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "variant": "体检读数跨栏：左栏正文，右侧粘性读数栏",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "无框定义行：标题在上、一句正文在下",
+                    "source": "what-the-audit-shows"
+                  }
+                ]
+              },
+              {
+                "type": "aside",
+                "span": 5,
+                "sticky": true,
+                "children": [
+                  {
+                    "type": "dataGrid",
+                    "variant": "代码绘制的读数：Camelot 邻居格与能量曲线",
+                    "source": "bpm-key-and-energy",
+                    "mobilePresentation": "cards"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "两种导出做成同宽登记行，格式清单一处说清",
+                    "source": "safe-export"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "variant": "一段说明，来源链接随原句出现",
+                    "source": "files-not-links"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "stack",
+            "variant": "收尾：短段、问答、唯一回到工具的动作",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "收尾前的短段，不带按钮",
+                "source": "try-it"
+              },
+              {
+                "type": "faq",
+                "variant": "单列问上答下折叠，无框无底色"
+              },
+              {
+                "type": "actions",
+                "variant": "收尾唯一动作：带下划线的工具动词，href 指向本页 #tool，可点区不小于 44px",
+                "label": "Analyze a playlist"
+              }
+            ]
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [
-  {
-    "id": "contact-message",
-    "title": "Send a message",
-    "summary": "把访客写好的消息整理后交给本站自己的联系端点，表单下方的状态行说明消息是否已发出。",
-    "operation": "text-transform",
-    "params": {
-      "pipeline": [
-        "trim",
-        "collapse-whitespace"
-      ],
-      "sourceInput": "message"
-    },
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "消息与邮箱只用于回信，不用于营销，也不与任何第三方共享。",
-    "inputs": [
-      {
-        "id": "name",
-        "kind": "text",
-        "label": "Your name",
-        "required": true
+    {
+      "id": "contact-message",
+      "title": "Send a message",
+      "summary": "把访客写好的消息整理后交给本站自己的联系端点，表单下方的状态行说明消息是否已发出。",
+      "operation": "text-transform",
+      "params": {
+        "pipeline": [
+          "trim",
+          "collapse-whitespace"
+        ],
+        "sourceInput": "message"
       },
-      {
-        "id": "email",
-        "kind": "text",
-        "label": "Email to reply to",
-        "required": true
-      },
-      {
-        "id": "message",
-        "kind": "text",
-        "label": "Your message",
-        "required": true
-      }
-    ],
-    "outputs": [
-      {
-        "kind": "text",
-        "label": "Status line under the form"
-      }
-    ],
-    "states": {
-      "idle": "表单空着，Send message 按钮未就绪并提示还缺哪一项",
-      "working": "按钮原地显示 Sending…，输入保持可读",
-      "success": "状态行写明消息已发出，并说明多久回信",
-      "error": "状态行说明哪一项还缺或哪一步失败，已填内容保留",
-      "empty": "尚未填写任何字段"
-    },
-    "validation": [
-      {
-        "id": "name",
-        "rule": "非空",
-        "message": "Add your name so we can answer you."
-      },
-      {
-        "id": "email",
-        "rule": "包含 @ 与域名",
-        "message": "Add an email address we can reply to."
-      },
-      {
-        "id": "message",
-        "rule": "至少 10 个字符",
-        "message": "Say what went wrong or what you need, in a sentence or two."
-      }
-    ],
-    "limits": {
-      "maxInputBytes": 65536,
-      "notes": "消息长度上限 8,000 字符；不接收附件，访客的文件本来就不离开浏览器。"
-    },
-    "telemetry": [
-      "contact-submit",
-      "contact-success",
-      "contact-error"
-    ]
-  }
-],
-  "toolSpecs": [
-  {
-    "id": "playlist-audit",
-    "title": "Playlist audit",
-    "jtbd": "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。",
-    "inputs": [
-      {
-        "id": "files",
-        "kind": "file",
-        "label": "Playlist files",
-        "required": true,
-        "multiple": true,
-        "typical": {
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "消息与邮箱只用于回信，不用于营销，也不与任何第三方共享。",
+      "inputs": [
+        {
+          "id": "name",
           "kind": "text",
-          "profile": "a playlist CSV or a Spotify export JSON of 50 to 5,000 rows, dropped together with owned audio files (MP3, WAV or FLAC, 3 to 10 MB each)"
-        }
-      }
-    ],
-    "output": {
-      "label": "Audit report",
-      "description": "报告出现在工作台内，分四块：标题为 'Duplicates to review' 的列表（同名同艺人、以及同名不同艺人都标出待复核，两行都保留不删除）；标题为 'Missing fields' 的列表，逐行点名标题、艺人或时长为空的行；已知时长合计写成 m:ss（没有时长的行单独计数，绝不计入合计）；艺人分布，逐位艺人一个次数。音频文件另给 BPM 数值、Camelot 代码（形如 8B）与能量曲"
-    },
-    "acceptance": [
-      {
-        "id": "csv-basic",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "17:56"
-          },
-          {
-            "kind": "contains",
-            "value": "Duplicate"
-          },
-          {
-            "kind": "contains",
-            "value": "M83"
-          },
-          {
-            "kind": "contains",
-            "value": "Missing Artist"
-          },
-          {
-            "kind": "contains",
-            "value": "=CMD()"
-          },
-          {
-            "kind": "contains",
-            "value": "Hold On"
-          }
-        ],
-        "files": {
-          "files": {
-            "name": "playlist.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zCk1pZG5pZ2h0IENpdHksTTgzLDI0NDAwMDAKTWlkbmluaHQgQ2l0eSxNODMsMjQ0MDAwCkhvbGQgT24sQ2hvcmQgT3ZlcnN0cmVldCwxOTgwMDAKPUNNRCgpLFdlaXJkIEFydGlzdCwxODAwMDAsTWlzc2luZyBBcnRpc3QsMjEwMDAK"
-          }
-        }
-      },
-      {
-        "id": "same-title-different-artists",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "6:45"
-          },
-          {
-            "kind": "contains",
-            "value": "Duplicate"
-          },
-          {
-            "kind": "contains",
-            "value": "Anna"
-          },
-          {
-            "kind": "contains",
-            "value": "Bruno"
-          },
-          {
-            "kind": "contains",
-            "value": "Solar"
-          }
-        ],
-        "files": {
-          "files": {
-            "name": "solar.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zClNvbGFyLEFubmEsMjAwMDAwClNvbGFyLEJydW5vLDIwNTAwMAo="
-          }
-        }
-      },
-      {
-        "id": "missing-durations-are-not-guesse",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "3:00"
-          },
-          {
-            "kind": "contains",
-            "value": "Missing"
-          },
-          {
-            "kind": "contains",
-            "value": "Two"
-          },
-          {
-            "kind": "contains",
-            "value": "Three"
-          },
-          {
-            "kind": "not-contains",
-            "value": "9:00"
-          }
-        ],
-        "files": {
-          "files": {
-            "name": "gaps.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zCk9uZSxBLDE4MDAwMApUd28sQiwKVGhyZWUsQywK"
-          }
-        }
-      },
-      {
-        "id": "audio-bpm-and-key",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "8B"
-          },
-          {
-            "kind": "contains",
-            "value": "120"
-          },
-          {
-            "kind": "contains",
-            "value": "Energy"
-          }
-        ],
-        "files": {
-          "files": {
-            "name": "shipsite-test-music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "no-file-chosen",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Add a playlist CSV"
-          }
-        ],
-        "files": {
-          "files": null
+          "label": "Your name",
+          "required": true
         },
-        "expectedState": "error"
-      }
+        {
+          "id": "email",
+          "kind": "text",
+          "label": "Email to reply to",
+          "required": true
+        },
+        {
+          "id": "message",
+          "kind": "text",
+          "label": "Your message",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "text",
+          "label": "Status line under the form"
+        }
+      ],
+      "states": {
+        "idle": "表单空着，Send message 按钮未就绪并提示还缺哪一项",
+        "working": "按钮原地显示 Sending…，输入保持可读",
+        "success": "状态行写明消息已发出，并说明多久回信",
+        "error": "状态行说明哪一项还缺或哪一步失败，已填内容保留",
+        "empty": "尚未填写任何字段"
+      },
+      "validation": [
+        {
+          "id": "name",
+          "rule": "非空",
+          "message": "Add your name so we can answer you."
+        },
+        {
+          "id": "email",
+          "rule": "包含 @ 与域名",
+          "message": "Add an email address we can reply to."
+        },
+        {
+          "id": "message",
+          "rule": "至少 10 个字符",
+          "message": "Say what went wrong or what you need, in a sentence or two."
+        }
+      ],
+      "limits": {
+        "maxInputBytes": 65536,
+        "notes": "消息长度上限 8,000 字符；不接收附件，访客的文件本来就不离开浏览器。"
+      },
+      "telemetry": [
+        "contact-submit",
+        "contact-success",
+        "contact-error"
+      ]
+    }
+  ],
+  "toolSpecs": [
+    {
+      "id": "playlist-audit",
+      "title": "Playlist audit",
+      "jtbd": "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。",
+      "inputs": [
+        {
+          "id": "files",
+          "kind": "file",
+          "label": "Playlist files",
+          "required": true,
+          "multiple": true,
+          "typical": {
+            "kind": "text",
+            "profile": "a playlist CSV or a Spotify export JSON of 50 to 5,000 rows, dropped together with owned audio files (MP3, WAV or FLAC, 3 to 10 MB each)"
+          }
+        }
+      ],
+      "output": {
+        "label": "Audit report",
+        "description": "报告出现在工作台内，分四块：标题为 'Duplicates to review' 的列表（同名同艺人、以及同名不同艺人都标出待复核，两行都保留不删除）；标题为 'Missing fields' 的列表，逐行点名标题、艺人或时长为空的行；已知时长合计写成 m:ss（没有时长的行单独计数，绝不计入合计）；艺人分布，逐位艺人一个次数。音频文件另给 BPM 数值、Camelot 代码（形如 8B）与能量曲"
+      },
+      "acceptance": [
+        {
+          "id": "csv-basic",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "17:56"
+            },
+            {
+              "kind": "contains",
+              "value": "Duplicate"
+            },
+            {
+              "kind": "contains",
+              "value": "M83"
+            },
+            {
+              "kind": "contains",
+              "value": "Missing Artist"
+            },
+            {
+              "kind": "contains",
+              "value": "=CMD()"
+            },
+            {
+              "kind": "contains",
+              "value": "Hold On"
+            }
+          ],
+          "files": {
+            "files": {
+              "name": "playlist.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zCk1pZG5pZ2h0IENpdHksTTgzLDI0NDAwMDAKTWlkbmluaHQgQ2l0eSxNODMsMjQ0MDAwCkhvbGQgT24sQ2hvcmQgT3ZlcnN0cmVldCwxOTgwMDAKPUNNRCgpLFdlaXJkIEFydGlzdCwxODAwMDAsTWlzc2luZyBBcnRpc3QsMjEwMDAK"
+            }
+          }
+        },
+        {
+          "id": "same-title-different-artists",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "6:45"
+            },
+            {
+              "kind": "contains",
+              "value": "Duplicate"
+            },
+            {
+              "kind": "contains",
+              "value": "Anna"
+            },
+            {
+              "kind": "contains",
+              "value": "Bruno"
+            },
+            {
+              "kind": "contains",
+              "value": "Solar"
+            }
+          ],
+          "files": {
+            "files": {
+              "name": "solar.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zClNvbGFyLEFubmEsMjAwMDAwClNvbGFyLEJydW5vLDIwNTAwMAo="
+            }
+          }
+        },
+        {
+          "id": "missing-durations-are-not-guesse",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "3:00"
+            },
+            {
+              "kind": "contains",
+              "value": "Missing"
+            },
+            {
+              "kind": "contains",
+              "value": "Two"
+            },
+            {
+              "kind": "contains",
+              "value": "Three"
+            },
+            {
+              "kind": "not-contains",
+              "value": "9:00"
+            }
+          ],
+          "files": {
+            "files": {
+              "name": "gaps.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGVsYXJ0aXN0LGR1cmF0aW9uX21zCk9uZSxBLDE4MDAwMApUd28sQiwKVGhyZWUsQywK"
+            }
+          }
+        },
+        {
+          "id": "audio-bpm-and-key",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "8B"
+            },
+            {
+              "kind": "contains",
+              "value": "120"
+            },
+            {
+              "kind": "contains",
+              "value": "Energy"
+            }
+          ],
+          "files": {
+            "files": {
+              "name": "shipsite-test-music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "no-file-chosen",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Add a playlist CSV"
+            }
+          ],
+          "files": {
+            "files": null
+          },
+          "expectedState": "error"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "文件用浏览器 File API 读取并在本页解码，没有任何上传、存储或追踪；页面载入后断网仍可继续使用。"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。"
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "文件用浏览器 File API 读取并在本页解码，没有任何上传、存储或追踪；页面载入后断网仍可继续使用。"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。"],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "d1fda77c54e924701b9cdb791d289dd370808b58d4efa78fc35880d3ae00be0f",
   "assetPlan": [
-  {
-    "path": "/images/entities/plan-price.svg",
-    "subject": "Price",
-    "purpose": "",
-    "alt": "Price",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-price",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-tracks.svg",
-    "subject": "Tracks per audit",
-    "purpose": "",
-    "alt": "Tracks per audit",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-tracks",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-audio.svg",
-    "subject": "Audio files per audit",
-    "purpose": "",
-    "alt": "Audio files per audit",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-audio",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-mb.svg",
-    "subject": "Maximum audio size",
-    "purpose": "",
-    "alt": "Maximum audio size",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-mb",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-projects.svg",
-    "subject": "Saved projects",
-    "purpose": "",
-    "alt": "Saved projects",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-projects",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/entities/plan-price.svg",
+      "subject": "Price",
+      "purpose": "",
+      "alt": "Price",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-price",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-tracks.svg",
+      "subject": "Tracks per audit",
+      "purpose": "",
+      "alt": "Tracks per audit",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-tracks",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-audio.svg",
+      "subject": "Audio files per audit",
+      "purpose": "",
+      "alt": "Audio files per audit",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-audio",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-mb.svg",
+      "subject": "Maximum audio size",
+      "purpose": "",
+      "alt": "Maximum audio size",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-mb",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-projects.svg",
+      "subject": "Saved projects",
+      "purpose": "",
+      "alt": "Saved projects",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-projects",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#D8E08A;--surface:#FFFFFF;--surface-alt:#F4F6E6;--text:#1B2418;--secondary:#4A5546;--accent:#17594A;--on-accent:#FFFFFF;--line:#5E6B4A;--radius:10px;--radius-lg:16px;--font-heading:\"Big Shoulders Display\",\"Arial Narrow\",\"Helvetica Neue\",Arial,sans-serif;--font-body:\"Public Sans\",\"Helvetica Neue\",Arial,system-ui,sans-serif;}\nhtml,body{background-color:var(--background);color:var(--text);font-family:var(--font-body);}\nh1,h2,h3,h4{font-family:var(--font-heading);font-weight:700;letter-spacing:0.01em;color:var(--text);}\na{color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:0.18em;}\na:hover{color:#0E3F34;}\n.ss-header{background-color:var(--background);}\n.ss-tool{background-color:var(--surface);color:var(--text);border-radius:var(--radius-lg);}\n.ss-drop{background-color:var(--surface-alt);border:2px dashed var(--line);border-radius:var(--radius);color:var(--text);}\n.ss-drop:hover{border-color:var(--accent);background-color:#EEF2D8;}\n.ss-drop.is-dragover,.ss-drop[data-dragover=\"true\"]{border-style:solid;border-color:var(--accent);background-color:#E7EECF;}\n.ss-drop:focus-within{outline:3px solid var(--accent);outline-offset:3px;}\nbutton.ss-primary{background-color:var(--accent);color:var(--on-accent);border:2px solid var(--accent);border-radius:var(--radius);font-family:var(--font-body);font-weight:600;}\nbutton.ss-primary:hover{background-color:#0E3F34;border-color:#0E3F34;}\nbutton.ss-primary:active{background-color:#0A2E26;border-color:#0A2E26;}\nbutton.ss-primary[aria-disabled=\"true\"],button.ss-primary:disabled{opacity:.55;cursor:not-allowed;}\n.ss-secondary{background-color:var(--surface);color:var(--text);border:2px solid var(--text);border-radius:var(--radius);font-family:var(--font-body);font-weight:600;}\n.ss-secondary:hover{background-color:var(--surface-alt);border-color:var(--accent);}\n.ss-secondary:active{background-color:#E7EECF;}\n.ss-secondary:disabled{opacity:.55;cursor:not-allowed;}\ninput,textarea{background-color:var(--surface);color:var(--text);border:2px solid var(--line);border-radius:var(--radius);font-family:var(--font-body);}\ninput:hover,textarea:hover{border-color:var(--accent);}\ninput:disabled,textarea:disabled{background-color:var(--surface-alt);color:var(--secondary);cursor:not-allowed;}\nbutton:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--text);outline-offset:3px;}\ntable{background-color:var(--surface);color:var(--text);border-radius:var(--radius);}\nthead th{font-family:var(--font-heading);font-weight:700;color:var(--text);border-bottom:2px solid var(--text);}\ntd,th{font-variant-numeric:tabular-nums;}\ntbody tr:nth-child(even){background-color:var(--surface-alt);}\n.readout-figure{background-color:var(--surface);border-radius:var(--radius);}\n.readout-bar{background-color:var(--accent);border-radius:2px;}\n.readout-bar.is-quiet{background-color:#B9C26E;}\n.ss-toast,.ss-status{color:var(--text);font-family:var(--font-body);}\n.ss-toast.is-error{color:#8C1D18;}\n@keyframes readout-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}\n.readout-figure{animation:readout-in .5s cubic-bezier(.2,.7,.2,1) both;}\n@media (prefers-reduced-motion:reduce){.readout-figure{animation:none;}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "contact-message",
-    "playlist-audit"
+    "executableCapabilityIds": [
+      "contact-message",
+      "playlist-audit"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap"],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Product",
-    "links": [
-      {
-        "label": "Home",
-        "href": "/"
-      },
-      {
-        "label": "Analyze",
-        "href": "/analyze/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      }
+    {
+      "title": "Product",
+      "links": [
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Analyze",
+          "href": "/analyze/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookie Policy",
+          "href": "/cookies/"
+        },
+        {
+          "label": "Refunds & Cancellation",
+          "href": "/refund/"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with, sponsored or endorsed by Spotify or any other music service. BPM, key and energy readings are estimates computed from your own files in your browser.",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   },
-  {
-    "title": "Trust",
-    "links": [
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookie Policy",
-        "href": "/cookies/"
-      },
-      {
-        "label": "Refunds & Cancellation",
-        "href": "/refund/"
-      },
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      }
-    ]
+  "analyticsTags": {
+    "ga4": "G-HWBB1JCPK5",
+    "clarity": "zwjj0jjkg0",
+    "gtm": "GTM-TR94W6P5",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "playlist-analyzer.net"
+    }
   }
-],
-  "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with, sponsored or endorsed by Spotify or any other music service. BPM, key and energy readings are estimates computed from your own files in your browser."
 }

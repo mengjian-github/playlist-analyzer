@@ -11,7 +11,7 @@ type SectionBlock = {
   title?: string;
   body?: string;
   items?: Array<{ title: string; body: string }> | string[];
-  steps?: string[];
+  steps?: PageSection["steps"];
 };
 
 export function PageChrome({ title, lead, children }: { title?: string; lead?: string; children: ReactNode }) {
@@ -26,7 +26,7 @@ export function PageChrome({ title, lead, children }: { title?: string; lead?: s
   );
 }
 
-export function ContentSection({ block, index }: { block: SectionBlock; index: number }) {
+function BlockSection({ block, index }: { block: SectionBlock; index: number }) {
   return (
     <section
       className="ss-section"
@@ -55,7 +55,7 @@ export function ContentSection({ block, index }: { block: SectionBlock; index: n
         {block.steps && block.steps.length > 0 && (
           <ol className="ss-steps">
             {block.steps.map((step, i) => (
-              <li key={i}>{step}</li>
+              <li key={i}><strong>{step.title}</strong> {step.body}</li>
             ))}
           </ol>
         )}
@@ -65,11 +65,32 @@ export function ContentSection({ block, index }: { block: SectionBlock; index: n
   );
 }
 
-export function ContentSections({ sections }: { sections?: SectionBlock[] }) {
+/** The frozen copy's own section shape, for pages that compose it themselves. */
+export type PageSection = PageContent["sections"][number];
+
+export function ContentSection({ section }: { section: PageSection }) {
+  const items = section.items ?? [];
+  return (
+    <>
+      {section.body ? <p className="ss-body">{renderCopy(section.body)}</p> : null}
+      {items.length > 0 ? (
+        <ul className="ss-list">
+          {items.map((item, index) => (
+            <li key={item.title ?? index}>
+              {item.title ? <strong>{item.title}</strong> : null} {item.body}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
+  );
+}
+
+export function ContentSections({ sections }: { sections?: PageSection[] }) {
   return (
     <>
       {(sections ?? []).map((block, index) => (
-        <ContentSection key={block.id ?? index} block={block} index={index} />
+        <BlockSection key={block.id ?? index} block={block} index={index} />
       ))}
     </>
   );
@@ -83,3 +104,21 @@ export function usePaywallSession(): PaywallSession {
 }
 
 export type { PageContent };
+
+
+function renderCopy(value: string) {
+  const text = String(value ?? "");
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return chunks.map((chunk, index) => {
+    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
+    if (bold) return <strong key={index}>{bold[1]}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
+    if (!link) return chunk;
+    const label = link[1];
+    const href = link[2];
+    if (href.startsWith("https://")) {
+      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
+    }
+    return <a key={index} href={href} data-prose-link="">{label}</a>;
+  });
+}

@@ -1,41 +1,31 @@
 "use client";
 
-// The contact page: the plan's required contact form (P14) plus the frozen
-// page copy from content/contact.json, in its own composition order. The form
-// posts to the site's own Worker (POST /api/_site/contact), which stores it in
-// the contact_messages D1 table and answers whether it was saved; the page
-// writes that answer in its own status line.
+// The contact page: a real way to reach the site (P14) — a working form whose
+// message goes to the Worker and is answered with a confirmation, not an empty
+// page or a placeholder address. Copy comes from content/contact.json.
 
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { HeroTool, Section } from "@/components/Layout";
-import { ContactForm } from "@/components/ContactForm";
-import { PageParts } from "@/components/native/PageParts";
-import type { ContentPage } from "@/lib/content";
+import { HeroTool } from "@/components/Layout";
+import { ContentSections } from "@/components/native/PageParts";
+import type { PageContent } from "@/lib/content";
+import { siteConfig } from "@/lib/site-config";
+import { ContactForm } from "@/components/native/ContactForm";
 
 type Props = {
   route?: string;
-  content: ContentPage;
+  content: PageContent;
   config: { language?: string };
 };
 
 export default function ContactPage({ content }: Props) {
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} currentPath="/contact/" />
       <main id="main" className="ss-page ss-contact">
-        <HeroTool eyebrow={content.eyebrow} title={content.h1} lead={content.heroText} id="contact-form">
-          <ContactForm
-            replyTo={content.replyTo}
-            emailLabel={content.emailLabel}
-            messageLabel={content.messageLabel}
-            submitLabel={content.submitLabel}
-          />
+        <HeroTool title={content.h1} lead={content.heroText} id="contact-form">
+          <ContactForm />
         </HeroTool>
-        {content.sections?.map((section, i) => (
-          <Section key={section.id ?? section.title ?? i} id={section.id} title={section.title} tone={i % 2 === 1 ? "alt" : undefined}>
-            <PageParts sections={content.sections} only={section.id ?? section.title ?? ""} />
-          </Section>
-        ))}
+        <ContentSections sections={content.sections ?? []} />
       </main>
       <SiteFooter />
     </>

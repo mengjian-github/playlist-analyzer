@@ -35,13 +35,19 @@ export type NativeRouteProps = {
   config: SiteConfig;
 };
 
+// The frozen-copy pages take the registry's contract as-is; the tool pages
+// read the bits they use through their own props (see their Props types).
+type AnyProps = NativeRouteProps & Record<string, unknown>;
+const asAny = <P,>(component: ComponentType<P>): ComponentType<AnyProps> =>
+  component as unknown as ComponentType<AnyProps>;
+
 export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
-  "/": HomePage,
-  "/analyze/": AnalyzePage,
-  "/pricing/": PricingPage,
-  "/contact/": ContactPage,
-  "/privacy/": LegalPage,
-  "/terms/": LegalPage,
-  "/cookies/": LegalPage,
-  "/refund/": LegalPage,
+  "/": asAny(HomePage),
+  "/analyze/": asAny(AnalyzePage),
+  "/pricing/": asAny(PricingPage),
+  "/contact/": asAny(ContactPage),
+  "/privacy/": asAny(LegalPage),
+  "/terms/": asAny(LegalPage),
+  "/cookies/": asAny(LegalPage),
+  "/refund/": asAny(LegalPage),
 };

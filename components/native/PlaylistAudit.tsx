@@ -11,7 +11,7 @@ import {
   csvCell,
   formatDuration,
   type AuditInput,
-  type AuditProgress,
+  type JobProgress,
   type AuditReport,
   type JobStage,
 } from "@/lib/audit";
@@ -27,9 +27,9 @@ import {
   LimitCard,
   OfferCard,
   PaywallMoments,
-  usePaywallSession,
   WaitCompare,
 } from "@/components/Paywall";
+import { usePaywallSession } from "@/components/native/PageParts";
 import { track } from "@/lib/shipsite-events";
 
 type Props = { t: UiStrings; language?: string };
@@ -43,7 +43,6 @@ const STAGE_KEY: Record<JobStage, keyof UiStrings> = {
 };
 
 const FREE = pricingContract.free;
-const MAX_MB = pricingContract.free.maxAudioMb ?? 50;
 
 export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [files, setFiles] = useState<File[]>([]);
@@ -53,8 +52,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [error, setError] = useState<{ title: string; line: string; retry?: boolean } | null>(null);
   const [limitHit, setLimitHit] = useState<"tracks" | "audio" | null>(null);
   const [copied, setCopied] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const startRef = useRef<HTMLButtonElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const attemptRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
@@ -100,13 +99,13 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     setProgress({ stage: "reading", done: 0, total: files.length });
     track("task_start", { tool: "playlist-audit", retry: attempt > 1 });
     try {
-      const inputs: AuditInput[] = files.map((file) => ({
-        name: file.name,
-        kind: fileKind(file.name),
-        bytes: file.size,
-        blob: file,
-      }));
-      const out = await auditFiles(inputs, (p: AuditProgress) => {
+      const inputs: AuditInput[] = [];
+      for (const file of files) {
+        if (controller.signal.aborted || attemptRef.current !== attempt) return;
+        const kind = fileKind(file.name);
+        inputs.push({ name: file.name, bytes: file.size, kind, ...(kind === "audio" ? { blob: file } : { text: await file.text() }) });
+      }
+      const out = await auditFiles(inputs, (p: JobProgress) => {
         if (controller.signal.aborted || attemptRef.current !== attempt) return;
         setStage(p.stage);
         setProgress({ stage: p.stage, done: p.done, total: p.total });
@@ -135,12 +134,18 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
 
   const totals = useMemo(() => {
     if (!report) return null;
+    // Totals come from what the audit actually reports: per playlist, not from
+    // fields the report shape does not carry.
+    const rows = report.playlists.reduce((n, p) => n + p.rows.length, 0);
+    const duplicates = report.playlists.reduce((n, p) => n + p.duplicates.length, 0);
+    const missing = report.playlists.reduce((n, p) => n + p.missing.length, 0);
+    const seconds = report.playlists.reduce((n, p) => n + p.totalKnownSeconds, 0);
     return {
-      tracks: report.rows.length,
+      tracks: rows,
       playlists: report.playlists.length,
-      duplicates: report.duplicates.length + report.sameTitleOtherArtists.length,
-      missing: report.missing.length,
-      seconds: report.totalKnownSeconds,
+      duplicates,
+      missing,
+      seconds,
     };
   }, [report]);
 
@@ -157,22 +162,19 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const downloadCsv = useCallback(() => {
     if (!report) return;
     const rows: string[] = ["block,detail,value"];
-    for (const d of report.duplicates) rows.push(`duplicate,${csvCell(d.track)},${d.count}`);
-    for (const d of report.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.track)},${d.count}`);
-    for (const m of report.missing) rows.push(`missing,${csvCell(m.field)},${m.missingCount} of ${m.total}`);
     for (const p of report.playlists) {
-      rows.push(`playlist,${csvCell(p.name)},${p.tracks} tracks`);
-      rows.push(`duration,${csvCell(p.name)},${formatDuration(p.seconds)}`);
-      if (p.bpm) rows.push(`bpm,${csvCell(p.name)},${p.bpm}`);
-      if (p.key) rows.push(`key,${csvCell(p.name)},${p.key}`);
+      for (const d of p.duplicates) rows.push(`duplicate,${csvCell(d.title)},${d.count}`);
+      for (const d of p.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.title)},${d.count}`);
+      for (const m of p.missing) rows.push(`missing,${csvCell(m.field)},row ${m.row} (${m.value || "—"})`);
+      rows.push(`playlist,${csvCell(p.source)},${p.rows.length} tracks`);
+      rows.push(`duration,${csvCell(p.source)},${formatDuration(p.totalKnownSeconds)}`);
+      for (const a of p.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
     }
     for (const a of report.audio) {
-      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds)}`);
+      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds ?? 0)}`);
       if (a.bpm) rows.push(`bpm,${csvCell(a.name)},${a.bpm}`);
       if (a.key) rows.push(`key,${csvCell(a.name)},${a.key}`);
-      rows.push(`energy,${csvCell(a.name)},${a.energy.toFixed(2)}`);
     }
-    for (const a of report.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -180,6 +182,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     a.download = "playlist-audit.csv";
     a.click();
     URL.revokeObjectURL(url);
+    setExportOpen(true);
     track("task_complete", { tool: "playlist-audit", download: "csv" });
   }, [report]);
 
@@ -193,8 +196,10 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       lines.push(`${ui.summaryMissing}: ${totals.missing}`);
       lines.push(`${ui.toolTotal}: ${formatDuration(totals.seconds)}`);
     }
-    for (const d of report.duplicates) lines.push(`${ui.toolDuplicates}: ${d.track} (${d.count})`);
-    for (const m of report.missing) lines.push(`${ui.toolMissing}: ${m.field} (${m.missingCount}/${m.total})`);
+    for (const p of report.playlists) {
+      for (const d of p.duplicates) lines.push(`${ui.toolDuplicates}: ${d.title} (${d.count})`);
+      for (const m of p.missing) lines.push(`${ui.toolMissing}: ${m.field} (row ${m.row})`);
+    }
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
       setCopied(true);
@@ -204,11 +209,15 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     }
   }, [report, totals, ui]);
 
+  const artists = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const list of report?.playlists ?? []) for (const { artist, count } of list.artists) {
+      counts.set(artist, (counts.get(artist) ?? 0) + count);
+    }
+    return Array.from(counts, ([artist, count]) => ({ artist, count })).sort((a, b) => b.count - a.count);
+  }, [report]);
   const limitCard = limitHit ? (
     <LimitCard
-      session={session}
-      record
-      t={ui}
       offer={offer}
       title={
         limitHit === "audio"
@@ -217,8 +226,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       }
       limit={
         limitHit === "audio"
-          ? { free: FREE.audioFiles, paid: tier === "free" ? 300 : null, unit: "audio files" }
-          : { free: FREE.tracks, paid: tier === "free" ? 5000 : null, unit: "tracks" }
+          ? { free: FREE.audioFiles, paid: 300, unit: "audio files" }
+          : { free: FREE.tracks, paid: 5000, unit: "tracks" }
       }
       freeLabel={ui.limitFreeLine.replace("{picked}", String(files.length)).replace("{free}", String(FREE.audioFiles))}
       paidLabel={ui.tierPaidName}
@@ -238,13 +247,15 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         data-state={working ? "working" : report ? "result" : error ? "error" : "idle"}
         id="tool"
       >
-        <Dropzone
-          fileInputRef={fileInputRef}
-          onFiles={addFiles}
-          disabled={working}
-          label={ui.dropLabel}
-          hint={ui.dropHint}
-        />
+        <div onDragOver={event => event.preventDefault()} onDrop={event => {
+          event.preventDefault();
+          if (!working) addFiles(Array.from(event.dataTransfer.files));
+        }}>
+          <Dropzone choose={ui.dropLabel} file={
+            <input id="playlist-audit-input" ref={fileInputRef} type="file" multiple disabled={working}
+              onChange={event => { addFiles(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ""; }} />
+          }>{ui.dropHint}</Dropzone>
+        </div>
         {files.length > 0 && (
           <ul className="ss-filelist" aria-label={ui.filesLabel}>
             {files.map((f, i) => (
@@ -268,18 +279,15 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           <Field label={ui.dropLabel} htmlFor="playlist-audit-input">
             <span className="ss-hint">{ui.dropHint}</span>
           </Field>
-          <Field label={ui.toolAudioHintLabel} htmlFor="playlist-audit-input">
+          <Field label={ui.audioHintLabel} htmlFor="playlist-audit-input">
             <span className="ss-hint">{ui.toolAudioHint}</span>
           </Field>
         </Fields>
         {limitCard && <div className="ss-inline-card">{limitCard}</div>}
         <PrimaryAction
-          ref={startRef}
           onClick={start}
           disabled={!ready}
           aria-busy={working}
-          loading={working}
-          icon="play"
         >
           {primaryLabel}
         </PrimaryAction>
@@ -305,11 +313,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         )}
         {working && !isPaid && (
           <WaitCompare
-            session={session}
-            record
-            t={ui}
             offer={offer}
-            title={ui.waitTitle}
+            title={ui.toolWorking}
             freeSeconds={estimateWaitSeconds(files)}
             paidSeconds={null}
             freeLabel={ui.waitFreeLabel}
@@ -353,25 +358,28 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             <p className="ss-result-total">
               {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
             </p>
-            {report.duplicates.length > 0 && (
+            {report.playlists.some((p) => p.duplicates.length > 0) && (
               <section className="ss-block">
                 <h4>{ui.toolDuplicates}</h4>
                 <ul>
-                  {report.duplicates.slice(0, 20).map((d, i) => (
-                    <li key={i}>
-                      {d.track} — {d.count}×
-                    </li>
-                  ))}
+                  {report.playlists
+                    .flatMap((p) => p.duplicates)
+                    .slice(0, 20)
+                    .map((d, i) => (
+                      <li key={i}>
+                        {d.title} — {d.count}×
+                      </li>
+                    ))}
                 </ul>
               </section>
             )}
-            {report.missing.length > 0 && (
+            {report.playlists.some((p) => p.missing.length > 0) && (
               <section className="ss-block">
                 <h4>{ui.toolMissing}</h4>
                 <ul>
-                  {report.missing.map((m, i) => (
+                  {report.playlists.flatMap((p) => p.missing).map((m, i) => (
                     <li key={i}>
-                      {m.field}: {m.missingCount} of {m.total}
+                      {m.field} (row {m.row}): {m.value || "—"}
                     </li>
                   ))}
                 </ul>
@@ -394,11 +402,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                     <tbody>
                       {report.playlists.map((p, i) => (
                         <tr key={i}>
-                          <td>{p.name}</td>
-                          <td>{p.tracks}</td>
-                          <td>{formatDuration(p.seconds)}</td>
-                          <td>{p.bpm ? `${p.bpm}` : "—"}</td>
-                          <td>{p.key ?? "—"}</td>
+                          <td>{p.source}</td>
+                          <td>{p.rows.length}</td>
+                          <td>{formatDuration(p.totalKnownSeconds)}</td>
+                          <td>—</td>
+                          <td>—</td>
                         </tr>
                       ))}
                     </tbody>
@@ -424,10 +432,10 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                       {report.audio.map((a, i) => (
                         <tr key={i}>
                           <td>{a.name}</td>
-                          <td>{formatDuration(a.seconds)}</td>
+                          <td>{a.seconds == null ? "—" : formatDuration(a.seconds)}</td>
                           <td>{a.bpm ? `${a.bpm}` : "—"}</td>
-                          <td>{a.key ?? "—"}</td>
-                          <td>{a.energy.toFixed(2)}</td>
+                          <td>{a.camelot ?? a.key ?? "—"}</td>
+                          <td>{a.energyCurve.length ? (a.energyCurve.reduce((sum, value) => sum + value, 0) / a.energyCurve.length).toFixed(2) : "—"}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -435,11 +443,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                 </div>
               </section>
             )}
-            {report.artists.length > 0 && (
+            {artists.length > 0 && (
               <section className="ss-block">
                 <h4>{ui.toolArtists}</h4>
                 <ul className="ss-artists">
-                  {report.artists.slice(0, 12).map((a, i) => (
+                  {artists.slice(0, 12).map((a, i) => (
                     <li key={i}>
                       <span>{a.artist}</span>
                       <strong>{a.count}</strong>
@@ -460,29 +468,24 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             {!isPaid && (
               <div className="ss-inline-card">
                 <OfferCard
-                  session={session}
-                  record
-                  t={ui}
                   offer={offer}
                   moment="result"
-                  title={ui.offerTitle}
+                  title={ui.tierPaidName}
                   bullets={entitlementBullets(ui)}
-                  workaround={ui.offerWorkaround}
+                  
                 />
               </div>
             )}
           </div>
         )}
         {!isPaid && (
-          <BottomSheet session={session} t={ui} offer={offer} moment="export">
+          <BottomSheet open={exportOpen} onClose={() => setExportOpen(false)} notNowLabel={ui.waitDismiss} moment="export">
             <OfferCard
-              session={session}
-              t={ui}
               offer={offer}
               moment="export"
-              title={ui.offerTitle}
+              title={ui.tierPaidName}
               bullets={entitlementBullets(ui)}
-              workaround={ui.offerWorkaround}
+              
             />
           </BottomSheet>
         )}
