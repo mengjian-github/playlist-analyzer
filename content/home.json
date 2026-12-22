@@ -1,0 +1,136 @@
+{
+  "title": "Playlist Analyzer — Audit Playlist Files in Your Browser",
+  "description": "Import a playlist CSV, Spotify export JSON or local audio files. Check duplicates, missing fields, durations, BPM and key — then export a safe CSV. Free, no sign-up.",
+  "h1": "Playlist Analyzer: audit your playlist files in your browser",
+  "heroText": "Playlist Analyzer checks the playlist files you already have: a playlist CSV, the JSON from Spotify's data download, or your own audio files. It flags duplicates and missing fields, totals track durations, and suggests a transition order — all in your browser, with no upload, no account and no sign-up.",
+  "ctas": [
+    {
+      "label": "Analyze a playlist",
+      "href": "/analyze/",
+      "primary": true
+    },
+    {
+      "label": "See what the audit reports",
+      "href": "/analyze/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-the-audit-shows",
+      "title": "What the audit shows",
+      "body": "One import gives you a file-by-file health check of the playlist you already own. The report covers four things people usually check by hand in a spreadsheet.",
+      "items": [
+        {
+          "title": "Duplicate detection",
+          "body": "Two tracks with the same title but different artists are flagged for review, not deleted, so you decide what stays."
+        },
+        {
+          "title": "Missing metadata",
+          "body": "Rows with an empty artist, title or track duration are listed so you can fix them in the source file."
+        },
+        {
+          "title": "Track duration totals",
+          "body": "Known durations are summed into one running total; rows missing a duration are counted separately instead of guessed."
+        },
+        {
+          "title": "Artist distribution",
+          "body": "See how often each artist appears, which makes one-artist-heavy playlists obvious at a glance."
+        }
+      ]
+    },
+    {
+      "id": "bpm-key-and-energy",
+      "title": "BPM, key and the energy curve",
+      "body": "For local audio files, the analyzer reads the music itself: it estimates BPM detection and the musical key of each track, and draws the energy curve across the playlist.",
+      "items": [
+        {
+          "title": "Camelot notation",
+          "body": "Keys are shown in Camelot notation (the 8A / 9B style code DJs use), so compatible keys sit next to each other on the wheel."
+        },
+        {
+          "title": "Transition order",
+          "body": "You get a suggested transition order that keeps compatible keys and steady tempo together. Your original order is preserved and the suggestion is reversible — nothing is overwritten."
+        }
+      ]
+    },
+    {
+      "id": "safe-export",
+      "title": "Export safe and printable",
+      "body": "When the check is done, take the results with you in two forms.",
+      "items": [
+        {
+          "title": "CSV export",
+          "body": "The exported CSV escapes cells that could be read as spreadsheet formulas. This matters because opening a plain CSV can execute a cell that starts with = or + ([formula injection](https://wstg.owasp.org/latest/11-Injection/20-CSV_Injection/), OWASP)."
+        },
+        {
+          "title": "Printable report",
+          "body": "A clean report you can print or save as PDF for gig prep or a quick review."
+        }
+      ]
+    },
+    {
+      "id": "files-not-links",
+      "title": "Files, not links",
+      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data)). Your files stay on your device — everything is processed locally in your browser, and after the page loads it keeps working offline."
+    },
+    {
+      "id": "try-it",
+      "title": "Analyze a playlist now",
+      "body": "Import your file and read the audit in under a minute."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is there a paid plan?",
+      "answer": "The analyzer on this site is free and anonymous, with no sign-up. Playlist Analyzer Pro is an optional subscription for larger audits and saved projects; see [pricing](/pricing/) for what it adds."
+    },
+    {
+      "question": "Can I import more than one file at once?",
+      "answer": "Yes. Drop a playlist CSV, Spotify export JSON and multiple audio files together in one go; the analyzer parses each format by its actual fields and assigns files in order."
+    },
+    {
+      "question": "Which audio formats can I analyze for BPM and key?",
+      "answer": "Common local audio files you own are analyzed track by track for tempo and key. Files the browser cannot decode are skipped and listed, so nothing fails silently."
+    },
+    {
+      "question": "Do I need Spotify or any other account to use it?",
+      "answer": "No. The tool never connects to Spotify, streams music or accesses a remote account. You bring the files; the analysis happens entirely on your device."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://playlist-analyzer.net/#website",
+        "name": "Playlist Analyzer",
+        "url": "https://playlist-analyzer.net/"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://playlist-analyzer.net/#org",
+        "name": "Playlist Analyzer",
+        "url": "https://playlist-analyzer.net/"
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://playlist-analyzer.net/#app",
+        "name": "Playlist Analyzer",
+        "url": "https://playlist-analyzer.net/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (runs in the browser)",
+        "description": "Audits playlist CSV, Spotify export JSON and local audio files in the browser: duplicate detection, missing fields, durations, BPM, key and transition order.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD",
+          "name": "Free"
+        },
+        "publisher": {
+          "@id": "https://playlist-analyzer.net/#org"
+        }
+      }
+    ]
+  }
+}

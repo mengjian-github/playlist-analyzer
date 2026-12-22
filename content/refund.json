@@ -1,0 +1,41 @@
+{
+  "title": "Refunds & Cancellation — Playlist Analyzer",
+  "description": "How to cancel Playlist Analyzer Pro and how to request a refund: cancel anytime, keep access to the end of the paid period, request a refund through the contact form.",
+  "h1": "Refunds and cancellation",
+  "heroText": "Pro is a subscription you can leave at any time. This page says how cancelling works and how a refund is requested.",
+  "ctas": [
+    {
+      "label": "See plans and prices",
+      "href": "/pricing/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "cancelling",
+      "title": "Cancelling Pro",
+      "body": "Cancel any time from your account. Your access runs to the end of the period you paid for, then billing stops. Prices for both billing periods are on [the pricing page](/pricing/)."
+    },
+    {
+      "id": "requesting-a-refund",
+      "title": "Requesting a refund",
+      "body": "Write through the form on [the contact page](/contact/) and include the email on the account, the date and amount of the charge, and what went wrong. Refunds are handled case by case and issued through the same payment provider you paid with. Nothing can be refunded that was never charged, and cancelling alone does not refund a period already used."
+    },
+    {
+      "id": "problems-first",
+      "title": "A problem with a result first?",
+      "body": "If Pro disappointed you because an audit result seemed wrong, report it before or with your refund request. Most result questions trace to how a file was exported or named, and they can often be fixed on the spot — with the file's data still only in your browser, a description of the input is enough to start."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "name": "Refunds and Cancellation — Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/refund/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Playlist Analyzer",
+      "url": "https://playlist-analyzer.net/"
+    }
+  }
+}
