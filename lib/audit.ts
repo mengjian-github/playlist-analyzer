@@ -231,7 +231,9 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
     const keys = [...perTitle.keys()].filter((k) => k !== "?");
     if (keys.length > 1) {
       const title = rows.find((r) => norm(r.title) === titleKey)?.title ?? titleKey;
-      const rowsAll = [...perTitle.values()].flat();
+      // Row numbers in reading order, so the group's rows match the table's
+      // row numbers (Solar — Anna, Bruno · rows 1, 2).
+      const rowsAll = [...perTitle.values()].flat().sort((a, b) => a - b);
       const artists = [...perTitle.keys()].map((k) => rows.find((r) => norm(r.artist) === k)?.artist ?? k).filter((a, i, arr) => arr.indexOf(a) === i);
       sameTitleOtherArtists.push({ title, artists, count: rowsAll.length, rows: rowsAll });
     }
@@ -393,7 +395,13 @@ export function keyFromChroma(chroma: number[], low?: number[]): { name: string;
   let best: KeyScore | null = null;
   let bestAnchor = -Infinity;
   for (const candidate of scores) {
-    const nearTie = candidate.score >= max - Math.abs(max) * 0.02;
+    // Near ties are the tonic-vs-dominant coin flip: within a small relative
+    // margin (and again with the same absolute floor for weak signals) the
+    // key whose root is the strongest low-octave fundamental wins, so a
+    // C-major signal resolves to C rather than its dominant G.
+    const nearTie =
+      candidate.score >= max - Math.abs(max) * 0.05 ||
+      candidate.score >= max - 0.12;
     const weight = anchor > 0 && nearTie ? roots[candidate.root] / anchor : 0;
     if (!best) {
       best = candidate;
@@ -439,7 +447,10 @@ function bpmFromEnergy(envelope: number[], framesPerSecond: number): number | nu
 /** Decode an audio file and read BPM, key, Camelot code and an energy curve. */
 export async function readAudio(file: Blob, name: string): Promise<AudioReading> {
   const buffer = await file.arrayBuffer();
-  const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+  const w = (typeof window === "undefined" ? undefined : window) as
+    | (Window & { webkitAudioContext?: typeof AudioContext })
+    | undefined;
+  const Ctor = (w as Window & typeof globalThis | undefined)?.AudioContext ?? w?.webkitAudioContext;
   if (!Ctor) throw new Error("no-audio-api");
   const ctx = new Ctor();
   let audio: AudioBuffer;
