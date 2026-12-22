@@ -5,28 +5,29 @@
 // Terms, Cookies and Refund — four routes with the same legal composition
 // (hero, reading sections, FAQ, closing).
 
+import { siteConfig } from "@/lib/site-config";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Closing } from "@/components/Layout";
-import { PageParts } from "@/components/native/PageParts";
-import type { ContentPage } from "@/lib/content";
+import type { PageContent } from "@/lib/content";
+import { ContentSection } from "@/components/native/PageParts";
 
 export type LegalPageProps = {
   route?: string;
-  content: ContentPage;
+  content: PageContent;
   config: { language?: string };
 };
 
 /** The page body: header, hero, sections, FAQ, closing, footer. */
-export function LegalPage({ content }: LegalPageProps) {
+export function LegalPage({ content, config }: LegalPageProps) {
   const sections = content.sections ?? [];
   const faq = content.faq ?? [];
   const faqSection = sections.find((section) => section.id === "faq");
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main" className="ss-page ss-legal">
-        <HeroTool eyebrow={content.eyebrow} title={content.h1} lead={content.heroText} id="document" />
+        <HeroTool title={content.h1} lead={content.heroText} id="document">{null}</HeroTool>
         {sections
           .filter((section) => section.id !== "faq")
           .map((section, i) => (
@@ -34,34 +35,51 @@ export function LegalPage({ content }: LegalPageProps) {
               key={section.id ?? section.title ?? i}
               id={section.id}
               title={section.title}
-              tone={i % 2 === 1 ? "alt" : undefined}
+              band={i % 2 === 1}
             >
-              <PageParts sections={sections} only={section.id ?? section.title ?? ""} />
+              <ContentSection section={section} />
             </Section>
           ))}
         {(faqSection?.title || faq.length > 0) && (
-          <Section id={faqSection?.id ?? "faq"} title={faqSection?.title} tone={sections.filter((s) => s.id !== "faq").length % 2 === 1 ? "alt" : undefined}>
+          <Section id={faqSection?.id ?? "faq"} title={faqSection?.title} band={sections.filter((s) => s.id !== "faq").length % 2 === 0}>
             {faq.length > 0 && (
               <dl className="ss-faq">
                 {faq.map((item) => (
                   <div key={item.question} className="ss-faq-item">
                     <dt>{item.question}</dt>
-                    <dd>{item.answer}</dd>
+                    <dd>{renderCopy(item.answer)}</dd>
                   </div>
                 ))}
               </dl>
             )}
           </Section>
         )}
-        {content.closing?.title && (
+        {content.faq && content.faq.length > 0 ? (
           <Closing
-            title={content.closing.title}
-            body={content.closing.body}
-            action={content.closing.cta ? { label: content.closing.cta, href: content.closing.href ?? "/" } : undefined}
+            title={content.faq[0].question}
+            line={content.faq[0].answer} action={null}
           />
-        )}
+        ) : null}
       </main>
       <SiteFooter />
     </>
   );
+}
+
+
+function renderCopy(value: string) {
+  const text = String(value ?? "");
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return chunks.map((chunk, index) => {
+    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
+    if (bold) return <strong key={index}>{bold[1]}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
+    if (!link) return chunk;
+    const label = link[1];
+    const href = link[2];
+    if (href.startsWith("https://")) {
+      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
+    }
+    return <a key={index} href={href} data-prose-link="">{label}</a>;
+  });
 }

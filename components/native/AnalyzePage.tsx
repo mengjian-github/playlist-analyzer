@@ -1,9 +1,9 @@
-import { Section, Points, Cards, Closing, type Card } from "@/components/Layout";
-import type { ContentPage } from "@/lib/content";
+import { Section, Points, Cards, Closing } from "@/components/Layout";
+import type { PageContent } from "@/lib/content";
 
 type Props = {
   route?: string;
-  content: ContentPage;
+  content: PageContent & { closing?: { title: string; body: string; href?: string; cta: string } };
   config: { language?: string };
 };
 
@@ -17,6 +17,7 @@ function Body({ text }: { text: string }) {
 export default function AnalyzePage({ content }: Props) {
   const sections = content.sections ?? [];
   const ctas = content.ctas ?? [];
+  const closing = content.closing;
 
   return (
     <main id="main" className="ss-page ss-analyze">
@@ -24,7 +25,7 @@ export default function AnalyzePage({ content }: Props) {
         <div className="plm-hero">
           <p className="ss-eyebrow">{content.eyebrow ?? "Playlist Analyzer"}</p>
           <h1 className="ss-h1">{content.h1}</h1>
-          {content.heroText && <p className="ss-lede">{content.heroText}</p>}
+          {content.heroText && <p className="ss-lede">{renderCopy(content.heroText)}</p>}
           {ctas.length > 0 && (
             <div className="ss-hero-actions">
               {ctas.map((cta) => (
@@ -46,33 +47,56 @@ export default function AnalyzePage({ content }: Props) {
           key={section.id ?? section.title ?? i}
           id={section.id}
           title={section.title}
-          tone={i % 2 === 1 ? "alt" : undefined}
+          band={i % 2 === 1}
         >
           {section.body && <Body text={section.body} />}
           {section.items && section.items.length > 0 && (
             <Points
-              items={section.items.map((item) =>
-                typeof item === "string" ? item : `${item.title} — ${item.body}`,
-              )}
+              items={section.items.map(item => ({ title: item.title, text: item.body }))}
             />
           )}
           {section.steps && section.steps.length > 0 && (
             <ol className="ss-steps">
               {section.steps.map((step, i) => (
-                <li key={i}>{step}</li>
+                <li key={i}><strong>{step.title}</strong> {step.body}</li>
               ))}
             </ol>
           )}
         </Section>
       ))}
 
-      {content.closing?.title && (
+      {closing && (
         <Closing
-          title={content.closing.title}
-          body={content.closing.body}
-          action={content.closing.cta ? { label: content.closing.cta, href: content.closing.href ?? "/" } : undefined}
+          title={closing.title}
+          line={closing.body}
+          action={
+            <a
+              className="ss-btn ss-btn-primary"
+              href={closing.href ?? "/"}
+            >
+              {closing.cta}
+            </a>
+          }
         />
       )}
     </main>
   );
+}
+
+
+function renderCopy(value: string) {
+  const text = String(value ?? "");
+  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
+  return chunks.map((chunk, index) => {
+    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
+    if (bold) return <strong key={index}>{bold[1]}</strong>;
+    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
+    if (!link) return chunk;
+    const label = link[1];
+    const href = link[2];
+    if (href.startsWith("https://")) {
+      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
+    }
+    return <a key={index} href={href} data-prose-link="">{label}</a>;
+  });
 }

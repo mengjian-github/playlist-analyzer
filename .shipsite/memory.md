@@ -1,0 +1,23 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+_(none yet)_
+
+## Never do
+- 2026-12-21 · 免费优先阶段：任何页面不加登录或结账入口（按钮、链接、/sign-in/ 路由都不行），后端路由照常存在并应答。 — why: 业主的 Google/Stripe 密钥尚未接入；检查会拒绝任何登录或结账控件，免费层不因此受影响。 (from run_770c1e9c-06f)
+
+## Product decisions
+- 2026-12-21 · Maker chose build_backend: Make the backend floor pass so this tree publishes. Everything else (pages, copy, design) is built and was not named by any finding; do not touch it, and keep t — why: The failed build check names only the backend floor: the previous engineer's session ended mid-build (session_ended_on_runner after command 347) with worker.mjs still the starter Worker serving pages only and backend-manifest.json missing, (from run_770c1e9c-06f)
+
+## Open issues
+_(none yet)_
+
+## Lessons
+- 2026-12-21 · 首轮构建唯一失败项是后端地板：worker.mjs 停在起始模板（无任何 /api 路由）且缺 backend-manifest.json，发布被拒。Worker 必须按 backend-contract.md 实现 auth/config、auth/me、pay/plan、pay/checkout、pay/webhook、_site/contact、_site/events，清单为 shipsite.backend-manifest. — why: 上一轮工程师会话在命令 347 处中断，后端工作未开始；契约缺失密钥行为（sign_in_ready=false、stripe_not_connected、验签 400）不阻塞构建。 (from run_770c1e9c-06f)
