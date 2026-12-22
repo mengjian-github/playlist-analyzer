@@ -46,6 +46,8 @@ const primary = {
 
   // Tool — primary action states
   toolPrimaryNotReady: "Add a playlist file first",
+  toolNoFileTitle: "Add a playlist CSV",
+  toolNoFileLine: "Pick a playlist CSV, Spotify JSON or audio files, then run the audit.",
   toolPrimaryReady: "Run the audit",
   toolPrimaryWaiting: "Running the audit…",
   toolPrimaryBlocked: "This file is too large for the free plan",

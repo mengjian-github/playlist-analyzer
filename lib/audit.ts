@@ -100,6 +100,35 @@ const TITLE_KEYS = ["title", "track", "name", "song", "track_name", "trackname",
 const ARTIST_KEYS = ["artist", "artists", "artist_name", "albumartist", "album_artist", "artist(s)"];
 const DURATION_KEYS = ["duration_ms", "durationms", "duration", "duration_ms_", "ms", "length", "duration_sec", "duration_seconds", "seconds", "sec"];
 
+/**
+ * A header cell that carries several column names ("title,artist" exported
+ * with its comma lost) must give one logical column per name, so the data
+ * rows' fields line up. Split only when the cell matches column keys of at
+ * least two different field types ("track_name" stays one column).
+ */
+function expandHeader(header: string[]): string[] {
+  const out: string[] = [];
+  for (const cell of header) {
+    const c = norm(cell);
+    const names: string[] = [];
+    const types: Set<"title" | "artist"> = new Set();
+    let i = 0;
+    while (i < c.length) {
+      const key = [...TITLE_KEYS, ...ARTIST_KEYS]
+        .filter((k) => c.startsWith(k, i))
+        .sort((a, b) => b.length - a.length)[0];
+      if (key) {
+        names.push(key);
+        types.add(TITLE_KEYS.includes(key) ? "title" : "artist");
+        i += key.length;
+      } else i++;
+    }
+    if (types.size > 1 && names.length > 1) for (const n of names) out.push(n);
+    else out.push(cell);
+  }
+  return out;
+}
+
 function pickColumn(header: string[], keys: string[]): number {
   for (const key of keys) {
     const at = header.findIndex((cell) => norm(cell) === key);
@@ -219,7 +248,7 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
 export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
   const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
   if (!lines.length) throw new Error("empty");
-  const header = parseCsvLine(lines[0]).map((cell) => cell.trim());
+  const header = expandHeader(parseCsvLine(lines[0]).map((cell) => cell.trim()));
   const titleAt = pickColumn(header, TITLE_KEYS);
   const artistAt = pickColumn(header, ARTIST_KEYS);
   const durationAt = pickColumn(header, DURATION_KEYS);
@@ -279,7 +308,7 @@ export function auditJson(text: string, source = "playlist"): PlaylistAudit {
 // ---------------------------------------------------------------------------
 
 const CAMELOT_MAJOR: Record<string, string> = {
-  C: "8B", G: "11B", D: "10B", A: "11B", E: "12B", B: "1B",
+  C: "8B", G: "9B", D: "10B", A: "11B", E: "12B", B: "1B",
   "F#": "2B", Db: "3B", Ab: "4B", Eb: "5B", Bb: "6B", F: "7B",
 };
 const CAMELOT_MINOR: Record<string, string> = {
@@ -303,7 +332,7 @@ function keyFromChroma(chroma: number[]): { name: string; camelot: string } | nu
     for (const [profile, mode] of [[MAJOR_PROFILE, "major"], [MINOR_PROFILE, "minor"]] as const) {
       let score = 0;
       for (let i = 0; i < 12; i++) score += profile[i] * normed[(i + r) % 12];
-      const pitch = (12 - r) % 12;
+      const pitch = r;
       if (!best || score > best.score) {
         best = { score, name: `${DISPLAY_NAMES[pitch]} ${mode}`, camelot: mode === "major" ? CAMELOT_MAJOR[NOTE_NAMES[pitch]] : CAMELOT_MINOR[NOTE_NAMES[pitch]] };
       }
@@ -357,8 +386,10 @@ export async function readAudio(file: Blob, name: string): Promise<AudioReading>
   const left = audio.getChannelData(0);
   const right = channels > 1 ? audio.getChannelData(1) : null;
 
-  // Onset envelope: RMS per 512-sample hop.
-  const hop = 512;
+  // Onset envelope: RMS per ~10 ms hop — fine enough to place a 0.5 s beat
+  // period inside the autocorrelation's lag grid (512 samples at 8 kHz was
+  // 15.6 fps and quantised every real tempo onto the wrong lag).
+  const hop = Math.max(64, Math.round(audio.sampleRate / 100));
   const frames = Math.floor(length / hop);
   const envelope: number[] = [];
   const curvePoints = 64;

@@ -63,21 +63,24 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const offer = entryOffer(ui);
 
   const working = stage !== null;
-  const ready = files.length > 0 && !working;
+  const ready = !working;
 
+  // A new selection replaces the previous one: picking or dropping files
+  // chooses the set to audit, it never accumulates older picks.
   const addFiles = useCallback(
     (incoming: File[]) => {
-      if (!incoming.length) return;
       setError(null);
       setLimitHit(null);
-      setFiles((list) => {
-        const merged = [...list, ...incoming];
-        if (merged.length > FREE.audioFiles && !isPaid) {
-          setLimitHit("audio");
-          return merged.slice(0, FREE.audioFiles);
-        }
-        return merged;
-      });
+      if (!incoming.length) {
+        setFiles([]);
+        return;
+      }
+      if (!isPaid && incoming.length > FREE.audioFiles) {
+        setLimitHit("audio");
+        setFiles(incoming.slice(0, FREE.audioFiles));
+        return;
+      }
+      setFiles(incoming);
     },
     [isPaid],
   );
@@ -88,7 +91,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   }, []);
 
   const start = useCallback(async () => {
-    if (!files.length || working) return;
+    if (working) return;
+    if (!files.length) {
+      setError({ title: ui.toolNoFileTitle, line: ui.toolNoFileLine, retry: false });
+      return;
+    }
     const attempt = ++attemptRef.current;
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -325,7 +332,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           />
         )}
         {error && (
-          <div className="ss-error" role="alert">
+          <div className="ss-error" role="alert" data-tool-error>
             <p className="ss-error-title">{error.title}</p>
             <p className="ss-error-line">{error.line}</p>
             {error.retry && (
