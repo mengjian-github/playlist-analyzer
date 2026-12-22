@@ -1,0 +1,949 @@
+/* The site's own stylesheet: the palette, type, radius and motion this site's world gives the layout kit,
+   then every look the pages add. Written from the design's tokens (lib/site-config.json → design) and the
+   home page's own classes; the geometry (containers, controls, section rhythm) is the platform's frame.css. */
+
+:root {
+  /* The ground is a warm off-white, the surface pure white, the ink a near-black green — a listening room,
+     which is where playlist files get checked. */
+  --plm-bg: #f4f6e6;
+  --plm-surface: #ffffff;
+  --plm-ink: #1b2418;
+  --plm-ink-soft: #46523f;
+  --plm-accent: #17594a;
+  --plm-accent-hover: #11473c;
+  --plm-accent-press: #0c382f;
+  --plm-accent-faint: #e6ede4;
+  --plm-line: #cfd6c8;
+  --plm-line-strong: #9aa694;
+  --plm-warn: #7a4a09;
+  --plm-warn-bg: #fbf3e2;
+  --plm-danger: #8f2d20;
+
+  --plm-radius: 10px;
+  --plm-radius-sm: 6px;
+
+  --font-inter: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --plm-font: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --plm-pad: clamp(1rem, 3vw, 1.75rem);
+  --plm-gap: clamp(1.25rem, 2.5vw, 2rem);
+}
+
+/* ---------------------------------------------------------------- the shell */
+
+body {
+  background: var(--plm-bg);
+  color: var(--plm-ink);
+  font-family: var(--plm-font);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.ss-main {
+  display: block;
+  min-height: 60vh;
+}
+
+/* The header: a light bar with a hairline, the brand left, the links grouped beside it, the account right. */
+.ss-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--plm-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--plm-line);
+}
+
+.ss-header-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: 64px;
+  padding-block: 0.5rem;
+}
+
+.ss-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 660;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--plm-ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ss-brand img,
+.ss-brand svg {
+  display: block;
+  height: 28px;
+  width: auto;
+}
+
+.ss-nav {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: 0.75rem;
+}
+
+.ss-nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: var(--plm-radius-sm);
+  background: transparent;
+  color: var(--plm-ink-soft);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ss-nav-link:hover {
+  background: var(--plm-accent-faint);
+  color: var(--plm-accent);
+}
+
+.ss-nav-link:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+
+.ss-nav-link[aria-current="page"] {
+  color: var(--plm-ink);
+  font-weight: 620;
+}
+
+.ss-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+
+.ss-menu {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--plm-line-strong);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-surface);
+  color: var(--plm-ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 580;
+  cursor: pointer;
+}
+
+.ss-menu:hover {
+  border-color: var(--plm-accent);
+  color: var(--plm-accent);
+}
+
+.ss-menu:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+
+/* The phone menu: one plain column under the bar, the account line last. */
+.ss-header-menu {
+  position: absolute;
+  inset-inline: var(--plm-pad);
+  top: calc(100% + 1px);
+  padding: 0.5rem;
+  background: var(--plm-surface);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+  box-shadow: 0 12px 28px rgb(27 36 24 / 0.14);
+}
+
+.ss-header-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.ss-header-drawer .ss-nav-link {
+  justify-content: flex-start;
+  min-height: 44px;
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+}
+
+.ss-header-drawer-account {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--plm-line);
+}
+
+@media (min-width: 48rem) {
+  .ss-nav {
+    display: flex;
+  }
+
+  .ss-menu {
+    display: none;
+  }
+
+  .ss-header-menu {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the footer */
+
+.ss-footer {
+  margin-top: var(--space-7);
+  padding-block: var(--space-6) var(--space-5);
+  background: var(--plm-surface);
+  border-top: 1px solid var(--plm-line);
+}
+
+.ss-footer-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-5);
+}
+
+.ss-footer-title {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--plm-ink);
+}
+
+.ss-footer-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ss-footer-link {
+  color: var(--plm-ink-soft);
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+.ss-footer-link:hover {
+  color: var(--plm-accent);
+  text-decoration: underline;
+}
+
+.ss-footer-link:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 3px;
+}
+
+.ss-footer-note {
+  margin-top: var(--space-5);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--plm-line);
+  color: var(--plm-ink-soft);
+  font-size: 0.875rem;
+}
+
+.ss-footer-note p {
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- the tool */
+
+/* One bounded frame: the tool is a single work area, white on the warm ground, a hairline edge, one radius. */
+.plm-tool {
+  background: var(--plm-surface);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+  box-shadow: 0 1px 2px rgb(27 36 24 / 0.05);
+}
+
+/* The headline over the tool: one compact line, the site's display size, never a paragraph above the tool. */
+.plm-hero-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.plm-hero-lead {
+  margin: 0.75rem 0 0;
+  max-width: 46rem;
+  font-size: 1.125rem;
+  line-height: 1.55;
+  color: var(--plm-ink-soft);
+  text-wrap: pretty;
+}
+
+/* The drop zone: a visible edge, a verb-labelled button, room for a whole playlist file. */
+.plm-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 148px;
+  padding: var(--plm-pad);
+  text-align: center;
+  border: 1.5px dashed var(--plm-line-strong);
+  border-radius: var(--plm-radius);
+  background: color-mix(in srgb, var(--plm-accent-faint) 55%, var(--plm-surface));
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.plm-drop.is-over {
+  border-color: var(--plm-accent);
+  border-style: solid;
+  background: var(--plm-accent-faint);
+}
+
+.plm-drop-icon {
+  color: var(--plm-accent);
+}
+
+.plm-drop-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 620;
+}
+
+.plm-drop-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--plm-ink-soft);
+}
+
+/* The picked file: name, size, remove — the visitor sees exactly what they gave. */
+.plm-file {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-surface);
+}
+
+.plm-file-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9375rem;
+  font-weight: 580;
+}
+
+.plm-file-meta {
+  font-size: 0.8125rem;
+  color: var(--plm-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Secondary actions are quiet links, never a second filled button beside the primary. */
+.plm-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--plm-accent);
+  font: inherit;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.plm-quiet:hover {
+  color: var(--plm-accent-hover);
+}
+
+.plm-quiet:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+
+/* The run button: one shape and one hue through its states; not-ready keeps the hue at lowered contrast. */
+.plm-run {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.5rem;
+  border: 1px solid var(--plm-accent);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-accent);
+  color: #ffffff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 620;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.plm-run:hover {
+  background: var(--plm-accent-hover);
+  border-color: var(--plm-accent-hover);
+}
+
+.plm-run:active {
+  background: var(--plm-accent-press);
+  border-color: var(--plm-accent-press);
+}
+
+.plm-run:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 3px;
+}
+
+.plm-run[aria-disabled="true"] {
+  background: color-mix(in srgb, var(--plm-accent) 38%, var(--plm-surface));
+  border-color: color-mix(in srgb, var(--plm-accent) 38%, var(--plm-surface));
+  color: #f4f6ee;
+  cursor: not-allowed;
+}
+
+.plm-run.is-working {
+  background: var(--plm-accent-hover);
+  border-color: var(--plm-accent-hover);
+  cursor: progress;
+}
+
+/* A result's own error line sits by the control that caused it, never in a distant message area. */
+.plm-error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-left: 3px solid var(--plm-danger);
+  background: color-mix(in srgb, var(--plm-danger) 8%, var(--plm-surface));
+  color: var(--plm-danger);
+  font-size: 0.9375rem;
+}
+
+/* ---------------------------------------------------------------- the result */
+
+/* The audit report: four blocks, each a labelled figure the eye lands on. */
+.plm-report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.plm-figure {
+  padding: var(--space-4);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+  background: var(--plm-surface);
+}
+
+.plm-figure-label {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--plm-ink-soft);
+}
+
+.plm-figure-value {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-weight: 660;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plm-figure-note {
+  margin: 0.35rem 0 0;
+  font-size: 0.875rem;
+  color: var(--plm-ink-soft);
+}
+
+.plm-stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: var(--space-3);
+}
+
+/* A list of findings: rows, each naming what to do about it. */
+.plm-findings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.plm-finding {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--plm-line);
+  font-size: 0.9375rem;
+}
+
+.plm-finding:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.plm-finding-name {
+  font-weight: 600;
+}
+
+.plm-finding-why {
+  color: var(--plm-ink-soft);
+}
+
+/* The energy bars: the result as a picture — the playlist's own shape, drawn from its data. */
+.plm-energy {
+  margin: 0;
+}
+
+.plm-energy-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 132px;
+  padding: 0.75rem;
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius-sm);
+  background: color-mix(in srgb, var(--plm-accent-faint) 45%, var(--plm-surface));
+}
+
+.plm-energy-bar {
+  flex: 1;
+  min-width: 6px;
+  border-radius: 2px 2px 0 0;
+  background: var(--plm-accent);
+  transform-origin: bottom;
+}
+
+.plm-energy-legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.8125rem;
+  color: var(--plm-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The order table: a real table, its own scroll box on a phone. */
+.plm-order {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.plm-order th,
+.plm-order td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--plm-line);
+  vertical-align: top;
+}
+
+.plm-order th {
+  font-size: 0.8125rem;
+  font-weight: 650;
+  color: var(--plm-ink-soft);
+}
+
+.plm-order td:first-child,
+.plm-order th:first-child {
+  width: 3rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--plm-ink-soft);
+}
+
+.plm-order td:last-child,
+.plm-order th:last-child {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The wait: one bar the whole job fills, a stage line above it the visitor can read. */
+.plm-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.plm-progress-stage {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9375rem;
+}
+
+.plm-progress-stage strong {
+  font-weight: 620;
+}
+
+.plm-progress-pct {
+  color: var(--plm-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.plm-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--plm-accent-faint);
+  overflow: hidden;
+}
+
+.plm-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--plm-accent);
+  transition: width 200ms ease;
+}
+
+/* The settings that change the answer, folded in one closed disclosure. */
+.plm-more {
+  border-top: 1px solid var(--plm-line);
+  padding-top: 0.75rem;
+}
+
+.plm-more > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--plm-ink-soft);
+  cursor: pointer;
+  list-style: none;
+}
+
+.plm-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.plm-more > summary::before {
+  content: "▸";
+  color: var(--plm-accent);
+}
+
+.plm-more[open] > summary::before {
+  content: "▾";
+}
+
+.plm-more > summary:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+
+.plm-more-body {
+  padding-top: 0.75rem;
+}
+
+/* A checkbox among styled fields is styled too: the design's own box, not the browser's. */
+.plm-check {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+
+.plm-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--plm-accent);
+  cursor: pointer;
+}
+
+/* ---------------------------------------------------------------- inner pages */
+
+/* The reading column for the copy pages: prose at a measure the eye can hold, headings in order above it. */
+.plm-prose {
+  max-width: 44rem;
+}
+
+.plm-prose h2 {
+  margin: var(--space-6) 0 var(--space-3);
+  font-size: 1.375rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.plm-prose h3 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 1.0625rem;
+  font-weight: 640;
+  line-height: 1.35;
+}
+
+.plm-prose p,
+.plm-prose li {
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--plm-ink);
+}
+
+.plm-prose p {
+  margin: 0 0 1rem;
+  text-wrap: pretty;
+}
+
+.plm-prose ul,
+.plm-prose ol {
+  margin: 0 0 1rem;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.plm-prose a {
+  color: var(--plm-accent);
+  text-underline-offset: 3px;
+}
+
+.plm-prose a:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+
+/* The section rhythm: one seam everywhere, sections told apart by a tone step, never a drawn rule. */
+.plm-band {
+  background: color-mix(in srgb, var(--plm-accent-faint) 60%, var(--plm-bg));
+}
+
+.plm-band-surface {
+  background: var(--plm-surface);
+}
+
+/* A card: a fill, one tone step from its ground, not a box drawn in a hairline. */
+.plm-card {
+  padding: var(--plm-gap);
+  background: var(--plm-surface);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+}
+
+.plm-card h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.0625rem;
+  font-weight: 640;
+}
+
+.plm-card p {
+  margin: 0;
+  color: var(--plm-ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* The pricing tiers: one column each, the entry offer's card carrying the accent border. */
+.plm-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--plm-gap);
+  align-items: start;
+}
+
+.plm-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: var(--plm-gap);
+  background: var(--plm-surface);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+}
+
+.plm-tier.is-entry {
+  border: 2px solid var(--plm-accent);
+}
+
+.plm-tier-name {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 650;
+}
+
+.plm-tier-price {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 660;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.plm-tier-price span {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--plm-ink-soft);
+  letter-spacing: 0;
+}
+
+.plm-tier-perk {
+  margin: 0;
+  color: var(--plm-ink-soft);
+  font-size: 0.9375rem;
+}
+
+.plm-tier-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.plm-tier-list li {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.plm-tier-list li::before {
+  content: "✓";
+  color: var(--plm-accent);
+  font-weight: 700;
+}
+
+/* The contact form: fields with real edges, the status line under the action. */
+.plm-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 34rem;
+}
+
+.plm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.plm-field > label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.plm-field input,
+.plm-field textarea,
+.plm-field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--plm-line-strong);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-surface);
+  color: var(--plm-ink);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.plm-field textarea {
+  min-height: 9rem;
+  resize: vertical;
+}
+
+.plm-field input:hover,
+.plm-field textarea:hover {
+  border-color: var(--plm-accent);
+}
+
+.plm-field input:focus-visible,
+.plm-field textarea:focus-visible,
+.plm-field select:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+  border-color: var(--plm-accent);
+}
+
+.plm-field-hint {
+  font-size: 0.875rem;
+  color: var(--plm-ink-soft);
+}
+
+.plm-status {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.plm-status[data-kind="ok"] {
+  color: var(--plm-accent);
+}
+
+.plm-status[data-kind="error"] {
+  color: var(--plm-danger);
+}
+
+/* ---------------------------------------------------------------- motion */
+
+/* The result arrives when its data-state is set: a short lift, shown at once under reduced motion. */
+@keyframes plm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.plm-report > * {
+  animation: plm-rise 260ms ease both;
+}
+
+.plm-report > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.plm-report > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.plm-report > *:nth-child(4) {
+  animation-delay: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plm-report > * {
+    animation: none;
+  }
+
+  .plm-progress-fill {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- the phone */
+
+@media (max-width: 30rem) {
+  .plm-drop {
+    min-height: 128px;
+  }
+
+  .plm-run {
+    width: 100%;
+  }
+
+  .plm-figure-value {
+    font-size: 1.625rem;
+  }
+}

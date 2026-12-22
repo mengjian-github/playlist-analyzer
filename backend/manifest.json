@@ -1,0 +1,16 @@
+{
+  "backend_mode": "WORKER_REQUIRED",
+  "implementation_status": "READY",
+  "auth_methods": ["google"],
+  "api_routes": [
+    { "path": "/api/pay/status", "method": "GET", "auth_required": false, "probe_safe": true },
+    { "path": "/api/contact", "method": "POST", "auth_required": false, "probe_safe": false },
+    { "path": "/api/analytics/config", "method": "GET", "auth_required": false, "probe_safe": true },
+    { "path": "/api/analytics/events", "method": "POST", "auth_required": false, "probe_safe": false }
+  ],
+  "data_stores": [
+    { "id": "contact_messages", "binding": "DB", "type": "d1" },
+    { "id": "analytics_events", "binding": "DB", "type": "d1" }
+  ],
+  "notes": "Sign-in and checkout are deferred: the site launches free first (freeFirstLaunch). Sales are paused (publicSalesAllowed false), so /api/pay/status reports keysBound false with products [] and no checkout or webhook routes exist yet. Analytics events are written to the D1 analytics_events table when WRITES-AUTH is set, otherwise acknowledged without storage."
+}

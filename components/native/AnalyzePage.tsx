@@ -1,0 +1,78 @@
+import { Section, Points, Cards, Closing, type Card } from "@/components/Layout";
+import type { ContentPage } from "@/lib/content";
+
+type Props = {
+  route?: string;
+  content: ContentPage;
+  config: { language?: string };
+};
+
+function Body({ text }: { text: string }) {
+  return <p className="ss-prose">{text}</p>;
+}
+
+/** The analyze page: the frozen copy's own sections, in their order, from
+ * content/analyze.json. The tool itself lives on the home page (/), which this
+ * page's first CTA links to. */
+export default function AnalyzePage({ content }: Props) {
+  const sections = content.sections ?? [];
+  const ctas = content.ctas ?? [];
+
+  return (
+    <main id="main" className="ss-page ss-analyze">
+      <header className="ss-hero">
+        <div className="plm-hero">
+          <p className="ss-eyebrow">{content.eyebrow ?? "Playlist Analyzer"}</p>
+          <h1 className="ss-h1">{content.h1}</h1>
+          {content.heroText && <p className="ss-lede">{content.heroText}</p>}
+          {ctas.length > 0 && (
+            <div className="ss-hero-actions">
+              {ctas.map((cta) => (
+                <a
+                  key={cta.label}
+                  className={`ss-btn ${cta.primary ? "ss-btn-primary" : "ss-btn-secondary"}`}
+                  href={cta.href ?? "/"}
+                >
+                  {cta.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      </header>
+
+      {sections.map((section, i) => (
+        <Section
+          key={section.id ?? section.title ?? i}
+          id={section.id}
+          title={section.title}
+          tone={i % 2 === 1 ? "alt" : undefined}
+        >
+          {section.body && <Body text={section.body} />}
+          {section.items && section.items.length > 0 && (
+            <Points
+              items={section.items.map((item) =>
+                typeof item === "string" ? item : `${item.title} — ${item.body}`,
+              )}
+            />
+          )}
+          {section.steps && section.steps.length > 0 && (
+            <ol className="ss-steps">
+              {section.steps.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
+          )}
+        </Section>
+      ))}
+
+      {content.closing?.title && (
+        <Closing
+          title={content.closing.title}
+          body={content.closing.body}
+          action={content.closing.cta ? { label: content.closing.cta, href: content.closing.href ?? "/" } : undefined}
+        />
+      )}
+    </main>
+  );
+}
