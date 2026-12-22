@@ -366,9 +366,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             <p className="ss-result-total">
               {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
             </p>
-            {report.playlists.some((p) => p.duplicates.length > 0) && (
+            {report.playlists.some(
+              (p) => p.duplicates.length > 0 || p.sameTitleOtherArtists.length > 0,
+            ) && (
               <section className="ss-block">
-                <h4>{ui.toolDuplicates}</h4>
+                <h4>{ui.toolDuplicates} — same-title tracks to review</h4>
                 <ul>
                   {report.playlists
                     .flatMap((p) => p.duplicates)
@@ -376,8 +378,16 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                     .map((d, i) => (
                       <li key={i}>
                         {d.title} — {d.count}×
+                        {d.artists.length ? ` · ${d.artists.join(", ")}` : ""}
                       </li>
                     ))}
+                  {report.playlists.flatMap((p, pi) =>
+                    p.sameTitleOtherArtists.slice(0, 20).map((d, i) => (
+                      <li key={`${pi}-${i}`}>
+                        {d.title} — {d.artists.join(", ")} ({d.rows.join(", ")})
+                      </li>
+                    )),
+                  )}
                 </ul>
               </section>
             )}
@@ -393,6 +403,39 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                 </ul>
               </section>
             )}
+            {report.playlists.map((p) => (
+              <section key={p.source} className="ss-block">
+                <h4>
+                  {p.source} — {formatDuration(p.totalKnownSeconds)}
+                </h4>
+                <div className="ss-scroll">
+                  <table className="ss-table">
+                    <thead>
+                      <tr>
+                        <th>Row</th>
+                        <th>Title</th>
+                        <th>Artist</th>
+                        <th>Duration</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {p.rows.map((row) => (
+                        <tr key={row.index}>
+                          <td>{row.index}</td>
+                          <td>{row.title}</td>
+                          <td>{row.artist || "Missing Artist"}</td>
+                          <td>
+                            {row.durationMs != null
+                              ? formatDuration(row.durationMs / 1000)
+                              : "Missing"}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            ))}
             {report.playlists.length > 0 && (
               <section className="ss-block">
                 <h4>{ui.toolTrackList}</h4>

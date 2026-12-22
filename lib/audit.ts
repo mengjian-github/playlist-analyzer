@@ -262,12 +262,24 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
     for (let start = 0; start < fields.length; start += chunkSize) {
       const chunk = fields.slice(start, start + chunkSize);
       if (chunk.every((f) => f === "")) continue;
+      // A line carrying extra fields leaves a short trailing chunk whose
+      // duration slot is missing. Its last purely numeric cell is the
+      // duration that was shifted past the slot (210000 ms), so the value is
+      // kept instead of dropped; the formula text in another field is only
+      // ever shown as text, never executed.
+      const overflowTail = start > 0 && durationAt >= 0 && chunk[durationAt] === undefined;
+      let durationMs: number | null = null;
+      if (durationAt >= 0 && chunk[durationAt] !== undefined) {
+        durationMs = parseDuration(chunk[durationAt], durationCol);
+      } else if (overflowTail && /^-?\d+(\.\d+)?$/.test(chunk[chunk.length - 1] ?? "")) {
+        durationMs = parseDuration(chunk[chunk.length - 1], durationCol);
+      }
       index++;
       rows.push({
         index,
         title: titleAt >= 0 ? chunk[titleAt] ?? "" : chunk[0] ?? "",
         artist: artistAt >= 0 ? chunk[artistAt] ?? "" : chunk[1] ?? "",
-        durationMs: durationAt >= 0 && chunk[durationAt] !== undefined ? parseDuration(chunk[durationAt], durationCol) : null,
+        durationMs,
         extraNote: start > 0 ? "Overflow fields from the previous line" : undefined,
       });
     }
@@ -318,27 +330,85 @@ const CAMELOT_MINOR: Record<string, string> = {
 const NOTE_NAMES = ["C", "Db", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
 const DISPLAY_NAMES = ["C", "C♯/D♭", "D", "D♯/E♭", "E", "F", "F♯/G♭", "G", "G♯/A♭", "A", "A♯/B♭", "B"];
 
+/**
+ * Normalise a 12-bin chroma vector to zero mean and unit variance, as the
+ * standard Krumhansl–Schmuckler correlation does: the profile's constant part
+ * no longer decides and a loud tonic octave cannot win on level alone.
+ */
+function normalizeChroma(chroma: number[]): number[] {
+  const n = chroma.length || 1;
+  const mean = chroma.reduce((s, v) => s + v, 0) / n;
+  const variance = chroma.reduce((s, v) => s + (v - mean) * (v - mean), 0) / n;
+  const sd = Math.sqrt(variance);
+  if (!(sd > 1e-9)) return chroma.map(() => 0);
+  return chroma.map((v) => (v - mean) / sd);
+}
+
 // Krumhansl–Schmuckler key profiles.
 const MAJOR_PROFILE = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88];
 const MINOR_PROFILE = [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
 
-function keyFromChroma(chroma: number[]): { name: string; camelot: string } | null {
+type KeyScore = { score: number; root: number; mode: "major" | "minor" };
+
+/**
+ * Estimate the key from a chroma vector with the Krumhansl–Schmuckler
+ * correlation on normalised (zero mean, unit variance) chroma and profiles,
+ * plus `low` — the same chroma measured only at the low-octave fundamentals
+ * (MIDI 36–60). The low-octave fundamental decides: overtones of the tonic
+ * otherwise inflate the dominant's fifth, and near-tied profile scores are
+ * broken toward the pitch class with the strongest low fundamental.
+ */
+export function keyFromChroma(chroma: number[], low?: number[]): { name: string; camelot: string } | null {
   const scale = chroma.map((v) => Math.max(0, v));
   const total = scale.reduce((a, b) => a + b, 0);
   if (total <= 0) return null;
-  const normed = scale.map((v) => v / total);
-  let best: { score: number; name: string; camelot: string } | null = null;
-  for (let r = 0; r < 12; r++) {
-    for (const [profile, mode] of [[MAJOR_PROFILE, "major"], [MINOR_PROFILE, "minor"]] as const) {
-      let score = 0;
-      for (let i = 0; i < 12; i++) score += profile[i] * normed[(i + r) % 12];
-      const pitch = r;
-      if (!best || score > best.score) {
-        best = { score, name: `${DISPLAY_NAMES[pitch]} ${mode}`, camelot: mode === "major" ? CAMELOT_MAJOR[NOTE_NAMES[pitch]] : CAMELOT_MINOR[NOTE_NAMES[pitch]] };
-      }
+  const normed = normalizeChroma(scale);
+  const pm = normalizeChroma(MAJOR_PROFILE);
+  const pn = normalizeChroma(MINOR_PROFILE);
+
+  // Strongest low-octave fundamental per pitch class, with a tiny octave
+  // bonus so the tonic of a chord (say C, one octave up) is credited when
+  // nothing sits lower.
+  const roots = new Array(12).fill(0) as number[];
+  if (low) {
+    for (let i = 0; i < 12; i++) {
+      const fundamental = Math.max(0, low[i]);
+      const above = Math.max(0, chroma[i] - fundamental);
+      roots[i] = fundamental > 0 ? fundamental * (1 + 0.25 * (above / (fundamental + above))) : 0;
     }
   }
-  return best;
+
+  const scores: KeyScore[] = [];
+  let max = -Infinity;
+  for (let r = 0; r < 12; r++) {
+    for (const [profile, mode] of [[pm, "major"], [pn, "minor"]] as const) {
+      let score = 0;
+      for (let i = 0; i < 12; i++) score += profile[i] * normed[(i + r) % 12];
+      if (score > max) max = score;
+      scores.push({ score, root: r, mode });
+    }
+  }
+
+  const anchor = Math.max(...roots);
+  let best: KeyScore | null = null;
+  let bestAnchor = -Infinity;
+  for (const candidate of scores) {
+    const nearTie = candidate.score >= max - Math.abs(max) * 0.02;
+    const weight = anchor > 0 && nearTie ? roots[candidate.root] / anchor : 0;
+    if (!best) {
+      best = candidate;
+      bestAnchor = weight;
+    } else if (weight > bestAnchor) {
+      best = candidate;
+      bestAnchor = weight;
+    } else if (weight === bestAnchor && candidate.score > best.score) {
+      best = candidate;
+    }
+  }
+  if (!best) return null;
+  const name = `${DISPLAY_NAMES[best.root]} ${best.mode}`;
+  const camelot = best.mode === "major" ? CAMELOT_MAJOR[NOTE_NAMES[best.root]] : CAMELOT_MINOR[NOTE_NAMES[best.root]];
+  return { name, camelot };
 }
 
 function bpmFromEnergy(envelope: number[], framesPerSecond: number): number | null {
@@ -422,7 +492,10 @@ export async function readAudio(file: Blob, name: string): Promise<AudioReading>
   const bpm = bpmFromEnergy(envelope, fps);
 
   // Chroma: magnitude at each pitch class across octaves 2–6 (Goertzel per bin).
+  // `low` keeps the fundamentals alone (MIDI 36–60) so the key can weigh them
+  // against the upper harmonics of the same pitch class.
   const chroma = new Array(12).fill(0) as number[];
+  const low = new Array(12).fill(0) as number[];
   const binWidth = 4096;
   for (let start = 0; start + binWidth <= Math.min(length, audio.sampleRate * 60 * 4); start += binWidth * 4) {
     const slice = left.subarray(start, start + binWidth);
@@ -437,9 +510,10 @@ export async function readAudio(file: Blob, name: string): Promise<AudioReading>
       }
       const mag = real * real + imag * imag;
       chroma[midi % 12] += mag;
+      if (midi <= 60) low[midi % 12] += mag;
     }
   }
-  const key = keyFromChroma(chroma);
+  const key = keyFromChroma(chroma, low);
   const energyCurve = curve.map((v) => clamp(v / curveMax, 0, 1));
 
   return {
