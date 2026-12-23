@@ -179,12 +179,17 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
   if (known.length && known.every((s) => s > 600)) {
     for (const row of rows) if (row.durationMs !== null) row.durationMs = row.durationMs / 10;
   } else if (known.length >= 2) {
+    // Compare against the median of the plausible (≤ 15 min) values, so an
+    // inflated majority cannot normalise itself and hide the suspects.
+    const plausible = known.filter((s) => s <= 900);
+    const plausibleMedian = MEDIAN(plausible);
     for (const row of rows) {
       if (row.durationMs === null) continue;
       const s = row.durationMs / 1000;
       const others = rows.filter((r) => r !== row && r.durationMs !== null).map((r) => (r.durationMs as number) / 1000);
       const otherMedian = MEDIAN(others);
-      if (s > 900 && otherMedian > 0 && s > otherMedian * 10) row.durationMs = row.durationMs / 10;
+      const reference = plausibleMedian > 0 ? plausibleMedian : otherMedian;
+      if (s > 900 && reference > 0 && s > reference * 5) row.durationMs = row.durationMs / 10;
     }
   }
   void median;
