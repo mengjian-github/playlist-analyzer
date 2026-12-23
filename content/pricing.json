@@ -36,6 +36,14 @@
       "body": "The billing basics, answered plainly. Anything the terms of use own is linked from the answer, not restated here.",
       "items": [
         {
+          "title": "How do I cancel Pro?",
+          "body": "Cancel any time from your account. Your access runs to the end of the period you paid for, then billing stops. Cancelling alone does not refund a period already used."
+        },
+        {
+          "title": "How do refunds work?",
+          "body": "Write through the form on the [contact page](/contact/) and include the email on the account, the date and amount of the charge, and what went wrong. Refunds are handled case by case and issued through the same payment provider you paid with. Nothing can be refunded that was never charged. Details are also on the [refunds and cancellation page](/refund/)."
+        },
+        {
           "title": "What if a charge looks wrong?",
           "body": "Write to us through the [contact page](/contact/) with the date and amount, and we will look into it. Refund details sit in the [terms of use](/terms/)."
         }

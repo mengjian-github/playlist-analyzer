@@ -978,3 +978,29 @@ body {
     font-size: 1.625rem;
   }
 }
+
+/* Pricing sample preview: the copyable sample beside the engine's real output. */
+.ss-sample-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-block, 2rem);
+  align-items: start;
+}
+@media (max-width: 720px) {
+  .ss-sample-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.ss-review-invite {
+  margin-top: var(--space-4, 16px);
+}
+.ss-sample-code {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  background: var(--color-surface-raised, #fff);
+  border: 1px solid var(--color-line, #ddd);
+  border-radius: var(--radius, 8px);
+}

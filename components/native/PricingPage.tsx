@@ -13,6 +13,8 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { inline as renderCopy, HeroTool, Section, Plans, Faq, Closing } from "@/components/Layout";
 import type { PageContent } from "@/lib/content";
 import { siteConfig } from "@/lib/site-config";
+import { trackSeen } from "@/lib/shipsite-events";
+import SamplePreview from "@/components/native/SamplePreview";
 
 type Props = {
   route?: string;
@@ -47,8 +49,17 @@ type FaqLike = { question?: string; answer?: string; key?: string }[];
 
 export default function PricingPage({ content, config }: Props) {
   const [status, setStatus] = useState<PayStatus | null>(null);
+  const [successReturn, setSuccessReturn] = useState(false);
 
   useEffect(() => {
+    // A real return from a checkout redirect is the only moment this page
+    // records; nothing is recorded before a payment provider sends the
+    // visitor back.
+    const search = new URLSearchParams(window.location.search);
+    if (search.get("checkout") === "success") {
+      setSuccessReturn(true);
+      trackSeen("checkout_success_return", { path: "/pricing/" });
+    }
     let alive = true;
     fetch("/api/pay/status", { headers: { Accept: "application/json" } })
       .then((r) => (r.ok ? r.json() : null))
@@ -93,7 +104,7 @@ export default function PricingPage({ content, config }: Props) {
           lead={content.heroText}
           id="pricing-intro"
         >
-          {content.ctas.map(cta => <a key={cta.href} className="ss-btn" href={cta.href}>{cta.label}</a>)}
+          {content.ctas.map(cta => <a key={cta.href} className="ss-btn" href={cta.href} data-shipsite-cta="pricing_hero">{cta.label}</a>)}
         </HeroTool>
         {!tiers.length && content.sections.filter(s => s !== comparison).map(section => (
           <Section key={section.id} id={section.id} title={section.title}>
@@ -127,6 +138,16 @@ export default function PricingPage({ content, config }: Props) {
             </Plans>
           </Section>
         ) : null}
+
+        {successReturn ? (
+          <p className="ss-hint ss-review-invite" data-shipsite-review-prompt role="status">
+            Thanks for coming back from checkout. If anything about the plans or the sample above felt
+            unclear or missing, <a href="/contact/">tell us what you would want Pro to do</a> — it
+            shapes what ships first.
+          </p>
+        ) : null}
+
+        {tiers.length > 0 ? <SamplePreview /> : null}
 
         {table ? (
           <Section id={comparison?.id ?? "compare"} title={comparison?.title ?? "Compare"} band={false}>
@@ -226,7 +247,7 @@ function PlanCard({
           <li key={i}>{feature}</li>
         ))}
       </ul>
-      <a className="ss-btn ss-btn-secondary" href={cta.href}>
+      <a className="ss-btn ss-btn-secondary" href={cta.href} data-shipsite-cta={`pricing_plan_${id}`}>
         {cta.label}
       </a>
     </div>

@@ -515,6 +515,10 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                 {copied ? ui.toolCopied : ui.toolCopyReport}
               </button>
             </div>
+            <p className="ss-hint ss-review-invite" data-shipsite-review-prompt>
+              Audit finished. If this helped, or something missed the mark,{" "}
+              <a href="/contact/">tell us what worked or what to improve</a>.
+            </p>
             <p className="ss-hint">{ui.toolExportNote}</p>
             {!isPaid && (
               <div className="ss-inline-card">
