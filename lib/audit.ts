@@ -73,6 +73,26 @@ export type AuditReport = {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
+// True when two strings are one single-character edit apart (substitution,
+// insertion or deletion); false when they differ by more.
+function editDistanceAtMost1(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && ++diff > 1) return false;
+    return true;
+  }
+  const [short, long] = a.length < b.length ? [a, b] : [b, a];
+  let i = 0, j = 0, edits = 0;
+  while (i < short.length && j < long.length) {
+    if (short[i] === long[j]) { i++; j++; continue; }
+    if (++edits > 1) return false;
+    j++; // skip one character in the longer string
+  }
+  return true;
+}
+
 /** Parse a CSV line honouring quoted fields ("a, b"). */
 export function parseCsvLine(line: string): string[] {
   const fields: string[] = [];
@@ -231,6 +251,23 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
   }
 
   const duplicates = [...byTitleArtist.values()].filter((g) => g.count > 1);
+  // Near-duplicates: the same artist with titles one edit apart ("Midnight
+  // City" / "Midninht City") — a typo'd re-import. Flagged as a duplicate
+  // group; never removed.
+  const nearSeen = new Set<string>();
+  for (let i = 0; i < rows.length; i++) {
+    for (let j = i + 1; j < rows.length; j++) {
+      const a = rows[i], b = rows[j];
+      const ta = norm(a.title), tb = norm(b.title);
+      const artist = norm(a.artist);
+      if (!ta || !tb || !artist || artist !== norm(b.artist) || ta === tb) continue;
+      if (Math.min(ta.length, tb.length) < 5 || editDistanceAtMost1(ta, tb) === false) continue;
+      const key = ta < tb ? `${ta}|${tb}` : `${tb}|${ta}`;
+      if (nearSeen.has(key)) continue;
+      nearSeen.add(key);
+      duplicates.push({ title: a.title, artists: [a.artist], count: 2, rows: [a.index, b.index] });
+    }
+  }
   const sameTitleOtherArtists: DuplicateGroup[] = [];
   for (const [titleKey, perTitle] of byTitle) {
     const keys = [...perTitle.keys()].filter((k) => k !== "?");
@@ -424,7 +461,7 @@ export function keyFromChroma(chroma: number[], low?: number[]): { name: string;
   return { name, camelot };
 }
 
-function bpmFromEnergy(envelope: number[], framesPerSecond: number): number | null {
+export function bpmFromEnergy(envelope: number[], framesPerSecond: number): number | null {
   const n = envelope.length;
   if (n < 16) return null;
   // Autocorrelation over the 70–180 BPM range.
@@ -487,12 +524,14 @@ export async function readAudio(file: Blob, name: string): Promise<AudioReading>
   for (let f = 0; f < frames; f++) {
     let sum = 0;
     const start = f * hop;
-    for (let i = 0; i < hop; i += 4) { // stride 4 keeps the scan fast on long files
+    // Full scan of the hop: subsampling (stride 4) aliased away narrow
+    // click transients and flattened the beat out of the envelope.
+    for (let i = 0; i < hop; i++) {
       const l = left[start + i] ?? 0;
       const r = right ? right[start + i] ?? 0 : l;
       sum += (l + r) * (l + r);
     }
-    const rms = Math.sqrt(sum / (hop / 4));
+    const rms = Math.sqrt(sum / hop);
     envelope.push(rms);
     if (rms > peak) peak = rms;
     curveAccum += rms;
