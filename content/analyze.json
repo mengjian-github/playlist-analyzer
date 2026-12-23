@@ -65,7 +65,7 @@
     {
       "id": "audio-analysis",
       "title": "Audio analysis, computed locally",
-      "body": "For owned audio files, the analysis runs on your device and keeps working after the page is loaded, even offline.",
+      "body": "For owned audio files, the analysis runs on your device and keeps working after the page is loaded, even offline. What the audit checks — and what it deliberately skips — is set out in [About Playlist Analyzer](/about/).",
       "items": [
         {
           "title": "BPM detection",

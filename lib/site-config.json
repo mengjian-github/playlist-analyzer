@@ -238,6 +238,17 @@
       "copyContractRef": "copy:f9635953a2d5e3509c6e97368d9007132e0b45180fae31040dcd38250bccab63",
       "verdict": "not_applicable",
       "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "role": "about",
+      "title": "About Playlist Analyzer — Local File Audits",
+      "description": "How Playlist Analyzer audits playlist CSV, Spotify export JSON and local audio in your browser — and what it does not do.",
+      "index": true,
+      "navLabel": "About",
+      "lastModified": "2026-12-23",
+      "canonical": "/about/"
     }
   ],
   "nav": [
@@ -248,6 +259,10 @@
     {
       "label": "Analyze",
       "href": "/analyze/"
+    },
+    {
+      "label": "About",
+      "href": "/about/"
     }
   ],
   "navGroups": [],
@@ -1376,6 +1391,7 @@
   ],
   "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with, sponsored or endorsed by Spotify or any other music service. BPM, key and energy readings are estimates computed from your own files in your browser.",
   "contactEmail": "hello@playlist-analyzer.net",
+  "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1383,7 +1399,6 @@
       "google_sign_in"
     ]
   },
-  "attribution": false,
   "analyticsTags": {
     "ga4": "G-HWBB1JCPK5",
     "clarity": "zwjj0jjkg0",

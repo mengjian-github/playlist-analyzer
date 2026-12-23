@@ -1,0 +1,67 @@
+{
+  "title": "About Playlist Analyzer — Local File Audits",
+  "description": "How Playlist Analyzer audits playlist CSV, Spotify export JSON and local audio in your browser — and what it does not do.",
+  "h1": "About Playlist Analyzer",
+  "heroText": "Playlist Analyzer audits playlist CSV files, Spotify data-export JSON files and local audio files directly in your browser. It is built for people who already hold their own files and want clear answers without handing over an account or uploading a library.",
+  "ctas": [
+    {
+      "label": "Open Playlist Analyzer",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Analyze a Spotify export",
+      "href": "/analyze/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "how-results-are-made",
+      "title": "How a result is made",
+      "body": "Each input is read for what it can actually support. Playlist files provide track and field-level checks; local audio adds estimates measured from the sound itself. Results are review aids based on your files, not data fetched from a streaming service.",
+      "items": [
+        {
+          "title": "Duplicate review",
+          "body": "Repeated tracks are flagged for you to judge. Entries with the same title by different artists are kept separate rather than merged on title alone."
+        },
+        {
+          "title": "Missing metadata and duration",
+          "body": "Empty metadata fields are identified instead of guessed. Runtime totals include only known durations, so missing values remain visible as gaps."
+        },
+        {
+          "title": "Artist distribution",
+          "body": "Track counts per artist show concentration and balance across the playlist, helping you spot heavy repetition of a single name."
+        },
+        {
+          "title": "Local audio estimates",
+          "body": "Audio files can be checked for BPM, musical key in Camelot notation and an energy curve. These are estimates computed from the audio and are useful for comparing and sequencing tracks, not laboratory-grade measurements."
+        }
+      ]
+    },
+    {
+      "id": "privacy-and-local-processing",
+      "title": "Your files stay in your browser",
+      "body": "Parsing, checks and audio analysis run locally on your device. Your files are never uploaded to a server, and using the core audit requires no account or sign-up. That keeps the input private and makes the method easy to verify: after the page loads, the analysis can run without sending your music anywhere."
+    },
+    {
+      "id": "what-it-does-not-do",
+      "title": "A deliberately limited scope",
+      "body": "Playlist Analyzer does not scrape Spotify URLs, connect to your Spotify account or access remote libraries. You bring files you already own, such as your own export or CSV, and the tool reads those files without implying an official connection to Spotify.",
+      "items": [
+        {
+          "title": "Results you can take away",
+          "body": "When an audit is useful, you can keep the original order intact, export a formula-injection-safe CSV for spreadsheet checks or create a printable report."
+        },
+        {
+          "title": "Not built for researching other people",
+          "body": "It is not a listener-statistics service, a curator research tool or a way to investigate playlists you cannot export yourself."
+        }
+      ]
+    },
+    {
+      "id": "what-it-is-for",
+      "title": "A private check before you tidy, share or sequence",
+      "body": "The tool exists for the moment before you clean up a playlist, fix its metadata, share a track list or plan a running order: see what the files actually say, make your own decisions and take the results with you. Start with the [home tool](/), use the [Spotify playlist analyzer](/analyze/) for an export-focused walkthrough, or read about [refunds and cancellation](/refund/) if you are considering a paid plan."
+    }
+  ]
+}
