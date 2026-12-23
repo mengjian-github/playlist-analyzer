@@ -1375,6 +1375,7 @@
     }
   ],
   "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with, sponsored or endorsed by Spotify or any other music service. BPM, key and energy readings are estimates computed from your own files in your browser.",
+  "contactEmail": "hello@playlist-analyzer.net",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1382,6 +1383,7 @@
       "google_sign_in"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
     "ga4": "G-HWBB1JCPK5",
     "clarity": "zwjj0jjkg0",
