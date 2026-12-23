@@ -165,7 +165,7 @@ export default function PricingPage({ content, config }: Props) {
         <Closing
           id="pricing-close"
           title={content.h2 ?? content.h1}
-          line={content.lead ?? content.heroText ?? ""}
+          line={content.lead ?? ""}
           action={
             <a className="ss-btn ss-btn-primary" href="/">
               {content.ctas?.[0]?.label ?? "Open the analyzer"}

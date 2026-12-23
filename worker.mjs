@@ -635,19 +635,18 @@ async function handleApi(request, env) {
     const name = typeof body?.name === "string" ? body.name.trim().slice(0, 200) : null;
     if (!message) return apiJson({ error: "message_required" }, 400);
     if (!env.DB) return apiJson({ error: "storage_unavailable" }, 503);
+    // The owner's inbox row (owner-accounts.md): id "msg_" + 16 hex, the
+    // page path, the form's payload JSON and a timestamp, always into
+    // shipsite_contact_messages — not the legacy contact_messages table.
+    const contactId = `msg_${randomHex(8)}`;
+    const now = new Date().toISOString();
+    const sentPath = url.searchParams.get("path") || "/";
+    const payload = { name, email, message };
     try {
       await env.DB.prepare(
-        "INSERT INTO contact_messages (name, email, message, user_agent, referer, ip, country) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
       )
-        .bind(
-          name,
-          email,
-          message,
-          (request.headers.get("User-Agent") || "").slice(0, 512),
-          (request.headers.get("Referer") || "").slice(0, 512),
-          ip,
-          request.headers.get("CF-IPCountry") || null,
-        )
+        .bind(contactId, sentPath, JSON.stringify(payload), now)
         .run();
     } catch {
       return apiJson({ error: "storage_unavailable" }, 503);

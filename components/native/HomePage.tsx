@@ -48,7 +48,7 @@ export default function HomePage({ content, config }: Props) {
                       <li key={i}>
                         {item.title && <strong>{item.title}</strong>}
                         {item.title && item.body ? " " : ""}
-                        {item.body ?? ""}
+                        {renderCopy(item.body ?? "")}
                       </li>
                     ))}
                   </ul>

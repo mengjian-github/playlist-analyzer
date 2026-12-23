@@ -46,7 +46,7 @@ function BlockSection({ block, index }: { block: SectionBlock; index: number }) 
               ) : (
                 <li key={i}>
                   <strong>{item.title}</strong>
-                  {item.body ? <> — {item.body}</> : null}
+                  {item.body ? <> — {renderCopy(item.body)}</> : null}
                 </li>
               ),
             )}
@@ -77,7 +77,7 @@ export function ContentSection({ section }: { section: PageSection }) {
         <ul className="ss-list">
           {items.map((item, index) => (
             <li key={item.title ?? index}>
-              {item.title ? <strong>{item.title}</strong> : null} {item.body}
+              {item.title ? <strong>{item.title}</strong> : null} {renderCopy(item.body)}
             </li>
           ))}
         </ul>
