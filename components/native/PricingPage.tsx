@@ -73,7 +73,7 @@ export default function PricingPage({ content, config }: Props) {
   // page never invents a price id; when the two disagree it says so rather
   // than selling the wrong amount.
   const byTier = new Map(
-    (status?.products ?? [])
+    (Array.isArray(status?.products) ? status.products : [])
       .filter((p) => p && typeof p.tier === "string")
       .map((p) => [p.tier as string, p] as const),
   );

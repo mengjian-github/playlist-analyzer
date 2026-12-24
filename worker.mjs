@@ -538,7 +538,7 @@ async function handleApi(request, env) {
       mode: secret ? (live ? "live" : "test") : "setup",
       ready: Boolean(secret),
       project: env.SHIPSITE_PROJECT_ID || null,
-      products: {},
+      products: [],
     });
   }
 
