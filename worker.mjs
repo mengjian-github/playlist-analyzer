@@ -445,16 +445,18 @@ async function handleApi(request, env) {
       return apiRedirect("/?sign_in=google_auth_not_configured");
     }
     const state = randomHex(16);
+    const nonce = randomHex(16);
     const from = keptPath(request);
     const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
     authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
     authUrl.searchParams.set("redirect_uri", `${origin}/api/auth/google/callback`);
     authUrl.searchParams.set("response_type", "code");
-    authUrl.searchParams.set("scope", "openid email");
+    authUrl.searchParams.set("scope", "openid email profile");
     authUrl.searchParams.set("state", state);
+    authUrl.searchParams.set("nonce", nonce);
     authUrl.searchParams.set("prompt", "select_account");
     return apiRedirect(authUrl.toString(), {
-      "set-cookie": `shipsite_state=${encodeURIComponent(`${state} ${from}`)}; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
+      "set-cookie": `shipsite_state=${encodeURIComponent(`${state} ${nonce} ${from}`)}; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Lax`,
     });
   }
 
@@ -462,10 +464,11 @@ async function handleApi(request, env) {
     const code = url.searchParams.get("code");
     const state = url.searchParams.get("state");
     const stored = readCookie(request, "shipsite_state") || "";
-    const separator = stored.indexOf(" ");
-    const expectedState = separator >= 0 ? stored.slice(0, separator) : stored;
-    const storedFrom = separator >= 0 ? stored.slice(separator + 1) : "";
-    if (!code || !state || state !== expectedState || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.DB) {
+    const pieces = stored.split(" ");
+    const expectedState = pieces[0] || "";
+    const expectedNonce = pieces[1] || "";
+    const storedFrom = pieces.slice(2).join(" ");
+    if (!code || !state || !expectedNonce || state !== expectedState || !env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET || !env.DB) {
       return apiRedirect("/?sign_in=google_auth_not_configured");
     }
     let tokens = null;
@@ -484,7 +487,16 @@ async function handleApi(request, env) {
       if (response.ok) tokens = await response.json();
     } catch { /* the not-configured redirect below */ }
     const profile = tokens && tokens.id_token ? decodeIdToken(tokens.id_token) : null;
-    if (!profile || !profile.sub || (profile.aud && profile.aud !== env.GOOGLE_CLIENT_ID)) {
+    // The id_token came straight from Google's token endpoint over https, so
+    // the transport authenticates it; its claims still must all hold here:
+    // issuer, audience (string or list), expiry and the nonce we sent.
+    const audOk = typeof profile?.aud === "string"
+      ? profile.aud === env.GOOGLE_CLIENT_ID
+      : Array.isArray(profile?.aud) && profile.aud.includes(env.GOOGLE_CLIENT_ID);
+    const issOk = profile?.iss === "https://accounts.google.com" || profile?.iss === "accounts.google.com";
+    const expOk = typeof profile?.exp === "number" && profile.exp > Math.floor(Date.now() / 1000) - 60;
+    const nonceOk = typeof profile?.nonce === "string" && profile.nonce === expectedNonce;
+    if (!profile || !profile.sub || !audOk || !issOk || !expOk || !nonceOk) {
       return apiRedirect("/?sign_in=google_auth_not_configured");
     }
     const now = Math.floor(Date.now() / 1000);
