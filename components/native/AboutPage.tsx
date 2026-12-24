@@ -72,7 +72,7 @@ export function AboutPage({ content }: AboutPageProps) {
         </nav>
         <Closing
           title={faq[0]?.question ?? content.h1}
-          line={faq[0]?.answer ?? content.heroText}
+          line={faq[0]?.answer}
           action={null}
         />
       </main>
