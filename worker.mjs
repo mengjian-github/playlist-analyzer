@@ -3,6 +3,8 @@
 // handleShipsiteRelay owns POST /api/pay/relay.
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+// (Stripe fulfillment lives in this file: fulfillStripeEvent below is shared
+// by /api/pay/webhook and the platform relay mount.)
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -438,7 +440,7 @@ async function stripeSignatureValid(secret, header, payload) {
 // acknowledged without side effects; a grant needs the project's tier and
 // customer; a cancellation keeps the plan to its paid period; a refund ends
 // the plan it paid for; unhandled types are acknowledged, never granted.
-async function fulfillStripeEvent(event, env) {
+export async function fulfillStripeEvent(event, env) {
   if (!event || typeof event.type !== "string") return false;
   const db = env.DB;
   if (!db) throw new Error("fulfill_db_missing");
@@ -625,6 +627,10 @@ async function handleApi(request, env) {
       try {
         const body = await request.json();
         if (body && typeof body.plan === "string") plan = body.plan;
+        // A plan id carries its own period; an asked-for period that does
+        // not match the plan is a rejection, never a silent switch.
+        const askedPeriod = body && (body.period || body.interval);
+        if (askedPeriod && askedPeriod !== PLANS[plan]) return apiJson({ error: "period_mismatch" }, 400);
       } catch { /* the query value stands */ }
     }
     if (!PLANS[plan]) return apiJson({ error: "plan_not_found" }, 404);
