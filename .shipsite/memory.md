@@ -17,7 +17,7 @@ _(none yet)_
 - 2026-12-21 · Maker chose build_backend: Make the backend floor pass so this tree publishes. Everything else (pages, copy, design) is built and was not named by any finding; do not touch it, and keep t — why: The failed build check names only the backend floor: the previous engineer's session ended mid-build (session_ended_on_runner after command 347) with worker.mjs still the starter Worker serving pages only and backend-manifest.json missing, (from run_770c1e9c-06f)
 
 ## Open issues
-_(none yet)_
+- 2026-12-24 · QA keeps finding: build-gate:/:tool-sample-failing:playlist-audit/audio-bpm-and-key: the built tool does not give what this acceptance sample expects (contains: expected output to include 8B; saw: Audit reportPlaylists0  — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_da78a00c-676-infra-qa)
 
 ## Lessons
 - 2026-12-21 · 首轮构建唯一失败项是后端地板：worker.mjs 停在起始模板（无任何 /api 路由）且缺 backend-manifest.json，发布被拒。Worker 必须按 backend-contract.md 实现 auth/config、auth/me、pay/plan、pay/checkout、pay/webhook、_site/contact、_site/events，清单为 shipsite.backend-manifest. — why: 上一轮工程师会话在命令 347 处中断，后端工作未开始；契约缺失密钥行为（sign_in_ready=false、stripe_not_connected、验签 400）不阻塞构建。 (from run_770c1e9c-06f)
