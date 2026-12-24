@@ -2,7 +2,7 @@
   "title": "Playlist Analyzer — Audit Playlist Files in Your Browser",
   "description": "Import a playlist CSV, Spotify export JSON or local audio files. Check duplicates, missing fields, durations, BPM and key — then export a safe CSV. Free, no sign-up.",
   "h1": "Playlist Analyzer: audit your playlist files in your browser",
-  "heroText": "Playlist Analyzer checks the playlist files you already have: a playlist CSV, the JSON from Spotify's data download, or your own audio files. It flags duplicates and missing fields, totals track durations, and suggests a transition order — all in your browser, with no upload, no account and no sign-up.",
+  "heroText": "Drop in a playlist CSV, Spotify export JSON or local audio files — results appear below.",
   "ctas": [
     {
       "label": "Analyze a playlist",
@@ -19,7 +19,7 @@
     {
       "id": "what-the-audit-shows",
       "title": "What the audit shows",
-      "body": "One import gives you a file-by-file health check of the playlist you already own. The report covers four things people usually check by hand in a spreadsheet.",
+      "body": "One import gives you a file-by-file health check of the playlist you already own.",
       "items": [
         {
           "title": "Duplicate detection",
@@ -42,7 +42,7 @@
     {
       "id": "bpm-key-and-energy",
       "title": "BPM, key and the energy curve",
-      "body": "For local audio files, the analyzer reads the music itself: it estimates BPM detection and the musical key of each track, and draws the energy curve across the playlist.",
+      "body": "The analyzer reads the music itself, so the numbers come from your files, not from a link.",
       "items": [
         {
           "title": "Camelot notation",
@@ -72,7 +72,20 @@
     {
       "id": "files-not-links",
       "title": "Files, not links",
-      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data)). Your files stay on your device — everything is processed locally in your browser, and after the page loads it keeps working offline."
+      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data))."
+    },
+    {
+      "id": "files-stay-on-your-device",
+      "title": "Your files stay on your device",
+      "body": "Everything is processed locally in your browser, and after the page loads it keeps working offline.",
+      "table": {
+        "headers": ["What happens", "Where"],
+        "rows": [
+          ["Your playlist files are read", "In this browser tab"],
+          ["Analysis runs", "On your device, not a server"],
+          ["Your files leave the page", "Never"]
+        ]
+      }
     },
     {
       "id": "try-it",
