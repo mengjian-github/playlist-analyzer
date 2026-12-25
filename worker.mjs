@@ -219,9 +219,9 @@ export default {
     // /api/pay/webhook below). Both return null on every other route, so
     // /api/auth/me, /api/auth/logout and /api/pay/webhook still reach the
     // site's own handlers in handleApi.
-    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4ebac79f-756" });
     if (authResponse) return authResponse;
-    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4ebac79f-756", fulfill: (event, e) => fulfillStripeEvent(event, e) });
     if (relayResponse) return relayResponse;
     // The site's own API (backend-contract.md): every declared route answers
     // here, before the static assets ever see the request.
