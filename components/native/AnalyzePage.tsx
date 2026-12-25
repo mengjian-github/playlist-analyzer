@@ -55,6 +55,18 @@ export default function AnalyzePage({ content }: Props) {
               items={section.items.map(item => ({ title: item.title, text: item.body }))}
             />
           )}
+          {section.id === "audio-analysis" && (
+            <figure className="plm-camelot-figure">
+              <img
+                src="/images/camelot-neighbour-ring.png"
+                alt="Camelot neighbour ring: 24 keys arranged in a circle, one key and its two neighbours highlighted"
+                width={1200}
+                height={1200}
+                loading="lazy"
+              />
+              <figcaption>The Camelot neighbour ring: one key, highlighted, and the two neighbours that mix smoothly with it.</figcaption>
+            </figure>
+          )}
           {section.steps && section.steps.length > 0 && (
             <ol className="ss-steps">
               {section.steps.map((step, i) => (

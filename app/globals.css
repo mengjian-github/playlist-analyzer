@@ -1003,3 +1003,8 @@ body {
     font-size: 1.625rem;
   }
 }
+
+/* Camelot neighbour ring figure (/analyze/ audio-analysis) */
+.plm-camelot-figure { margin-block-start: var(--ss-group, 24px); max-width: 420px; }
+.plm-camelot-figure img { display: block; width: 100%; height: auto; }
+.plm-camelot-figure figcaption { margin-block-start: 8px; font-size: 14px; color: var(--plm-ink-soft); }

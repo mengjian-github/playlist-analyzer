@@ -104,7 +104,7 @@ export default function HomePage({ content, config }: Props) {
           </Section>
         )}
 
-        <section className="ss-section plm-closing" aria-labelledby="home-closing-title">
+        <section className="ss-section ss-lines plm-closing" aria-labelledby="home-closing-title">
           <div className="ss-container">
             <div className="plm-closing-inner">
               <h2 id="home-closing-title" className="ss-h2">

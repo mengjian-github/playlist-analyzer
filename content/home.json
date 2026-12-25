@@ -42,7 +42,7 @@
     {
       "id": "bpm-key-and-energy",
       "title": "BPM, key and the energy curve",
-      "body": "The analyzer reads the music itself, so the numbers come from your files, not from a link.",
+      "body": "The analyzer reads the music itself, so the numbers come from your files, not from a link. This playlist analyzer measures tempo, key and energy straight from the audio stream, so nothing depends on a streaming catalogue.",
       "items": [
         {
           "title": "Camelot notation",
@@ -72,7 +72,7 @@
     {
       "id": "files-not-links",
       "title": "Files, not links",
-      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data))."
+      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data)). Because this playlist analyzer reads the JSON's own fields, the escaped titles and embedded commas in the worked example below come back exactly as written."
     },
     {
       "id": "files-stay-on-your-device",
@@ -90,7 +90,7 @@
     {
       "id": "try-it",
       "title": "Analyze a playlist now",
-      "body": "Import your file and read the audit in under a minute."
+      "body": "Import your file and the playlist analyzer returns the audit in under a minute — no sign-up, no upload."
     }
   ],
   "workedExample": {
@@ -154,6 +154,21 @@
         "@id": "https://playlist-analyzer.net/#org",
         "name": "Playlist Analyzer",
         "url": "https://playlist-analyzer.net/"
+      },
+      {
+        "@type": "Person",
+        "@id": "https://playlist-analyzer.net/#author",
+        "name": "Meng Jian",
+        "alternateName": "孟健",
+        "url": "https://mengjian.site"
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://playlist-analyzer.net/",
+        "url": "https://playlist-analyzer.net/",
+        "name": "Playlist Analyzer: audit your playlist files in your browser",
+        "author": { "@id": "https://playlist-analyzer.net/#author" },
+        "publisher": { "@id": "https://playlist-analyzer.net/#org" }
       },
       {
         "@type": "SoftwareApplication",

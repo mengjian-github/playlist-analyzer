@@ -19,7 +19,7 @@
     {
       "id": "how-it-works",
       "title": "How the audit works",
-      "body": "Three kinds of input, one workflow. Drop your files, read the results, export what you need.",
+      "body": "Three kinds of input, one workflow. Drop your files, read the results, export what you need. It is a playlist analyzer Spotify users can run straight from a privacy-settings data download — no app install, no account connection.",
       "steps": [
         {
           "title": "Import your files",
@@ -42,7 +42,7 @@
     {
       "id": "the-audit-report",
       "title": "What the report shows",
-      "body": "Every figure comes from the fields your files actually carry, so the report is as honest as its input.",
+      "body": "Every figure comes from the fields your files actually carry, so the report is as honest as its input. It is the same playlist analyzer Spotify export JSON and a hand-made CSV feed, so the flags never change with the file type.",
       "items": [
         {
           "title": "Duplicate detection",
@@ -73,7 +73,7 @@
         },
         {
           "title": "Key and Camelot notation",
-          "body": "Detected musical keys are shown in Camelot notation, the wheel DJs mix by, with compatibility between neighbours."
+          "body": "Detected musical keys are shown in Camelot notation, the wheel DJs mix by, with compatibility between neighbours. [Mixed In Key's harmonic mixing guide](https://mixedinkey.com/harmonic-mixing-guide) explains the wheel and the safe moves between neighbours if you want the theory behind it."
         },
         {
           "title": "Energy curve",

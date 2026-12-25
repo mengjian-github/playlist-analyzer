@@ -119,7 +119,11 @@ export function ContactForm({ strings, lang = "en" }: Props) {
         />
       </Field>
       {/* Honeypot: hidden from people, tempting to bots. */}
-      <div className="ss-field" aria-hidden="true" style={{ position: "absolute", left: "-9999px" }}>
+      <div
+        className="ss-field"
+        aria-hidden="true"
+        style={{ position: "absolute", left: "-9999px", top: "0", width: "1px", height: "1px", overflow: "hidden" }}
+      >
         <label htmlFor="contact-website">Website</label>
         <input
           id="contact-website"
