@@ -35,6 +35,8 @@ export default function HomePage({ content, config }: Props) {
           </div>
         </section>
 
+        {content.workedExample && <WorkedExample example={content.workedExample} />}
+
         {content.sections.map((section) => {
           const table = section.table as TableLike | undefined;
           return (
@@ -120,6 +122,68 @@ export default function HomePage({ content, config }: Props) {
   );
 }
 
+
+/** The homepage's worked example: pasted CSV, the audit's real output for it, the escaping reference, the error boundaries. */
+function WorkedExample({ example }: { example: NonNullable<PageContent["workedExample"]> }) {
+  return (
+    <Section id="worked-example" title={example.title} lead={example.lead} band>
+      <h3>{example.inputLabel}</h3>
+      <div className="ss-scroll">
+        <pre className="plm-code">
+          <code>{example.csv}</code>
+        </pre>
+      </div>
+      <h3>{example.outputLabel}</h3>
+      <table className="ss-table">
+        <thead>
+          <tr>
+            <th scope="col">Item</th>
+            <th scope="col">What the audit reports</th>
+          </tr>
+        </thead>
+        <tbody>
+          {example.output.map((row) => (
+            <tr key={row.field}>
+              <th scope="row">{row.field}</th>
+              <td>{row.value}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>{example.escapingTitle}</h3>
+      <table className="ss-table">
+        <thead>
+          <tr>
+            <th scope="col">Case</th>
+            <th scope="col">You type</th>
+            <th scope="col">The file stores</th>
+            <th scope="col">Why</th>
+          </tr>
+        </thead>
+        <tbody>
+          {example.escaping.map((row) => (
+            <tr key={row.case}>
+              <th scope="row">{row.case}</th>
+              <td>
+                <code>{row.before}</code>
+              </td>
+              <td>
+                <code>{row.after}</code>
+              </td>
+              <td>{row.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>{example.errorsTitle}</h3>
+      <ul>
+        {example.errors.map((line) => (
+          <li key={line.slice(0, 24)}>{line}</li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
 
 function renderCopy(value: string) {
   const text = String(value ?? "");

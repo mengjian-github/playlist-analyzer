@@ -73,6 +73,19 @@ export type PageContent = {
   heroText: string;
   ctas: PageCta[];
   sections: PageSection[];
+  /** A verifiable worked example: pasted input, the audit's real output, escaping reference, error boundaries. */
+  workedExample?: {
+    title: string;
+    lead?: string;
+    inputLabel: string;
+    csv: string;
+    outputLabel: string;
+    output: { field: string; value: string }[];
+    escapingTitle: string;
+    escaping: { case: string; before: string; after: string; note?: string }[];
+    errorsTitle: string;
+    errors: string[];
+  };
   faq?: { question: string; answer: string }[];
   schema?: Record<string, unknown>;
   hero?: PageImage;

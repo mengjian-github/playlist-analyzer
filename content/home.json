@@ -93,6 +93,35 @@
       "body": "Import your file and read the audit in under a minute."
     }
   ],
+  "workedExample": {
+    "title": "Check it yourself: a worked example",
+    "lead": "Paste the playlist below into the analyzer and you should get exactly the values listed under it. Every number comes from the same audit the tool runs on your file — nothing here is invented.",
+    "inputLabel": "The input: a small playlist CSV, exactly as you would paste it",
+    "csv": "title,artist,duration_ms\nMidnight City,M83,244000\n\"Mix, Vol. 2\",Nina Simone,215000\nSolar,Anna Östberg,187000\nSolar,Bruno Cahill,176000\n\"She said \"\"yes\"\" at 3am\",Jorja Smith,203000\nIntro (Untitled),Aiko Tanaka,",
+    "outputLabel": "What the audit reports for it",
+    "output": [
+      { "field": "Tracks read", "value": "6 rows — the first line is read as the header, not as a track." },
+      { "field": "Exact duplicates", "value": "0. No title–artist pair appears twice." },
+      { "field": "Total duration", "value": "17:05 — 244000 + 215000 + 187000 + 176000 + 203000 ms, the five rows that carry a duration." },
+      { "field": "Missing durations", "value": "1. Row 6, \"Intro (Untitled)\", has an empty duration_ms. It is counted separately and left out of the total, never guessed." },
+      { "field": "Same title, different artists", "value": "1. \"Solar\" on rows 3 and 4 (Anna Östberg, Bruno Cahill) is flagged for review with both row numbers — not merged, not deleted." },
+      { "field": "Escaped titles read back", "value": "\"Mix, Vol. 2\" and \"She said \"yes\" at 3am\" come back intact, comma and quotes in place." },
+      { "field": "Artist distribution", "value": "Six artists, one track each: Aiko Tanaka ×1, Anna Östberg ×1, Bruno Cahill ×1, Jorja Smith ×1, M83 ×1, Nina Simone ×1." }
+    ],
+    "escapingTitle": "Escaping reference: what you mean vs what the file stores",
+    "escaping": [
+      { "case": "Comma in a title", "before": "Mix, Vol. 2", "after": "\"Mix, Vol. 2\"", "note": "Quotes wrap the whole value so the comma stays inside one field instead of splitting the row." },
+      { "case": "Double quote in a title", "before": "She said \"yes\" at 3am", "after": "\"She said \"\"yes\"\" at 3am\"", "note": "Every \" inside a value is written as \"\", and quotes wrap the whole value." },
+      { "case": "Line break inside a value", "before": "Side A↵Side B", "after": "\"Side A↵Side B\"", "note": "Export wraps the value in quotes. Pasting that back, each line starts a new row — so keep one track per line." }
+    ],
+    "errorsTitle": "Where the audit draws the line",
+    "errors": [
+      "A row with an empty title, artist or duration is listed under Missing with its row number and field — the audit never invents a value to fill the gap.",
+      "A row without a duration is counted on its own and stays out of the duration total (row 6 above), so the total only ever sums durations the file actually carries.",
+      "Two rows sharing a title by different artists never merge: both stay in the playlist, and a same-title review entry names the rows to check (rows 3 and 4 above).",
+      "Durations are read as milliseconds when the header says duration_ms; a value written h:mm:ss also parses."
+    ]
+  },
   "faq": [
     {
       "question": "Is there a paid plan?",

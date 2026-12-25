@@ -436,6 +436,26 @@ body {
 /* ---------------------------------------------------------------- the result */
 
 /* The audit report: four blocks, each a labelled figure the eye lands on. */
+/* The worked example's pasted CSV: a plain mono block that scrolls sideways, never wraps mid-row. */
+/* A table inside .ss-scroll keeps its columns' natural width and scrolls sideways on a phone instead
+   of letting auto layout squeeze narrow cells into one word a line; one that fits still fills the row. */
+.ss-scroll > table {
+  inline-size: 100%;
+  min-inline-size: max-content;
+}
+
+.plm-code {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--plm-line);
+  border-radius: var(--plm-radius);
+  background: var(--plm-surface);
+  font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* The tool's report: the figures sit on their own cards, the findings follow in rows. */
 .plm-report {
   display: flex;
   flex-direction: column;
@@ -938,7 +958,12 @@ body {
    label — the label's words are its button — and let the kit's focus ring stay on the label around it. */
 .ss-tool .ss-file > input[type="file"] {
   position: static;
-  inline-size: auto;
+  /* Let the picker shrink with the label instead of pushing it past a phone's edge: it flexes into the
+     label's spare room (390px, 2026-12-25: its intrinsic 226px overflowed the dropzone by 34px). */
+  flex: 1 1 0;
+  inline-size: 0;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   block-size: auto;
   margin: 0;
   padding: 0.35rem 0.6rem;
