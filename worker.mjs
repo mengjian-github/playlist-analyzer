@@ -609,12 +609,23 @@ async function handleApi(request, env) {
   if (path === "/api/pay/status" && method === "GET") {
     const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     const live = /^s[kc]_live_|^rk_live_/.test(secret);
+    // products: the ids checkout charges with, read from the same config the
+    // checkout route reads (owner-accounts.md): tier id → price id for this
+    // environment. Empty when the key is missing, so nothing looks buyable.
+    const priceId = (plan) => env[`PAYMENT_PRICE_${String(plan).toUpperCase().replace(/-/g, "_")}`] || null;
+    const products = secret
+      ? Object.fromEntries(
+          Object.keys(PLANS)
+            .map((plan) => [plan, priceId(plan)])
+            .filter(([, id]) => id),
+        )
+      : {};
     return apiJson({
       keysBound: Boolean(secret),
       mode: secret ? (live ? "live" : "test") : "setup",
       ready: Boolean(secret),
       project: env.SHIPSITE_PROJECT_ID || null,
-      products: [],
+      products,
     });
   }
 
@@ -626,6 +637,12 @@ async function handleApi(request, env) {
         const body = await request.json();
         if (body && typeof body.plan === "string") plan = body.plan;
       } catch { /* the query value stands */ }
+    }
+    // A crawler following a buy link must never open a checkout
+    // (owner-accounts.md): answer 403 before any provider session exists.
+    const userAgent = request.headers.get("User-Agent") || "";
+    if (/bot\b|crawler|spider\b|slurp/i.test(userAgent)) {
+      return apiJson({ error: "crawler_blocked" }, 403);
     }
     if (!PLANS[plan]) return apiJson({ error: "plan_not_found" }, 404);
     const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";

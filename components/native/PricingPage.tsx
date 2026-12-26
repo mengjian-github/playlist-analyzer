@@ -5,10 +5,11 @@
 // order — tiers side by side with one recommended tier, the comparison table
 // in the kit's .ss-scroll, then the FAQ — and the page reads /api/pay/status so
 // every price it states comes from the Worker, never from a hard-coded price id.
-// Sales are paused for this launch (release_authority.public_sales), so the
-// button reads "Coming soon" and posts nothing: there is nothing to buy today.
+// Sales are on (requiresBilling / publicSalesAllowed in lib/site-config.json):
+// paid tiers render their checkout links, and /api/pay/status closes a card
+// only when this environment has no price for it (nothing to buy there today).
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { inline as renderCopy, HeroTool, Section, Plans, Faq, Closing } from "@/components/Layout";
 import type { PageContent } from "@/lib/content";
@@ -24,7 +25,7 @@ type PayStatus = {
   keysBound?: boolean;
   mode?: "live" | "test" | "setup";
   project?: string;
-  products?: Array<{ id?: string; tier?: string; amountUsd?: number; currency?: string; period?: string }>;
+  products?: Record<string, string>;
 };
 
 type TierLike = {
@@ -40,6 +41,9 @@ type TierLike = {
   badge?: string;
   note?: string;
   cta?: string;
+  href?: string;
+  offer?: string;
+  checkout?: boolean;
 };
 
 type TableLike = { headers?: string[]; rows?: string[][] };
@@ -63,26 +67,58 @@ export default function PricingPage({ content, config }: Props) {
     };
   }, []);
 
-  const selling = status?.keysBound === true && (status?.mode === "live" || status?.mode === "test");
+  // Before the status arrives (static HTML, first paint) the page renders as
+  // selling: both environments charge with bound keys, so the checkout links
+  // stay real in the page's HTML. When the answer says otherwise the paid
+  // buttons close again after hydration (and stay closed on every re-render).
+  const selling = status === null ? true : status.keysBound === true && (status.mode === "live" || status.mode === "test");
   const tiers = (content.tiers ?? []) as TierLike[];
   const comparison = content.sections.find(s => s.id === "comparison");
+  const plansSection = content.sections.find(s => s.id === "plans");
+  const faqSection = content.sections.find(s => s.id === "faq");
   const table = content.table ?? (comparison?.table && { headers: comparison.table.columns, rows: comparison.table.rows.map(row => row.cells) });
-  const faq = (content.faq ?? []) as FaqLike;
+  const faq = (content.faq ?? (faqSection?.items ?? []).map((item) => ({ question: item.title, answer: item.body }))) as FaqLike;
 
-  // The prices the page states, and the prices the Worker would charge. The
-  // page never invents a price id; when the two disagree it says so rather
-  // than selling the wrong amount.
-  const byTier = new Map(
-    (Array.isArray(status?.products) ? status.products : [])
-      .filter((p) => p && typeof p.tier === "string")
-      .map((p) => [p.tier as string, p] as const),
-  );
-  const priced = tiers.filter((tier) => tier.id && byTier.has(tier.id));
-  const mismatch = priced.some((tier) => {
-    const product = byTier.get(tier.id as string);
-    const pagePrice = Number(tier.price);
-    return Number.isFinite(pagePrice) && typeof product?.amountUsd === "number" && product.amountUsd !== pagePrice;
-  });
+  // products maps each tier id to the price id checkout charges with
+  // (owner-accounts.md). A tier with no price id in this environment cannot be
+  // bought, so its button closes even while the page says selling.
+  const byTier = status !== null && status.products && typeof status.products === "object" && !Array.isArray(status.products)
+    ? (status.products as Record<string, string>)
+    : null;
+  const sold = (tier: TierLike) => selling && Boolean(tier.id) && (byTier === null || Boolean(byTier[tier.id as string]));
+
+  // The card's one action: a paid tier checks out, the free tier goes to the
+  // tool, and a tier that cannot be bought right now shows no link at all.
+  const planAction = (tier: TierLike): ReactNode => {
+    if (tier.checkout !== true) {
+      return (
+        <a className="ss-btn ss-btn-secondary" href={tier.href ?? "/analyze/"}>
+          {tier.cta ?? "Start free"}
+        </a>
+      );
+    }
+    if (sold(tier) && tier.id) {
+      return (
+        <a
+          className="ss-btn ss-btn-primary"
+          href={`/api/pay/checkout?plan=${tier.id}`}
+          data-shipsite-checkout
+          data-product={tier.id}
+          data-shipsite-cta
+          data-shipsite-moment="page"
+          data-shipsite-offer={tier.offer}
+          rel="nofollow"
+        >
+          {tier.cta ?? "Start"}
+        </a>
+      );
+    }
+    return (
+      <span className="ss-btn ss-btn-secondary" aria-disabled="true">
+        Coming soon
+      </span>
+    );
+  };
 
   return (
     <>
@@ -103,7 +139,8 @@ export default function PricingPage({ content, config }: Props) {
         ))}
 
         {tiers.length > 0 ? (
-          <Section id="plans" title="Plans" band={true}>
+          <Section id="plans" title={plansSection?.title ?? "Plans"} band={true}>
+            {plansSection?.body ? <p>{renderCopy(plansSection.body)}</p> : null}
             <Plans
               periods={{ month: content.billing?.monthly ?? "month", year: content.billing?.annual ?? "year" }}
             >
@@ -118,10 +155,8 @@ export default function PricingPage({ content, config }: Props) {
                   recommended={tier.recommended === true}
                   badge={tier.badge ?? tier.note}
                   features={tier.features ?? (tier.featuresText ? [tier.featuresText] : tier.detail ? [tier.detail] : [])}
-                  cta={{
-                    label: tier.cta ?? (selling ? "Start" : "Coming soon"),
-                    href: "#plans",
-                  }}
+                  billing={tier.period === "year" ? "year" : tier.period === "month" ? "month" : undefined}
+                  action={planAction(tier)}
                 />
               ))}
             </Plans>
@@ -157,8 +192,9 @@ export default function PricingPage({ content, config }: Props) {
         ) : null}
 
         {faq.length > 0 ? (
-          <Section id="faq" title="FAQ" band={true}>
-            <Faq items={faq.map((item) => ({ question: item.question ?? "", answer: item.answer ?? "" }))} />
+          <Section id="faq" title={faqSection?.title ?? "FAQ"} band={true}>
+            {faqSection?.body ? <p>{renderCopy(faqSection.body)}</p> : null}
+            <Faq items={faq.map((item) => ({ question: item.question ?? "", answer: renderCopy(item.answer ?? "") }))} />
           </Section>
         ) : null}
 
@@ -188,7 +224,8 @@ function PlanCard({
   recommended,
   badge,
   features,
-  cta,
+  billing,
+  action,
 }: {
   id: string;
   name: string;
@@ -198,13 +235,15 @@ function PlanCard({
   recommended: boolean;
   badge?: string;
   features: string[];
-  cta: { label: string; href: string };
+  billing?: "month" | "year";
+  action: ReactNode;
 }) {
   return (
     <div
       id={id}
       className={`ss-plan${recommended ? " ss-plan-recommended" : ""}`}
       data-tier={id}
+      data-billing={billing}
     >
       {badge ? <span className="ss-plan-badge">{badge}</span> : null}
       <h3 className="ss-plan-name">{name}</h3>
@@ -226,9 +265,7 @@ function PlanCard({
           <li key={i}>{feature}</li>
         ))}
       </ul>
-      <a className="ss-btn ss-btn-secondary" href={cta.href}>
-        {cta.label}
-      </a>
+      {action}
     </div>
   );
 }

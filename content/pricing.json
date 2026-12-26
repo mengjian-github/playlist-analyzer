@@ -10,6 +10,68 @@
       "primary": true
     }
   ],
+  "billing": {
+    "monthly": "Monthly",
+    "annual": "Yearly"
+  },
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "$0",
+      "features": [
+        "The full audit in your browser: duplicates, missing metadata, artist distribution, BPM, key and energy curve, safe CSV export.",
+        "Anonymous, no sign-up."
+      ],
+      "cta": "Start free",
+      "href": "/analyze/"
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "price": "$6",
+      "period": "month",
+      "recommended": true,
+      "badge": "Recommended",
+      "checkout": true,
+      "offer": "entry-pro-monthly",
+      "features": [
+        "5,000 tracks per audit, 300 audio files per audit, up to 2,000 MB of audio, and 20 saved projects.",
+        "The full audit, sized for big libraries."
+      ],
+      "cta": "Start Pro monthly"
+    },
+    {
+      "id": "pro-annual",
+      "name": "Pro yearly",
+      "price": "$60",
+      "period": "year",
+      "checkout": true,
+      "offer": "entry-pro-annual",
+      "features": [
+        "Same limits as monthly Pro, billed $60 a year.",
+        "Save 17% against paying monthly."
+      ],
+      "cta": "Start Pro yearly"
+    }
+  ],
+  "faq": [
+    {
+      "key": "switch",
+      "question": "Can I switch between monthly and yearly?",
+      "answer": "Yes. The yearly plan is the same Pro billed $60 a year, about $5 a month."
+    },
+    {
+      "key": "cancel",
+      "question": "How do I cancel?",
+      "answer": "Cancel any time from your account; you keep access until the end of the period you paid for."
+    },
+    {
+      "key": "charge",
+      "question": "What if a charge looks wrong?",
+      "answer": "Write to us through the [contact page](/contact/) with the date and amount, and we will look into it. Refund details sit in the [terms of use](/terms/)."
+    }
+  ],
   "sections": [
     {
       "id": "plans",

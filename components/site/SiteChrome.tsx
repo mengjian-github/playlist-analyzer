@@ -10,6 +10,7 @@ import { Brand, Container } from "../Layout";
 import { SiteEvents } from "../SiteEvents";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
+import HeaderAccount from "@/components/HeaderAccount";
 
 const join = (...names: Array<string | false | null | undefined>) =>
   names.filter(Boolean).join(" ");
@@ -83,6 +84,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <div className="ss-header-actions">
+          <HeaderAccount />
           <button
             ref={triggerRef}
             className="ss-menu"

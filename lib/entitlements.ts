@@ -4,7 +4,7 @@ import { siteConfig } from "./site-config";
 
 /** What the site is selling, in the contract's own numbers. Typed as a record
  *  so every paywall card reads the offer from here — never a typed price. */
-export type PlanTierId = "free" | "pro_monthly" | "pro_yearly";
+export type PlanTierId = "free" | "pro" | "pro-annual";
 
 export type PlanTier = {
   id: PlanTierId;
@@ -45,7 +45,7 @@ const TIERS: PlanTier[] = [
     savedProjects: 0,
   },
   {
-    id: "pro_monthly",
+    id: "pro",
     name: "Pro monthly",
     price: 6,
     period: "month",
@@ -55,7 +55,7 @@ const TIERS: PlanTier[] = [
     savedProjects: 20,
   },
   {
-    id: "pro_yearly",
+    id: "pro-annual",
     name: "Pro yearly",
     price: 60,
     period: "year",
@@ -69,10 +69,10 @@ const TIERS: PlanTier[] = [
 export const pricingContract: PricingContract = {
   entry: {
     id: "entry-pro-monthly",
-    tierId: "pro_monthly",
+    tierId: "pro",
     button: "Go Pro for $6/month",
     terms: "Pro monthly, $6/month, cancel anytime from your account.",
-    href: "/api/pay/checkout?plan=pro_monthly",
+    href: "/api/pay/checkout?plan=pro",
   },
   tiers: TIERS,
   free: { tracks: 1000, audioFiles: 50, savedProjects: 0 },
@@ -84,7 +84,7 @@ export function tier(id: string): PlanTier | undefined {
 
 /** The free plan's real limits, as the paywall line states them. */
 export function freeLimits(): { free: string; paid: string; unit: string } {
-  const paid = tier("pro_monthly");
+  const paid = tier("pro");
   return {
     free: String(pricingContract.free.audioFiles),
     paid: paid && paid.audioFilesPerAudit ? String(paid.audioFilesPerAudit) : "",
@@ -108,7 +108,7 @@ export function entryOffer(ui: UiStrings): PaywallOffer {
 
 /** The free plan's limits as bullets a paywall card can show. */
 export function entitlementBullets(ui: UiStrings): string[] {
-  const paid = tier("pro_monthly");
+  const paid = tier("pro");
   return [
     ui.offer.bullets[0].replace(
       "{tracks}",
