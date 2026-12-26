@@ -997,3 +997,40 @@ body {
     font-size: 1.625rem;
   }
 }
+
+/* The audit's results: artist rows keep the name and its count apart, and the
+   action row (download, copy) keeps its buttons a comfortable touch target.
+   The page's own closing back-to-tool link is one too, on phone included. */
+.ss-artists {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: var(--ss-related, 8px);
+}
+
+.ss-artists li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--ss-gutter, 16px);
+}
+
+.ss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ss-related, 12px);
+}
+
+.ss-actions :where(a, button) {
+  min-block-size: var(--ss-control, 44px);
+  min-inline-size: var(--ss-control, 44px);
+}
+
+.plm-closing-inner .ss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: var(--ss-control, 44px);
+  min-inline-size: min(100%, var(--ss-control, 44px));
+}
