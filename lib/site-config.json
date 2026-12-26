@@ -249,6 +249,17 @@
       "navLabel": "About",
       "lastModified": "2026-12-23",
       "canonical": "/about/"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "role": "guide",
+      "title": "How Playlists Are Analyzed: What Gets Checked and How",
+      "description": "See exactly what playlist analysis checks, how duplicates, durations, BPM and Camelot keys are computed, and verify every number yourself.",
+      "index": true,
+      "navLabel": "How It Works",
+      "lastModified": "2026-12-26",
+      "canonical": "/methodology/"
     }
   ],
   "nav": [
@@ -259,6 +270,10 @@
     {
       "label": "Analyze",
       "href": "/analyze/"
+    },
+    {
+      "label": "How It Works",
+      "href": "/methodology/"
     },
     {
       "label": "About",

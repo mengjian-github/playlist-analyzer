@@ -7,6 +7,7 @@ import PricingPage from "./PricingPage";
 import ContactPage from "./ContactPage";
 import { LegalPage } from "./LegalPage";
 import { AboutPage } from "./AboutPage";
+import { MethodologyPage } from "./MethodologyPage";
 
 // The native authoring agent's route mount point — the one platform file that
 // ships empty on purpose.
@@ -52,4 +53,5 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/cookies/": asAny(LegalPage),
   "/refund/": asAny(LegalPage),
   "/about/": asAny(AboutPage),
+  "/methodology/": asAny(MethodologyPage),
 };

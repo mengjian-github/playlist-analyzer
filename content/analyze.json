@@ -84,7 +84,7 @@
     {
       "id": "ordering-and-export",
       "title": "Ordering and export",
-      "body": "The tool suggests a transition order that respects BPM and key compatibility, and it is reversible: your original order is always preserved. Exports include a formula-injection-safe CSV and a printable report you can take to a set. For what Pro adds on top, see [Playlist Analyzer Pro pricing](/pricing/).",
+      "body": "The tool suggests a transition order that respects BPM and key compatibility, and it is reversible: your original order is always preserved. Exports include a formula-injection-safe CSV and a printable report you can take to a set. For what Pro adds on top, see [Playlist Analyzer Pro pricing](/pricing/). For exactly what the audit checks and how each number is computed, see [How It Works](/methodology/).",
       "items": [
         {
           "title": "Reversible transition order",

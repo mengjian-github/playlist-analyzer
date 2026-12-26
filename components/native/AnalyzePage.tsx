@@ -1,4 +1,5 @@
 import { Section, Points, Cards, Closing } from "@/components/Layout";
+import { siteConfig } from "@/lib/site-config";
 import type { PageContent } from "@/lib/content";
 
 type Props = {
@@ -64,6 +65,20 @@ export default function AnalyzePage({ content }: Props) {
           )}
         </Section>
       ))}
+
+      {/* Where a reader of this page goes next: what the tool checks, step by step. */}
+      <section className="ss-section ss-related" aria-label="Related pages">
+        <h2 className="ss-h2">Related pages</h2>
+        <ul className="ss-list">
+          <li>
+            <a href="/methodology/">
+              {siteConfig.routes.find((route) => route.path === "/methodology/")?.navLabel ??
+                "How It Works"}
+            </a>{" "}
+            — {siteConfig.routes.find((route) => route.path === "/methodology/")?.description}
+          </li>
+        </ul>
+      </section>
 
       {closing && (
         <Closing

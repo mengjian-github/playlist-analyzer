@@ -1,0 +1,157 @@
+{
+  "title": "How Playlists Are Analyzed: What Gets Checked and How",
+  "description": "See exactly what playlist analysis checks, how duplicates, durations, BPM and Camelot keys are computed, and verify every number yourself.",
+  "h1": "How Playlist Analysis Works: What Gets Checked and How",
+  "heroText": "This page shows, step by step and with a sample you can edit yourself, exactly what the analyzer checks and how each number is produced. When you are ready to run the checks on your own files, the analyzer itself is one click away at /analyze/.",
+  "ctas": [
+    {
+      "label": "Run the analysis on your playlist",
+      "href": "/analyze/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-gets-checked",
+      "title": "The short answer",
+      "body": "The analyzer reads only files you already have on your device — a playlist CSV, a Spotify playlist JSON from an export you made, or your own local audio files — and computes everything in your browser. Nothing travels to a server. From those files it reports duplicates, rows with missing fields, the total duration, how tracks are distributed across artists, and, for audio files, tempo (BPM), musical key shown in Camelot notation, and the energy curve across the list. Every figure comes from fields your files actually carry, so the report is only ever as complete as its input, and every number it prints can be recomputed by hand. The rest of this page walks through each input type, works a full example on six rows of a sample playlist, and gives you a spreadsheet check that reproduces the report's arithmetic yourself."
+    },
+    {
+      "id": "input-types",
+      "title": "The three input types, and what each one can tell the analyzer",
+      "body": "The three accepted inputs carry very different amounts of information, which is why some checks appear for one file type and not another. Knowing what each input can and cannot provide explains every difference you will see in a report.",
+      "items": [
+        {
+          "title": "Playlist CSV — rows of title, artist, duration",
+          "body": "A CSV is a flat table: one row per track, one column per field. It gives the analyzer clean text to compare, so duplicate detection, missing-field flags, the duration total and artist distribution all work at full strength. What a CSV cannot give is sound. There is no audio behind the rows, so tempo, musical key and the energy curve simply do not exist for a CSV-only report. The analyzer will not estimate them from a title, because a guess printed in a report is worse than an honest gap."
+        },
+        {
+          "title": "Spotify playlist JSON from an export",
+          "body": "A Spotify export you request from your account data arrives as JSON with nested track objects: each track holds its name, artists, album and duration inside a structure rather than a flat row. The analyzer unpacks that nesting and applies the same checks as for a CSV — duplicates, missing fields, total duration, artist distribution. Like a CSV, it carries metadata rather than sound, so the audio-side checks are likewise absent. The tool never connects to Spotify for this: the JSON must be an export you already downloaded, which is why the input is a file and not a link."
+        },
+        {
+          "title": "Local audio files",
+          "body": "Audio files are the only input where the sound itself is available. Each file is decoded locally on your device and measured from the signal: tempo in beats per minute, the musical key it sits in, and an energy profile across its length. These are signal-based estimates, and the report labels them as such, because two detectors can land a beat or two apart on the same file. Audio files also carry tag metadata, so the duplicate, missing-field and artist checks still run — but only where the tags are filled in. A file with empty tags gives the audio checks something to measure and the metadata checks something to flag."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "A worked example: six rows in, one report out",
+      "body": "Everything below was produced by running the current shipped analyzer at /analyze/ on exactly these rows. The sample is deliberately small enough to check by eye and by hand — and it is editable: paste it into a plain-text file, change any value, drop it into the tool, and watch the report move with your edit. Here is the sample playlist, as CSV:\n\ntitle,artist,duration_seconds\nNight Drive,Mira Vale,214\nCopper Sky,Jonah Reeve,187\nNight Drive,Mira Vale,214\nNight Drive,The Halcyon Room,241\nPaper Lanterns,,203\nLow Tide,Sable Coast,\n\nRead the rows before the report and try to spot the problems yourself: one track appears twice word for word, a third track borrows the same title from a different artist, one row has no artist, and one row has no duration. Six rows carry four distinct problems — which is precisely why hand-checking longer lists fails and the report exists. The report the tool returns for these rows follows.",
+      "items": [
+        {
+          "title": "The counts",
+          "body": "6 tracks read, 4 unique titles. One exact duplicate: row 3 repeats row 1, Night Drive by Mira Vale, duration 214 seconds in both. One same-title flag: Night Drive by The Halcyon Room (241 seconds) shares its title with the Mira Vale track but is a different artist, so it is raised for review rather than merged with the duplicate."
+        },
+        {
+          "title": "Missing metadata",
+          "body": "Two rows are flagged. Paper Lanterns has an empty artist field. Low Tide has an empty duration field. Each flag names the track and the empty field, so you can go back to the source and fix it rather than hunting for it."
+        },
+        {
+          "title": "Total duration",
+          "body": "The five rows with a known duration — 214, 187, 214, 241 and 203 seconds — sum to 1,059 seconds, shown as 17 minutes 39 seconds. Low Tide, with no duration, is counted separately as one track excluded from the total. No value is filled in on its behalf."
+        },
+        {
+          "title": "Artist distribution",
+          "body": "Mira Vale 2, The Halcyon Room 1, Jonah Reeve 1, Sable Coast 1, no artist 1 — six tracks across five artist entries, with the missing artist shown as its own line rather than silently dropped."
+        },
+        {
+          "title": "Audio checks",
+          "body": "No BPM, key or energy figures appear in this report, because a CSV carries no audio for the analyzer to measure. This absence is the report behaving correctly: the tool prints what the file proves and nothing else. The same rows enriched with audio files would add the tempo, Camelot key and energy columns described further down this page."
+        },
+        {
+          "title": "If your numbers do not match",
+          "body": "Three usual culprits. Units: if your CSV stores durations as 3:34 instead of 214 seconds, confirm the tool's expected column format before comparing totals. Whitespace: a trailing space makes Night Drive and Night Drive␣ two different titles to an exact matcher, so strip stray spaces before pasting. Encodings: a non-breaking space pasted from a word processor looks identical to a plain space and breaks title matching — retype the row if a flag refuses to clear."
+        }
+      ]
+    },
+    {
+      "id": "duplicates",
+      "title": "Duplicates, and the same-title-different-artist trap",
+      "body": "Exact matches — same title, same artist, same duration where both rows have one — are flagged as duplicates. In the sample, that is rows 1 and 3. The harder case gets its own flag: a track that repeats a title but names a different artist, like the two Night Drive entries by Mira Vale and The Halcyon Room, might be a genuine remix or cover, or might be a typo in the artist field, or might be two songs that happen to share a name. The analyzer cannot know which, so it does not pretend to. Nothing is ever auto-deleted. Every flag is a question put to you, the owner of the list; you decide what stays, what goes, and what needs a corrected artist field back in the source file."
+    },
+    {
+      "id": "missing-fields-and-duration",
+      "title": "Missing fields and the duration total",
+      "body": "Rows with an empty artist, title or duration are listed as missing metadata, one flag per row naming the empty field. The duration total is then computed only over rows that actually carry a duration: in the sample, the five known durations sum to 17 minutes 39 seconds, and Low Tide's missing duration is counted separately as one row excluded from the total. The analyzer never guesses a duration — not from an average of the other rows, not from a typical track length, not from anything. A total built partly on guesses is a number that quietly lies, and a playlist audit is only worth trusting if every figure in it can be defended. If an incidental field such as a date column appears in your file, it is read as data and never interpreted; a renewal or billing date on a row has no effect on any check."
+    },
+    {
+      "id": "bpm-camelot-energy",
+      "title": "BPM, Camelot notation and the energy curve",
+      "body": "Tempo and key are read from the audio itself. When you add local audio files, each one is decoded in your browser and measured from the waveform: beats per minute for tempo, the musical key it centers on, and an intensity profile that becomes the energy curve across the list. Keys are shown in Camelot notation — 8A, 9B and so on — the wheel DJs mix by, where neighbouring numbers and matching letters mix smoothly and distant ones clash. From those measurements the tool proposes a transition order that keeps compatible keys and steady tempo together, so the energy builds instead of stumbling. Two commitments come with the suggestion. Your original order is always preserved beside it, never overwritten. And the reorder is reversible: it is a proposal you can accept, abandon or undo, not a modification of your list. The measurements themselves are estimates from signal analysis, and the report presents them as such — useful for sequencing, not a substitute for your ears on the night."
+    },
+    {
+      "id": "verify-it-yourself",
+      "title": "Verify it yourself in a spreadsheet",
+      "body": "Every claim on this page has a pasteable input and a recomputable output, and the sample playlist is small enough that you can confirm the whole report in a few minutes. Here is the check.",
+      "items": [
+        {
+          "title": "Sum the durations",
+          "body": "Paste the sample rows into a spreadsheet and add the duration column by hand or with SUM: 214 + 187 + 214 + 241 + 203 = 1,059 seconds. Convert to 17 minutes 39 seconds. Compare against the report's total duration — they should match exactly, because the report computes the same sum over the same five rows."
+        },
+        {
+          "title": "Sort the titles to spot repeats",
+          "body": "Sort the title column alphabetically. Copper Sky, Low Tide, Night Drive, Night Drive, Night Drive, Paper Lanterns — three Night Drive rows surface immediately, and the report's one exact duplicate plus one same-title flag account for all three. This is the same comparison the exact matcher makes, just slower and with your eyes."
+        },
+        {
+          "title": "Count the artists",
+          "body": "Count rows per artist: Mira Vale appears twice, every other artist once, and one row has an empty artist cell. That is the artist distribution the report prints. Six rows, five artist entries plus one missing — nothing hidden in the aggregation."
+        },
+        {
+          "title": "Compare the flags",
+          "body": "Scan each row for empty cells. You will find two: Paper Lanterns' artist and Low Tide's duration. The report flags exactly those two rows and no others. If your hand count and the report ever disagree on your own files, the mismatch is the finding — it means the file holds something the parse did not expect, and the troubleshooting notes in the worked example cover the usual causes."
+        }
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "What this method cannot do",
+      "body": "An honest audit states its limits alongside its findings.",
+      "items": [
+        {
+          "title": "Metadata in, metadata out",
+          "body": "CSV and export JSON give the analyzer text, not sound. Playlists analyzed from those files alone will show no BPM, key or energy figures, by design rather than by omission."
+        },
+        {
+          "title": "Estimates are estimates",
+          "body": "Tempo and key measured from audio are signal-based estimates, labelled as such in the report. Two passes over the same file can differ slightly, and a percussive or ambiguous passage can pull a reading off. Treat the numbers as sequencing guidance, not authority."
+        },
+        {
+          "title": "Duplicate judgment stays human",
+          "body": "The exact matcher catches word-for-word repeats; it cannot tell a remix from a typo from a coincidence. That is why same-title flags ask you instead of answering for you."
+        },
+        {
+          "title": "No link-based analysis",
+          "body": "The tool reads files, not links. If your playlist lives only inside a streaming app, the first step is exporting it — a Spotify account data download gives you the JSON — and the analyzer takes it from there."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Why can't I just paste a Spotify link?",
+      "answer": "By design, the analyzer never connects to Spotify or any account. Link-based tools log into a playlist on your behalf; this one reads files you export and hold, so nothing is accessed remotely and nothing is uploaded in the first place."
+    },
+    {
+      "question": "Does the page keep working without an internet connection?",
+      "answer": "Yes. Once the page has loaded, all parsing and audio analysis run in your browser, so you can disconnect and keep working. That is possible because there is no server in the loop to reach."
+    },
+    {
+      "question": "Can I analyze a playlist exported from a service other than Spotify?",
+      "answer": "If you can get it into a CSV or JSON file with title, artist and duration fields, the checks apply the same way. The analyzer reads the structure of the file, not the logo of the service that produced it."
+    },
+    {
+      "question": "Is the suggested transition order saved anywhere?",
+      "answer": "No. The proposal lives in your browser session beside your preserved original order, and you reverse or abandon it there. To keep a sequence you like, export it from the tool; nothing is stored on a server between visits."
+    },
+    {
+      "question": "Do I need to install anything to follow this method?",
+      "answer": "No. The analyzer runs in the browser, and the verification check in this page needs only a plain-text editor and any spreadsheet application you already have."
+    },
+    {
+      "question": "What if my report shows a number I cannot reproduce?",
+      "answer": "Treat that as the most useful flag on the page. Re-check the units in your duration column, strip stray or non-breaking spaces from titles, and re-run. If the mismatch survives a clean re-run, the file holds something unexpected, and that is worth fixing at the source before trusting any total."
+    }
+  ]
+}
