@@ -10,6 +10,51 @@
       "primary": true
     }
   ],
+  "billing": {
+    "monthly": "Monthly",
+    "annual": "Annual"
+  },
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": "$0",
+      "features": [
+        "The full audit in your browser: duplicates, missing metadata, artist distribution, BPM, key and energy curve, safe CSV export.",
+        "Anonymous, no sign-up."
+      ],
+      "cta": "Start your audit",
+      "href": "/analyze/"
+    },
+    {
+      "id": "pro",
+      "name": "Pro monthly",
+      "price": "$6",
+      "period": "/ month",
+      "billing": "month",
+      "featured": true,
+      "features": [
+        "5,000 tracks per audit, 300 audio files per audit, up to 2,000 MB of audio, and 20 saved projects.",
+        "The full audit, sized for big libraries."
+      ],
+      "cta": "Go Pro for $6/month",
+      "checkout": "pro"
+    },
+    {
+      "id": "pro-annual",
+      "name": "Pro yearly",
+      "price": "$60",
+      "period": "/ year",
+      "billing": "year",
+      "terms": "$5 a month equivalent.",
+      "features": [
+        "Same limits as monthly Pro, billed $60 a year.",
+        "Save 17% against paying monthly."
+      ],
+      "cta": "Go Pro yearly",
+      "checkout": "pro-annual"
+    }
+  ],
   "sections": [
     {
       "id": "plans",

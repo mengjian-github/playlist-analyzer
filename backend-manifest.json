@@ -89,7 +89,7 @@
       "probe_safe": false,
       "responses": { "302": "hosted_checkout_or_sign_in", "503": "stripe_not_connected" },
       "sample": {
-        "request": "GET /api/pay/checkout?plan=pro_monthly",
+        "request": "GET /api/pay/checkout?plan=pro",
         "response": { "status": 503, "body": { "error": "stripe_not_connected" } }
       }
     },

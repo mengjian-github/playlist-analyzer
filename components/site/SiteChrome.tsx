@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Brand, Container } from "../Layout";
+import { SignInControl } from "./SignInControl";
 import { SiteEvents } from "../SiteEvents";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -83,6 +84,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <div className="ss-header-actions">
+          <SignInControl />
           <button
             ref={triggerRef}
             className="ss-menu"

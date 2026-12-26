@@ -614,7 +614,14 @@ async function handleApi(request, env) {
       mode: secret ? (live ? "live" : "test") : "setup",
       ready: Boolean(secret),
       project: env.SHIPSITE_PROJECT_ID || null,
-      products: [],
+      // The provider's product ids this environment's checkout charges with,
+      // from the PAYMENT_PRICE_* vars wrangler.toml records (owner-accounts.md):
+      // a tier without its price var is not for sale here.
+      products: Object.fromEntries(
+        Object.keys(PLANS)
+          .map((tier) => [tier, env[`PAYMENT_PRICE_${tier.toUpperCase().replace(/-/g, "_")}`] || null])
+          .filter(([, id]) => id),
+      ),
     });
   }
 
@@ -634,7 +641,7 @@ async function handleApi(request, env) {
     const session = await currentSession(env, request);
     if (!session) {
       // A signed-out visitor goes to sign-in (the contract's route order).
-      return apiRedirect(`/api/auth/google/start?from=${encodeURIComponent(keptPath(request))}`);
+      return apiRedirect(`/api/auth/google/start?returnTo=${encodeURIComponent(keptPath(request))}`);
     }
     const priceId = env[`PAYMENT_PRICE_${String(plan).toUpperCase().replace(/-/g, "_")}`] || "";
     if (!priceId) return apiJson({ error: "plan_not_found" }, 404);
@@ -683,7 +690,7 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {
-    const secret = env.STRIPE_WEBHOOK_SECRET || "";
+    const secret = env.PAYMENT_WEBHOOK_SECRET || "";
     const signature = request.headers.get("Stripe-Signature") || "";
     const payload = await request.text();
     // The contract: the signature is verified first, and a bad or absent

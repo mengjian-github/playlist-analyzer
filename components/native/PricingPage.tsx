@@ -3,12 +3,10 @@
 // The pricing page: the one scannable, conventional pricing screen the plan
 // requires (P16). Frozen copy from content/pricing.json is rendered in its own
 // order — tiers side by side with one recommended tier, the comparison table
-// in the kit's .ss-scroll, then the FAQ — and the page reads /api/pay/status so
-// every price it states comes from the Worker, never from a hard-coded price id.
-// Sales are paused for this launch (release_authority.public_sales), so the
-// button reads "Coming soon" and posts nothing: there is nothing to buy today.
+// in the kit's .ss-scroll, then the FAQ. Every paid tier carries its
+// own checkout link in the HTML (/api/pay/checkout?plan=<tier id>); the Worker
+// enforces key readiness server-side, so the link can stand in the page.
 
-import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { inline as renderCopy, HeroTool, Section, Plans, Faq, Closing } from "@/components/Layout";
 import type { PageContent } from "@/lib/content";
@@ -18,13 +16,6 @@ type Props = {
   route?: string;
   content: PageContent & { tiers?: TierLike[]; table?: TableLike; billing?: { monthly?: string; annual?: string }; h2?: string; lead?: string };
   config: { language?: string };
-};
-
-type PayStatus = {
-  keysBound?: boolean;
-  mode?: "live" | "test" | "setup";
-  project?: string;
-  products?: Array<{ id?: string; tier?: string; amountUsd?: number; currency?: string; period?: string }>;
 };
 
 type TierLike = {
@@ -37,52 +28,24 @@ type TierLike = {
   featuresText?: string;
   detail?: string;
   recommended?: boolean;
+  featured?: boolean;
   badge?: string;
   note?: string;
+  terms?: string;
   cta?: string;
+  href?: string;
+  billing?: string;
+  checkout?: string;
 };
 
 type TableLike = { headers?: string[]; rows?: string[][] };
 type FaqLike = { question?: string; answer?: string; key?: string }[];
 
 export default function PricingPage({ content, config }: Props) {
-  const [status, setStatus] = useState<PayStatus | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/pay/status", { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json: PayStatus | null) => {
-        if (alive && json && typeof json === "object") setStatus(json);
-      })
-      .catch(() => {
-        /* The page keeps its own status line; a missing Worker answers 404 and stays here. */
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const selling = status?.keysBound === true && (status?.mode === "live" || status?.mode === "test");
   const tiers = (content.tiers ?? []) as TierLike[];
   const comparison = content.sections.find(s => s.id === "comparison");
   const table = content.table ?? (comparison?.table && { headers: comparison.table.columns, rows: comparison.table.rows.map(row => row.cells) });
   const faq = (content.faq ?? []) as FaqLike;
-
-  // The prices the page states, and the prices the Worker would charge. The
-  // page never invents a price id; when the two disagree it says so rather
-  // than selling the wrong amount.
-  const byTier = new Map(
-    (Array.isArray(status?.products) ? status.products : [])
-      .filter((p) => p && typeof p.tier === "string")
-      .map((p) => [p.tier as string, p] as const),
-  );
-  const priced = tiers.filter((tier) => tier.id && byTier.has(tier.id));
-  const mismatch = priced.some((tier) => {
-    const product = byTier.get(tier.id as string);
-    const pagePrice = Number(tier.price);
-    return Number.isFinite(pagePrice) && typeof product?.amountUsd === "number" && product.amountUsd !== pagePrice;
-  });
 
   return (
     <>
@@ -115,12 +78,15 @@ export default function PricingPage({ content, config }: Props) {
                   price={tier.price === undefined ? undefined : String(tier.price)}
                   period={tier.period}
                   currency={tier.currency}
-                  recommended={tier.recommended === true}
-                  badge={tier.badge ?? tier.note}
+                  recommended={tier.recommended === true || tier.featured === true}
+                  badge={tier.badge ?? tier.note ?? tier.terms}
                   features={tier.features ?? (tier.featuresText ? [tier.featuresText] : tier.detail ? [tier.detail] : [])}
                   cta={{
-                    label: tier.cta ?? (selling ? "Start" : "Coming soon"),
-                    href: "#plans",
+                    label: tier.cta ?? (tier.checkout ? "Go Pro" : "Start your audit"),
+                    href: tier.checkout
+                      ? `/api/pay/checkout?plan=${tier.checkout}`
+                      : tier.href ?? "#plans",
+                    checkout: tier.checkout,
                   }}
                 />
               ))}
@@ -198,7 +164,7 @@ function PlanCard({
   recommended: boolean;
   badge?: string;
   features: string[];
-  cta: { label: string; href: string };
+  cta: { label: string; href: string; checkout?: string };
 }) {
   return (
     <div
@@ -226,9 +192,15 @@ function PlanCard({
           <li key={i}>{feature}</li>
         ))}
       </ul>
-      <a className="ss-btn ss-btn-secondary" href={cta.href}>
-        {cta.label}
-      </a>
+      {cta.checkout ? (
+        <a className="ss-btn ss-btn-secondary" href={cta.href} data-shipsite-checkout data-product={cta.checkout}>
+          {cta.label}
+        </a>
+      ) : (
+        <a className="ss-btn ss-btn-secondary" href={cta.href}>
+          {cta.label}
+        </a>
+      )}
     </div>
   );
 }

@@ -1243,9 +1243,9 @@
       "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。"
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1407,13 +1407,6 @@
   "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with, sponsored or endorsed by Spotify or any other music service. BPM, key and energy readings are estimates computed from your own files in your browser.",
   "contactEmail": "hello@playlist-analyzer.net",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-HWBB1JCPK5",
     "clarity": "zwjj0jjkg0",
