@@ -51,6 +51,10 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-4ebac79f-756-playlist-analyz.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_4ebac79f-756"
+# Test-mode price ids (metadata shipsite_project_id / shipsite_tier_id),
+# exactly what the pricing page states: Pro $6/month, Pro yearly $60/year.
+PAYMENT_PRICE_PRO = "price_1UqtI1GILeKe9UoaLYwi62ab"
+PAYMENT_PRICE_PRO_ANNUAL = "price_1UqtI2GILeKe9Uoaj6M2w6Cs"
 
 [env.production]
 name = "playlist-analyzer-net"
@@ -73,6 +77,10 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://playlist-analyzer.net"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_4ebac79f-756"
+# Live-mode price ids (metadata shipsite_project_id / shipsite_tier_id),
+# exactly what the pricing page states: Pro $6/month, Pro yearly $60/year.
+PAYMENT_PRICE_PRO = "price_1UqtI4GILeKe9UoavYh56fhM"
+PAYMENT_PRICE_PRO_ANNUAL = "price_1UqtI5GILeKe9UoaOlzk26jX"
 
 [[env.preview.d1_databases]]
 binding = "DB"

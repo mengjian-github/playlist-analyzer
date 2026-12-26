@@ -87,6 +87,19 @@ export type PageContent = {
     errors: string[];
   };
   faq?: { question: string; answer: string }[];
+  /** The pricing page's tiers: every for-sale tier carries its own /api/pay/checkout link (id = the tier id). */
+  tiers?: {
+    id: string;
+    name: string;
+    price: number;
+    period?: string | null;
+    billing?: "month" | "year";
+    features?: string[];
+    cta?: string;
+    ctaHref?: string;
+    recommended?: boolean;
+  }[];
+  billing?: { monthly: string; annual: string };
   schema?: Record<string, unknown>;
   hero?: PageImage;
   gallery?: PageImage[];

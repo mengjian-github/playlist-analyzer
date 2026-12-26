@@ -180,5 +180,51 @@
         ]
       }
     ]
-  }
+  },
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "price": 0,
+      "period": null,
+      "features": [
+        "$0. The full audit in your browser: duplicates, missing metadata, artist distribution, BPM, key and energy curve, safe CSV export. Anonymous, no sign-up."
+      ],
+      "cta": "Start your audit",
+      "ctaHref": "/analyze/"
+    },
+    {
+      "id": "pro",
+      "billing": "month",
+      "name": "Pro — $6 a month",
+      "price": 6,
+      "period": "a month",
+      "features": [
+        "5,000 tracks per audit, 300 audio files per audit, up to 2,000 MB of audio, and 20 saved projects. The full audit, sized for big libraries."
+      ],
+      "cta": "Get Pro",
+      "recommended": true
+    },
+    {
+      "id": "pro-annual",
+      "billing": "year",
+      "name": "Pro yearly — $5 a month equivalent",
+      "price": 60,
+      "period": "a year",
+      "features": [
+        "Same limits as monthly Pro, billed $60 a year. Save 17% against paying monthly."
+      ],
+      "cta": "Get Pro yearly"
+    }
+  ],
+  "billing": {
+    "monthly": "Monthly",
+    "annual": "Yearly"
+  },
+  "faq": [
+    {
+      "question": "What if a charge looks wrong?",
+      "answer": "Write to us through the [contact page](/contact/) with the date and amount, and we will look into it. Refund details sit in the [terms of use](/terms/)."
+    }
+  ]
 }
