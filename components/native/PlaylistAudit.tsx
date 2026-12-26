@@ -5,7 +5,7 @@
 // files (lib/audit.ts); nothing is uploaded.
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Dropzone, Field, Fields, PrimaryAction, ToolFrame } from "@/components/Layout";
+import { Dropzone, PrimaryAction, ToolFrame } from "@/components/Layout";
 import {
   auditFiles,
   csvCell,
@@ -282,14 +282,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             ))}
           </ul>
         )}
-        <Fields columns={2}>
-          <Field label={ui.dropLabel} htmlFor="playlist-audit-input">
-            <span className="ss-hint">{ui.dropHint}</span>
-          </Field>
-          <Field label={ui.audioHintLabel} htmlFor="playlist-audit-input">
-            <span className="ss-hint">{ui.toolAudioHint}</span>
-          </Field>
-        </Fields>
+        {/* One hint that separates the two kinds of input: the Dropzone button
+            above is already the single "Playlist files" call to action, so this
+            line only says what audio files add, without a second pick-file
+            slogan and without a second label on the same input id. */}
+        <p className="ss-hint ss-filekinds">{ui.toolAudioHint}</p>
         {limitCard && <div className="ss-inline-card">{limitCard}</div>}
         <PrimaryAction
           onClick={start}

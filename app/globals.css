@@ -953,39 +953,33 @@ body {
 }
 
 /* The audit's file picker is a real control, not a decoy: the layout kit clips every input[type=file] inside a
-   label to 1px (so a browser's own "Choose File" chrome never shows), but the tool-spec contract needs one
-   native file input a visitor and a checker can see and press. Show this tool's own picker in full inside its
-   label — the label's words are its button — and let the kit's focus ring stay on the label around it. */
+   label to 1px (so a browser's own "Choose File" chrome never shows). This tool's picker instead spreads
+   invisibly over the whole label (opacity 0), so a tap, a click, keyboard Tab + Enter, drag-and-drop and a
+   checker's press all land on the real input, while the label's own words stay the one visible button. */
+.ss-tool .ss-file {
+  position: relative;
+}
+
 .ss-tool .ss-file > input[type="file"] {
-  position: static;
-  /* Let the picker shrink with the label instead of pushing it past a phone's edge: it flexes into the
-     label's spare room (390px, 2026-12-25: its intrinsic 226px overflowed the dropzone by 34px). */
-  flex: 1 1 0;
-  inline-size: 0;
-  min-inline-size: 0;
-  max-inline-size: 100%;
-  block-size: auto;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
   margin: 0;
-  padding: 0.35rem 0.6rem;
-  overflow: visible;
+  padding: 0;
+  border: 0;
   clip-path: none;
-  border: 1px solid var(--plm-line-strong);
-  border-radius: var(--plm-radius-sm);
-  background: var(--plm-surface);
-  color: var(--plm-ink);
-  font: inherit;
-  font-size: 0.875rem;
+  overflow: visible;
+  white-space: normal;
+  opacity: 0;
   cursor: pointer;
-  opacity: 1;
 }
 
-.ss-tool .ss-file > input[type="file"]:hover {
-  border-color: var(--plm-accent);
-}
-
+/* Keep the picker honest when it is off while a job runs; the layout kit paints the
+   focus ring on the label when the input takes keyboard focus. */
 .ss-tool .ss-file > input[type="file"]:disabled {
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 /* ---------------------------------------------------------------- the phone */

@@ -11,6 +11,9 @@ export type AuditRow = {
   title: string;
   artist: string;
   durationMs: number | null; // null when no usable duration was present
+  // True when the duration's unit was explicit (a clock form, or a column
+  // that names ms or seconds), so the unit repair below never re-scales it.
+  durationKnown?: boolean;
   extraNote?: string;
 };
 
@@ -73,6 +76,21 @@ export type AuditReport = {
 const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ");
 
+/** A header cell reduced to comparable words: "Track Name" → "track name",
+ *  "Artist Name(s)" → "artist names", "duration_ms" → "duration ms". Column
+ *  names are then matched by their whole name and its aliases, so "Track
+ *  Name" and "Artist Name(s)" are never mistaken for each other's columns. */
+function normHeader(s: string): string {
+  return norm(
+    s
+      .toLowerCase()
+      .replace(/\((s)\)/gi, "$1")
+      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim(),
+  );
+}
+
 // True when two strings are one single-character edit apart (substitution,
 // insertion or deletion); false when they differ by more.
 function editDistanceAtMost1(a: string, b: string): boolean {
@@ -116,15 +134,20 @@ export function parseCsvLine(line: string): string[] {
   return fields;
 }
 
-const TITLE_KEYS = ["title", "track", "name", "song", "track_name", "trackname", "song_title"];
-const ARTIST_KEYS = ["artist", "artists", "artist_name", "albumartist", "album_artist", "artist(s)"];
-const DURATION_KEYS = ["duration_ms", "durationms", "duration", "duration_ms_", "ms", "length", "duration_sec", "duration_seconds", "seconds", "sec"];
+// Column names and their aliases, written the way normHeader reduces them
+// ("Duration (ms)" → "duration ms"). The exact pass tries the whole name
+// first; the common, shorter aliases stay first for the includes pass.
+const TITLE_KEYS = ["title", "track", "name", "song", "track_name", "trackname", "song_title", "track name", "track names", "song name", "song title", "track title", "songtitle", "songname"];
+const ARTIST_KEYS = ["artist", "artists", "artist_name", "albumartist", "album_artist", "artist(s)", "artist name", "artist names", "album artist", "artistname"];
+const DURATION_KEYS = ["duration_ms", "durationms", "duration", "duration_ms_", "ms", "length", "duration_sec", "duration_seconds", "seconds", "sec", "duration ms", "duration in ms", "duration seconds", "duration sec", "duration s"];
 
 /**
  * A header cell that carries several column names ("title,artist" exported
  * with its comma lost) must give one logical column per name, so the data
  * rows' fields line up. Split only when the cell matches column keys of at
- * least two different field types ("track_name" stays one column).
+ * least two different field types AND the gaps between those names carry a
+ * real separator (",", ";", "/", "|"): "Artist Name(s)" holds one column
+ * name whose words happen to be keys, so it stays one column.
  */
 function expandHeader(header: string[]): string[] {
   const out: string[] = [];
@@ -133,47 +156,57 @@ function expandHeader(header: string[]): string[] {
     const names: string[] = [];
     const types: Set<"title" | "artist"> = new Set();
     let i = 0;
+    let lastEnd = -1;
+    let separated = true;
     while (i < c.length) {
       const key = [...TITLE_KEYS, ...ARTIST_KEYS]
         .filter((k) => c.startsWith(k, i))
         .sort((a, b) => b.length - a.length)[0];
       if (key) {
+        if (lastEnd >= 0 && !/[,;|/]/.test(c.slice(lastEnd, i))) separated = false;
         names.push(key);
         types.add(TITLE_KEYS.includes(key) ? "title" : "artist");
-        i += key.length;
+        lastEnd = i + key.length;
+        i = lastEnd;
       } else i++;
     }
-    if (types.size > 1 && names.length > 1) for (const n of names) out.push(n);
+    if (types.size > 1 && names.length > 1 && separated) for (const n of names) out.push(n);
     else out.push(cell);
   }
   return out;
 }
 
+/** The column whose whole name or alias is one of `keys`, exact names
+ *  first (normed, so "Track Name", "trackname" and "track_name" all match
+ *  their key), then names that contain a key. */
 function pickColumn(header: string[], keys: string[]): number {
   for (const key of keys) {
-    const at = header.findIndex((cell) => norm(cell) === key);
+    const k = normHeader(key);
+    const at = header.findIndex((cell) => normHeader(cell) === k);
     if (at >= 0) return at;
   }
   for (const key of keys) {
-    const at = header.findIndex((cell) => norm(cell).includes(key));
+    const k = normHeader(key);
+    const at = header.findIndex((cell) => normHeader(cell).includes(k));
     if (at >= 0) return at;
   }
   return -1;
 }
 
-function parseDuration(raw: string, column: string): number | null {
+function parseDuration(raw: string, column: string): { ms: number | null; known: boolean } {
   const text = raw.trim();
-  if (!text) return null;
-  const col = norm(column);
+  if (!text) return { ms: null, known: false };
   const m1 = text.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/); // m:ss or h:mm:ss
   if (m1) {
     const parts = m1.slice(1).map(Number).filter((n) => !Number.isNaN(n));
-    return parts.reduce((acc, n) => acc * 60 + n, 0) * 1000;
+    return { ms: parts.reduce((acc, n) => acc * 60 + n, 0) * 1000, known: true }; // converted once
   }
   const value = Number(text.replace(/[^\d.]/g, ""));
-  if (!Number.isFinite(value) || value <= 0) return null;
-  if (col.includes("sec")) return value * 1000;
-  return value; // assume ms
+  if (!Number.isFinite(value) || value <= 0) return { ms: null, known: false };
+  const col = normHeader(column);
+  if (/\bms\b|millis/.test(col)) return { ms: value, known: true }; // explicit milliseconds, once
+  if (col.includes("sec") || /(^| )s( |$)/.test(col)) return { ms: value * 1000, known: true }; // explicit seconds, once
+  return { ms: value, known: false }; // bare column name: assume ms
 }
 
 const MEDIAN = (values: number[]) => {
@@ -197,7 +230,9 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
   const known = secondsAll.filter((s): s is number => s !== null);
   const median = MEDIAN(known);
   if (known.length && known.every((s) => s > 600)) {
-    for (const row of rows) if (row.durationMs !== null) row.durationMs = row.durationMs / 10;
+    // An explicitly stated value (clock form, ms or seconds column) is never
+    // re-scaled; the repair only touches bare-number guesses.
+    for (const row of rows) if (row.durationMs !== null && !row.durationKnown) row.durationMs = row.durationMs / 10;
   } else if (known.length >= 2) {
     // Compare against the median of the plausible (≤ 15 min) values, so an
     // inflated majority cannot normalise itself and hide the suspects.
@@ -205,6 +240,7 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
     const plausibleMedian = MEDIAN(plausible);
     for (const row of rows) {
       if (row.durationMs === null) continue;
+      if (row.durationKnown) continue; // explicit unit: converted once already
       const s = row.durationMs / 1000;
       const others = rows.filter((r) => r !== row && r.durationMs !== null).map((r) => (r.durationMs as number) / 1000);
       const otherMedian = MEDIAN(others);
@@ -288,21 +324,87 @@ function rowsToAudit(rows: AuditRow[], source: string): PlaylistAudit {
   return { source, rows, duplicates, sameTitleOtherArtists, missing, totalKnownSeconds: totalSeconds, missingDurationCount, artists };
 }
 
+/** Split CSV text into records of fields per RFC 4180: commas separate
+ *  fields, a quoted field may contain commas and line breaks, "" escapes a
+ *  quote, and \r\n (or either alone) ends a record. The BOM is stripped by
+ *  the caller. */
+function parseCsvRecords(text: string): string[][] {
+  const records: string[][] = [];
+  let field = "";
+  let record: string[] = [];
+  let inQuotes = false;
+  let i = 0;
+  const endRecord = () => {
+    record.push(field);
+    field = "";
+    records.push(record);
+    record = [];
+  };
+  while (i < text.length) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i += 2;
+          continue;
+        }
+        inQuotes = false;
+        i++;
+        continue;
+      }
+      field += ch;
+      i++;
+      continue;
+    }
+    if (ch === '"' && field === "") {
+      inQuotes = true;
+      i++;
+      continue;
+    }
+    if (ch === ",") {
+      record.push(field);
+      field = "";
+      i++;
+      continue;
+    }
+    if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      endRecord();
+      i++;
+      continue;
+    }
+    field += ch;
+    i++;
+  }
+  if (field !== "" || record.length) endRecord();
+  return records;
+}
+
 /** Parse a playlist CSV (with header) into an audit. */
 export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
-  const lines = text.split(/\r?\n/).filter((line) => line.trim() !== "");
-  if (!lines.length) throw new Error("empty");
-  const header = expandHeader(parseCsvLine(lines[0]).map((cell) => cell.trim()));
+  // Records first (quote- and newline-aware), so a quoted field containing a
+  // comma or a line break never splits a row or shifts its columns.
+  const records = parseCsvRecords(text.replace(/^\uFEFF/, ""));
+  const nonEmpty = records.filter((fields) => !(fields.length === 1 && fields[0].trim() === ""));
+  if (!nonEmpty.length) throw new Error("empty");
+  const header = expandHeader(nonEmpty[0].map((cell) => cell.trim()));
   const titleAt = pickColumn(header, TITLE_KEYS);
   const artistAt = pickColumn(header, ARTIST_KEYS);
   const durationAt = pickColumn(header, DURATION_KEYS);
-  const durationCol = durationAt >= 0 ? header[durationAt] : "duration_ms";
+  const hasHeader = titleAt >= 0 || artistAt >= 0 || durationAt >= 0;
+  const durationCol = hasHeader && durationAt >= 0 ? header[durationAt] : "duration_ms";
+  // Without a recognised header the rows keep the original shape:
+  // title, artist, duration — parsed exactly as before this repair.
+  const tAt = hasHeader ? titleAt : 0;
+  const aAt = hasHeader ? artistAt : 1;
+  const dAt = hasHeader ? durationAt : -1;
+  const chunkSize = Math.max(header.length, titleAt + 1, artistAt + 1, durationAt + 1);
   const rows: AuditRow[] = [];
   let index = 0;
-  for (const line of lines.slice(titleAt >= 0 || artistAt >= 0 || durationAt >= 0 ? 1 : 0)) {
-    const fields = parseCsvLine(line).map((cell) => cell.trim());
-    if (fields.every((f) => f === "") && fields.length === 1) continue;
-    const chunkSize = Math.max(header.length, titleAt + 1, artistAt + 1, durationAt + 1);
+  for (const record of hasHeader ? nonEmpty.slice(1) : nonEmpty) {
+    const fields = record.map((cell) => cell.trim());
+    if (fields.every((f) => f === "")) continue;
     for (let start = 0; start < fields.length; start += chunkSize) {
       const chunk = fields.slice(start, start + chunkSize);
       if (chunk.every((f) => f === "")) continue;
@@ -313,21 +415,28 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
       // ever shown as text, never executed.
       const overflowTail = start > 0 && durationAt >= 0 && chunk[durationAt] === undefined;
       let durationMs: number | null = null;
-      if (durationAt >= 0 && chunk[durationAt] !== undefined) {
-        durationMs = parseDuration(chunk[durationAt], durationCol);
+      let durationKnown = false;
+      if (dAt >= 0 && chunk[dAt] !== undefined) {
+        const parsed = parseDuration(chunk[dAt], durationCol);
+        durationMs = parsed.ms;
+        durationKnown = parsed.known;
       } else if (overflowTail && /^-?\d+(\.\d+)?$/.test(chunk[chunk.length - 1] ?? "")) {
-        durationMs = parseDuration(chunk[chunk.length - 1], durationCol);
+        const parsed = parseDuration(chunk[chunk.length - 1], durationCol);
+        durationMs = parsed.ms;
+        durationKnown = parsed.known;
       }
       index++;
       rows.push({
         index,
-        title: titleAt >= 0 ? chunk[titleAt] ?? "" : chunk[0] ?? "",
-        artist: artistAt >= 0 ? chunk[artistAt] ?? "" : chunk[1] ?? "",
+        title: chunk[tAt] ?? "",
+        artist: chunk[aAt] ?? "",
         durationMs,
+        durationKnown,
         extraNote: start > 0 ? "Overflow fields from the previous line" : undefined,
       });
     }
   }
+  if (!rows.length) throw new Error("empty");
   return rowsToAudit(rows, source);
 }
 
