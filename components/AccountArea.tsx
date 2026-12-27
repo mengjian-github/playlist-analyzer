@@ -87,7 +87,7 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
   return (
     <div className={className} data-shipsite-account="" data-sign-in-ready="false">
       <span className="ss-account-setup">{ui.accountSettingUp}</span>
-      <button type="button" className="ss-account-link" onClick={load}>
+      <button type="button" className="ss-account-link" data-shipsite-retry-config="" onClick={load}>
         {ui.accountRetry}
       </button>
     </div>

@@ -47,3 +47,6 @@ td.num,th.num{font-variant-numeric:tabular-nums;text-align:right}
 .ss-closing{background:var(--secondary);color:#fff}
 .ss-closing a{color:#fff}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:25.99rem){.ss-header-actions > [data-shipsite-account]{min-inline-size:0;flex:0 1 auto}.ss-header-actions > [data-shipsite-account] .ss-account-setup{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-inline-size:9rem;font-size:14px}}
+.ss-header-actions .ss-menu{white-space:nowrap}
+@media (max-width:25.99rem){.ss-header-actions .ss-menu{padding-inline:12px}}
