@@ -1,44 +1,29 @@
 {
-  "title": "Privacy — Playlist Analyzer",
-  "description": "Playlist Analyzer processes your files in your browser only. Nothing is uploaded, stored or tracked. How that works, and how to reach us.",
-  "h1": "Privacy at Playlist Analyzer",
-  "heroText": "Your files never leave your device. Every audit, from CSV parsing to audio analysis, runs in your browser; nothing is uploaded, stored or tracked.",
+  "title": "Privacy – Playlist Analyzer",
+  "description": "Playlist Analyzer processes playlists in your browser. Files are never uploaded, stored or tracked.",
+  "h1": "Privacy",
+  "heroText": "Playlist Analyzer is built so there is as little personal data to protect as possible: your files are parsed and analyzed in your browser, on your own device.",
   "ctas": [],
   "sections": [
     {
       "id": "local-processing",
-      "title": "Local processing only",
-      "body": "The analyzer is built so your data cannot reach a server, because it never tries to. CSV and JSON parsing, duplicate checks and audio analysis all execute in your browser. You can verify it: load the page, disconnect from the internet, and run an audit. It still works. There is no account to store anything in and no cloud analysis step."
+      "title": "Files stay on your device",
+      "body": "CSV playlists, Spotify export JSON and audio files you open in the analyzer never leave your browser. Parsing, duplicate detection, BPM and key analysis and the transition suggestion all run locally; there is no upload, no cloud analysis and no tracking of what you analyze. What this means in practice: the tool also keeps working once the page has loaded, even offline."
+    },
+    {
+      "id": "account-and-payments",
+      "title": "Accounts and payments",
+      "body": "If you buy a plan, sign-in and checkout run through Google and Stripe, and those services receive the data their own sign-in and payment flows need. The subscription record the site keeps holds your plan and account identifier so access can be checked. You can cancel any time from the [Manage / cancel subscription](/pricing/) control; the [refund policy](/refund/) states when money comes back."
+    },
+    {
+      "id": "what-is-kept",
+      "title": "What the site keeps",
+      "body": "Standard, anonymous server logs of page requests, kept by the hosting platform for security, and nothing about your files. To ask for deletion of anything tied to your account, write through the [contact form](/contact/). Cookie use is described on the [cookies page](/cookies/), and the rules of using the site are in the [terms](/terms/)."
     },
     {
       "id": "your-files",
       "title": "Your Files",
-      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as which tool ran and whether it succeeded), never the contents of your CSV, JSON export or audio, and never an identifier tied to you."
-    },
-    {
-      "id": "what-is-not-collected",
-      "title": "What is not collected",
-      "body": "No files, no playlist contents, no audio, no account data, no advertising or tracking cookies. The site sets no cookies for profiling. Anonymous free use means just that."
-    },
-    {
-      "id": "paid-plans-and-contact",
-      "title": "Paid plans and requests",
-      "body": "If you buy Pro, the payment processor handles billing data under its own privacy terms; the site itself still never receives your files. For a privacy question or a deletion request, use the [contact page](/contact/). The [terms of use](/terms/) describe the rest of the agreement."
-    },
-    {
-      "id": "changes",
-      "title": "Changes",
-      "body": "If this policy changes, the change is published on this page with its date. The honest baseline does not move: files stay in your browser."
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "Privacy at Playlist Analyzer",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Playlist Analyzer"
-    },
-    "url": "https://playlist-analyzer.net/privacy/"
-  }
+  ]
 }

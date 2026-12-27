@@ -16,12 +16,13 @@ import {
   type JobStage,
 } from "@/lib/audit";
 import {
+  PAID,
   entryOffer,
   entitlementBullets,
   pricingContract,
   type PlanTierId,
 } from "@/lib/entitlements";
-import type { UiStrings } from "@/lib/ui-strings";
+import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import {
   BottomSheet,
   LimitCard,
@@ -233,13 +234,16 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       }
       limit={
         limitHit === "audio"
-          ? { free: FREE.audioFiles, paid: 300, unit: "audio files" }
-          : { free: FREE.tracks, paid: 5000, unit: "tracks" }
+          ? { free: FREE.audioFiles, paid: PAID.audioFiles, unit: ui.limitUnitAudio }
+          : { free: FREE.tracks, paid: PAID.tracks, unit: ui.limitUnitTracks }
       }
       freeLabel={ui.limitFreeLine.replace("{picked}", String(files.length)).replace("{free}", String(FREE.audioFiles))}
       paidLabel={ui.tierPaidName}
       unlimitedLabel={ui.tierUnlimitedLabel}
-      workaround={ui.limitWorkaround}
+      workaround={formatMessage(ui.limitWorkaround, {
+        paid: (limitHit === "audio" ? PAID.audioFiles : PAID.tracks).toLocaleString("en-US"),
+        unit: limitHit === "audio" ? ui.limitUnitAudio : ui.limitUnitTracks,
+      })}
       lang={language}
       id="audit-limit"
     />
@@ -472,6 +476,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                         <th>{ui.summaryPlaylists}</th>
                         <th>{ui.toolTotal}</th>
                         <th>{ui.toolBpm}</th>
+                        <th>{ui.toolKey}</th>
                         <th>{ui.toolCamelot}</th>
                         <th>{ui.toolEnergy}</th>
                       </tr>
@@ -481,8 +486,9 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                         <tr key={i}>
                           <td>{a.name}</td>
                           <td>{a.seconds == null ? "—" : formatDuration(a.seconds)}</td>
-                          <td>{a.bpm ? `${a.bpm}` : "—"}</td>
-                          <td>{a.camelot ?? a.key ?? "—"}</td>
+                          <td>{a.bpm ? `${a.bpm} ${ui.toolBpmUnit}` : "—"}</td>
+                          <td>{a.key ?? "—"}</td>
+                          <td>{a.camelot ?? "—"}</td>
                           <td>{a.energyCurve.length ? (a.energyCurve.reduce((sum, value) => sum + value, 0) / a.energyCurve.length).toFixed(2) : "—"}</td>
                         </tr>
                       ))}

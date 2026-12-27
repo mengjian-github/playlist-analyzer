@@ -5,25 +5,31 @@
 :root {
   /* The ground is a warm off-white, the surface pure white, the ink a near-black green — a listening room,
      which is where playlist files get checked. */
-  --plm-bg: #f4f6e6;
+  --plm-bg: #f1f3f4;
+  --plm-well: #e4e8ea;
   --plm-surface: #ffffff;
-  --plm-ink: #1b2418;
-  --plm-ink-soft: #46523f;
-  --plm-accent: #17594a;
-  --plm-accent-hover: #11473c;
-  --plm-accent-press: #0c382f;
-  --plm-accent-faint: #e6ede4;
-  --plm-line: #cfd6c8;
-  --plm-line-strong: #9aa694;
+  --plm-ink: #20262b;
+  --plm-ink-soft: #57626a;
+  --plm-accent: #b81d6e;
+  --plm-accent-hover: #9c175c;
+  --plm-accent-press: #8f1455;
+  --plm-accent-faint: #f6e8ef;
+  --plm-accent-soft: #d9aac3;
+  --plm-accent-ink: #7c1150;
+  --plm-line: #d4d9db;
+  --plm-line-strong: #8a959c;
   --plm-warn: #7a4a09;
   --plm-warn-bg: #fbf3e2;
-  --plm-danger: #8f2d20;
+  --plm-danger: #a11236;
 
-  --plm-radius: 10px;
-  --plm-radius-sm: 6px;
+  --plm-radius: 16px;
+  --plm-radius-well: 12px;
+  --plm-radius-sm: 10px;
 
-  --font-inter: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --plm-font: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-onest: "Onest", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-anybody: "Anybody", "Onest", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --plm-font: var(--font-onest);
+  --plm-font-display: var(--font-anybody);
 
   --plm-pad: clamp(1rem, 3vw, 1.75rem);
   --plm-gap: clamp(1.25rem, 2.5vw, 2rem);
@@ -35,8 +41,13 @@ body {
   background: var(--plm-bg);
   color: var(--plm-ink);
   font-family: var(--plm-font);
-  font-size: 1rem;
+  font-size: 1.0625rem;
   line-height: 1.6;
+}
+
+/* The headings take the display face; the recipe's own classes do the same. */
+h1, h2, h3, h4 {
+  font-family: var(--plm-font-display);
 }
 
 .ss-main {
@@ -160,7 +171,7 @@ body {
   background: var(--plm-surface);
   border: 1px solid var(--plm-line);
   border-radius: var(--plm-radius);
-  box-shadow: 0 12px 28px rgb(27 36 24 / 0.14);
+  box-shadow: 0 12px 28px rgb(32 38 43 / 0.14);
 }
 
 .ss-header-drawer {
@@ -262,7 +273,7 @@ body {
   background: var(--plm-surface);
   border: 1px solid var(--plm-line);
   border-radius: var(--plm-radius);
-  box-shadow: 0 1px 2px rgb(27 36 24 / 0.05);
+  box-shadow: 0 1px 2px rgb(32 38 43 / 0.05);
 }
 
 /* The headline over the tool: one compact line, the site's display size, never a paragraph above the tool. */
@@ -294,16 +305,16 @@ body {
   min-height: 148px;
   padding: var(--plm-pad);
   text-align: center;
-  border: 1.5px dashed var(--plm-line-strong);
-  border-radius: var(--plm-radius);
-  background: color-mix(in srgb, var(--plm-accent-faint) 55%, var(--plm-surface));
+  border: 2px dashed var(--plm-ink-soft);
+  border-radius: var(--plm-radius-well);
+  background: var(--plm-well);
   transition: border-color 120ms ease, background-color 120ms ease;
 }
 
 .plm-drop.is-over {
   border-color: var(--plm-accent);
   border-style: solid;
-  background: var(--plm-accent-faint);
+  background: #eef0f1;
 }
 
 .plm-drop-icon {
@@ -411,9 +422,9 @@ body {
 }
 
 .plm-run[aria-disabled="true"] {
-  background: color-mix(in srgb, var(--plm-accent) 38%, var(--plm-surface));
-  border-color: color-mix(in srgb, var(--plm-accent) 38%, var(--plm-surface));
-  color: #f4f6ee;
+  background: var(--plm-accent-soft);
+  border-color: var(--plm-accent-soft);
+  color: var(--plm-accent-ink);
   cursor: not-allowed;
 }
 

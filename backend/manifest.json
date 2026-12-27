@@ -13,6 +13,8 @@
     { "method": "GET", "path": "/api/pay/plan", "auth_required": false },
     { "method": "GET", "path": "/api/pay/status", "auth_required": false },
     { "method": "GET", "path": "/api/pay/checkout", "auth_required": false },
+    { "method": "GET", "path": "/api/pay/return", "auth_required": false },
+    { "method": "GET", "path": "/api/pay/portal", "auth_required": false },
     { "method": "POST", "path": "/api/pay/webhook", "auth_required": false },
     { "method": "POST", "path": "/api/_site/contact", "auth_required": false },
     { "method": "POST", "path": "/api/_site/events", "auth_required": false }
@@ -20,10 +22,17 @@
   "data_stores": [
     "shipsite_sessions",
     "shipsite_plans",
+    "shipsite_contact_messages",
+    "shipsite_fulfilled_events",
     "contact_messages",
     "analytics_events"
   ],
-  "migrations": ["migrations/0001_init.sql", "migrations/0002_sessions.sql"],
+  "migrations": [
+    "migrations/0001_init.sql",
+    "migrations/0002_sessions.sql",
+    "migrations/0003_contact_inbox.sql",
+    "migrations/0004_shipsite_sessions_token.sql"
+  ],
   "secrets": [
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",

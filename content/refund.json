@@ -1,36 +1,82 @@
 {
-  "title": "Refunds & Cancellation — Playlist Analyzer",
-  "description": "How to cancel Playlist Analyzer Pro and how to request a refund: cancel anytime, keep access to the end of the paid period, request a refund through the contact form.",
-  "h1": "Refunds and cancellation",
-  "heroText": "Pro is a subscription you can leave at any time. This page says how cancelling works and how a refund is requested.",
+  "title": "Refunds and Cancellations – Playlist Analyzer",
+  "description": "How to cancel a Pro subscription and when Playlist Analyzer issues refunds. Monthly, yearly and lifetime plans explained in plain terms.",
+  "h1": "Refunds and Cancellations",
+  "heroText": "Playlist Analyzer is free to use. If you bought a Pro plan and it did not work for you, this page explains how to cancel and when we refund. Cancel from your account yourself, and write to us through the form on the contact page when you want a refund; we answer every message.",
   "ctas": [
     {
-      "label": "See plans and prices",
+      "label": "See Pro plans and prices",
       "href": "/pricing/",
       "primary": true
+    },
+    {
+      "label": "Write to us about a charge",
+      "href": "/contact/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "cancelling",
-      "title": "Cancelling Pro",
-      "body": "Cancel any time from your account. Your access runs to the end of the period you paid for, then billing stops. Prices for both billing periods are on [the pricing page](/pricing/)."
+      "id": "cancel",
+      "title": "Cancelling a subscription",
+      "body": "You can cancel a Pro plan yourself at any time, and cancelling takes effect at the end of the period you already paid for.",
+      "steps": [
+        {
+          "title": "Open the billing portal",
+          "body": "On the pricing page, use the \"Manage / cancel subscription\" button. It opens your payment account's own customer portal, where you cancel in one click."
+        },
+        {
+          "title": "Keep what you paid for",
+          "body": "Cancelling stops the next charge. Your Pro limits stay active until the end of the period you paid for, then the plan returns to the free tool."
+        }
+      ]
     },
     {
-      "id": "requesting-a-refund",
-      "title": "Requesting a refund",
-      "body": "Write through the form on [the contact page](/contact/) and include the email on the account, the date and amount of the charge, and what went wrong. Refunds are handled case by case and issued through the same payment provider you paid with. Nothing can be refunded that was never charged, and cancelling alone does not refund a period already used."
+      "id": "refunds",
+      "title": "When we refund",
+      "body": "We refund without argument in the cases below, whatever you used the plan for. Whether your month went on bpm detection, the energy curve across a long set, or building a reversible transition order for one gig, the rule is the same.",
+      "items": [
+        {
+          "title": "Duplicate charge",
+          "body": "You were charged twice for the same plan in the same period. We refund the extra charge in full."
+        },
+        {
+          "title": "First month did not help",
+          "body": "Within 14 days of your first Pro payment, write to us and we refund that payment. This applies to monthly and yearly plans alike."
+        },
+        {
+          "title": "Lifetime purchase",
+          "body": "The lifetime plan carries the same 14-day guarantee from the date of purchase."
+        },
+        {
+          "title": "Tool could not do the job",
+          "body": "A feature failed on your files and we could not fix it within a reasonable time. We refund the affected period."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Does using the Pro features affect my refund?",
+      "answer": "No. A refund depends on when you paid and what went wrong, not on how much of the plan you used. You may have run every analysis in the tool and still receive a first-payment refund inside the 14-day window."
     },
     {
-      "id": "problems-first",
-      "title": "A problem with a result first?",
-      "body": "If Pro disappointed you because an audit result seemed wrong, report it before or with your refund request. Most result questions trace to how a file was exported or named, and they can often be fixed on the spot — with the file's data still only in your browser, a description of the input is enough to start. [What the audit covers and what it skips](/about/) is written out in full on [the About page](/about/)."
+      "question": "What happens to my files when I cancel?",
+      "answer": "Nothing needs to happen. The tool runs in your browser and your files are never uploaded, so cancelling removes no data of yours. Your analysis results live on your device and in the CSV exports you saved."
+    },
+    {
+      "question": "How do I ask for a refund?",
+      "answer": "Use the contact form and include the email address on the payment account, the plan you bought, the date of the charge, and one line on what went wrong. We answer every request."
+    },
+    {
+      "question": "Do you refund partial months?",
+      "answer": "If you cancel mid-period we do not refund the unused days automatically, because you keep full Pro limits until the period ends. Ask anyway if a charge felt wrong; we look at each case."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "name": "Refunds and Cancellation — Playlist Analyzer",
+    "@type": "WebPage",
+    "name": "Refunds and Cancellations",
     "url": "https://playlist-analyzer.net/refund/",
     "publisher": {
       "@type": "Organization",

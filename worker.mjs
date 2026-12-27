@@ -397,7 +397,22 @@ function plainToken(value) {
 
 // The pricing contract's sold plans: plan id → billing interval. The price id
 // for each comes from the environment (PAYMENT_PRICE_<PLAN>), never a literal.
-const PLANS = { pro: "month", "pro-annual": "year" };
+const PLANS = { pro: "month", "pro-annual": "year", lifetime: "once" };
+
+// The pricing contract's limits and prices, per tier. The free tier's numbers
+// are what the tool enforces and shows; the paid tiers' are what Pro unlocks,
+// exactly as /api/pay/plan and the pricing page state them.
+const PLAN_LIMITS = {
+  free: { tracks_per_audit: 1000, audio_files_per_audit: 10, audio_mb_per_audit: 200, analyses_per_month: 4, saved_workspaces: 0 },
+  pro: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+  "pro-annual": { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+  lifetime: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+};
+const PLAN_PRICES = {
+  pro: { amount_usd: 7, period: "month" },
+  "pro-annual": { amount_usd: 70, period: "year" },
+  lifetime: { amount_usd: 29, period: "none" },
+};
 
 async function stripeSignatureValid(secret, header, payload) {
   const timestamp = Number(/^t=(\d+)/.exec(header || "")?.[1] || 0);
@@ -465,10 +480,13 @@ async function fulfillStripeEvent(event, env) {
     const amountUsd = typeof object.amount_total === "number" ? object.amount_total / 100 : null;
     const currency = object.currency ? String(object.currency).slice(0, 16) : null;
     const livemode = event.livemode === true || object.livemode === true ? 1 : 0;
+    // A one-time (lifetime) grant has no period to end; the entitlement runs
+    // ten years, re-granted by the same idempotent write on each receipt.
+    const once = !object.subscription;
     const periodEnd =
       object.subscription_details && Number(object.subscription_details.current_period_end) > 0
         ? Number(object.subscription_details.current_period_end)
-        : Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+        : Math.floor(Date.now() / 1000) + (once ? 3650 : 30) * 24 * 60 * 60;
     writes.push(
       db.prepare(
         "INSERT INTO shipsite_plans (stripe_customer_id, stripe_subscription_id, tier, status, current_period_end, client_ref, order_id, amount_usd, currency, livemode) " +
@@ -596,25 +614,79 @@ async function handleApi(request, env) {
   // ---- pay ----
   if (path === "/api/pay/plan" && method === "GET") {
     if (rateLimited(`pay-plan:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
-    // Free-first: every caller, signed in or not, gets the free tier's limits.
+    // owner-accounts.md: a buyer asks GET /api/pay/plan?session_id=… about
+    // their own purchase's state; anyone else gets their own session's.
+    const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
+    if (sessionId) {
+      const answer = { status: "pending", plan: null, paid: false };
+      const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+      if (secret && env.DB) {
+        try {
+          const resp = await fetch(
+            `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
+            { headers: { authorization: `Bearer ${secret}` } },
+          );
+          if (resp.ok) {
+            const s = await resp.json();
+            if (s && s.metadata && s.metadata.shipsite_project_id === (env.SHIPSITE_PROJECT_ID || "")) {
+              const paid = s.payment_status === "paid";
+              answer.paid = paid;
+              answer.plan = paid ? s.metadata.shipsite_tier_id || null : null;
+              const granted = await env.DB
+                .prepare(
+                  "SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status IN ('active','trialing') " +
+                    "ORDER BY current_period_end DESC LIMIT 1",
+                )
+                .bind(String(s.client_reference_id || ""))
+                .first();
+              if (paid && granted && granted.tier) answer.status = "active";
+            }
+          }
+        } catch { /* the answer stays pending */ }
+      }
+      return apiJson(answer, 200);
+    }
+    // The pricing contract's tiers, per plan; each paid tier differs from
+    // free, and the amounts match what checkout charges.
     return apiJson({
       tier: "free",
-      tracks_per_audit: 500,
-      audio_files_per_audit: 50,
-      audio_mb_per_audit: 200,
-      saved_workspaces: 0,
+      ...PLAN_LIMITS.free,
+      plans: PLAN_LIMITS,
+      prices: PLAN_PRICES,
     });
   }
 
   if (path === "/api/pay/status" && method === "GET") {
     const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     const live = /^s[kc]_live_|^rk_live_/.test(secret);
+    let products = [];
+    if (secret) {
+      // The ids checkout charges with: this project's tagged prices on the
+      // payment platform. Owner-accounts.md has Shipsite read them here.
+      try {
+        const resp = await fetch("https://api.stripe.com/v1/prices?active=true&limit=100&expand[]=data.product", {
+          headers: { authorization: `Bearer ${secret}` },
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          products = (data.data || [])
+            .filter((p) => p && p.product && p.product.metadata && p.product.metadata.shipsite_project_id === (env.SHIPSITE_PROJECT_ID || ""))
+            .map((p) => ({
+              id: p.id,
+              tier: (p.product.metadata && p.product.metadata.shipsite_tier_id) || null,
+              amount_usd: typeof p.unit_amount === "number" ? p.unit_amount / 100 : null,
+              currency: p.currency || null,
+              period: p.recurring && p.recurring.interval ? p.recurring.interval : "one_time",
+            }));
+        }
+      } catch { /* products stay empty while the provider is unreachable */ }
+    }
     return apiJson({
       keysBound: Boolean(secret),
       mode: secret ? (live ? "live" : "test") : "setup",
       ready: Boolean(secret),
       project: env.SHIPSITE_PROJECT_ID || null,
-      products: [],
+      products,
     });
   }
 
@@ -652,21 +724,25 @@ async function handleApi(request, env) {
       shipsite_variant: plainToken(url.searchParams.get("variant") || ""),
       shipsite_moment: plainToken(url.searchParams.get("moment") || ""),
     };
+    const once = PLANS[plan] === "once";
     const form = new URLSearchParams({
-      mode: "subscription",
+      mode: once ? "payment" : "subscription",
       line_items: JSON.stringify([{ price: priceId, quantity: 1 }]),
       client_reference_id: session.id,
-      success_url: `${origin}${from}?checkout=success&plan=${encodeURIComponent(plan)}`,
+      // owner-accounts.md: the success URL is the site's own return route; it
+      // verifies the checkout server-side (never trusting the redirect
+      // alone), grants on the same path as the webhook, then sends the buyer
+      // back to the page they bought from.
+      success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}&from=${encodeURIComponent(from)}`,
       cancel_url: `${origin}${from}?checkout=canceled&plan=${encodeURIComponent(plan)}`,
     });
-    // The same tagged metadata on the checkout session and on the
-    // subscription it creates (payment_intent_data is not valid in
-    // subscription mode; a one-off checkout would carry it under
-    // payment_intent_data[metadata]).
+    // The same tagged metadata on the checkout session and on what it
+    // creates: the subscription in subscription mode, the payment intent in
+    // one-off (lifetime) mode.
     for (const [key, value] of Object.entries(metadata)) {
       if (!value) continue;
       form.append(`metadata[${key}]`, value);
-      form.append(`subscription_data[metadata][${key}]`, value);
+      form.append(once ? `payment_intent_data[metadata][${key}]` : `subscription_data[metadata][${key}]`, value);
     }
     if (session.email) form.set("customer_email", session.email);
     let checkout = null;
@@ -680,6 +756,84 @@ async function handleApi(request, env) {
     } catch { /* the 502 below */ }
     if (!checkout || !checkout.url) return apiJson({ error: "checkout_unavailable" }, 502);
     return apiRedirect(checkout.url);
+  }
+
+  if (path === "/api/pay/return" && method === "GET") {
+    // The checkout's success_url: verify the session server-side against the
+    // provider, grant on the same fulfillment path as the webhook (deduped
+    // inside), then send the buyer back to the page they bought from. A
+    // probe (JSON) gets the state; a browser always gets a redirect.
+    const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
+    const fromParam = url.searchParams.get("from") || "/pricing/";
+    const safeFrom = fromParam.startsWith("/") && !fromParam.startsWith("//") ? fromParam : "/pricing/";
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    let granted = false;
+    if (secret && sessionId && env.DB) {
+      try {
+        const resp = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`, {
+          headers: { authorization: `Bearer ${secret}` },
+        });
+        if (resp.ok) {
+          const s = await resp.json();
+          const ours = s && s.metadata && s.metadata.shipsite_project_id === (env.SHIPSITE_PROJECT_ID || "");
+          const paid = s && (s.payment_status === "paid" || (!s.payment_status && s.status === "complete"));
+          if (ours && paid) {
+            granted = await fulfillStripeEvent(
+              { id: `return_${s.id}`, type: "checkout.session.completed", livemode: s.livemode === true, data: { object: s } },
+              env,
+            );
+          }
+        }
+      } catch { granted = false; }
+    }
+    const separator = safeFrom.includes("?") ? "&" : "?";
+    if (!wantsJson(request)) return apiRedirect(`${safeFrom}${separator}checkout=success`);
+    return apiJson({ status: granted ? "active" : "pending_webhook" }, 200);
+  }
+
+  if (path === "/api/pay/portal" && (method === "GET" || method === "POST")) {
+    // The signed-in buyer's Stripe billing portal (cancel, invoices, cycle).
+    // The buyer's own session finds the entitlement; anyone else is sent to
+    // sign in or back to the pricing page — never an error page.
+    if (rateLimited(`pay-portal:${ip}`, 10, 60_000)) {
+      return wantsJson(request) ? apiJson({ error: "rate_limited" }, 429) : apiRedirect("/pricing/?portal=unavailable");
+    }
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    if (!secret) {
+      return wantsJson(request) ? apiJson({ error: "stripe_not_connected" }, 503) : apiRedirect("/pricing/?portal=unavailable");
+    }
+    const session = await currentSession(env, request);
+    if (!session) {
+      return wantsJson(request)
+        ? apiJson({ error: "sign_in_required" }, 401)
+        : apiRedirect(`/api/auth/google/start?from=${encodeURIComponent(keptPath(request))}`);
+    }
+    const entitlement = env.DB
+      ? await env.DB
+          .prepare("SELECT stripe_customer_id, status FROM shipsite_plans WHERE client_ref = ? ORDER BY current_period_end DESC LIMIT 1")
+          .bind(session.id)
+          .first()
+      : null;
+    if (!entitlement || !entitlement.stripe_customer_id || entitlement.status === "refunded" || entitlement.status === "canceled") {
+      return wantsJson(request) ? apiJson({ error: "no_subscription" }, 404) : apiRedirect("/pricing/?portal=none");
+    }
+    let portal = null;
+    try {
+      const form = new URLSearchParams({
+        customer: String(entitlement.stripe_customer_id),
+        return_url: `${url.origin}/pricing/?portal=done`,
+      });
+      const response = await fetch("https://api.stripe.com/v1/billing_portal/sessions", {
+        method: "POST",
+        headers: { authorization: `Bearer ${secret}`, "content-type": "application/x-www-form-urlencoded" },
+        body: form,
+      });
+      if (response.ok) portal = await response.json();
+    } catch { /* the redirect below explains */ }
+    if (!portal || !portal.url) {
+      return wantsJson(request) ? apiJson({ error: "stripe_error" }, 502) : apiRedirect("/pricing/?portal=unavailable");
+    }
+    return wantsJson(request) ? apiJson({ url: portal.url }, 200) : apiRedirect(portal.url);
   }
 
   if (path === "/api/pay/webhook" && method === "POST") {

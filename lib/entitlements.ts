@@ -1,135 +1,89 @@
-import type { UiStrings } from "./ui-strings";
-import type { SiteConfig } from "./site-config";
-import { siteConfig } from "./site-config";
+// The pricing contract's numbers in one place: what the free plan gives, what each paid tier sells,
+// and the entry offer every paywall moment leads with. content/pricing.json and the Worker's
+// PLAN_LIMITS (worker.mjs) carry the same numbers; change all three together.
 
-/** What the site is selling, in the contract's own numbers. Typed as a record
- *  so every paywall card reads the offer from here — never a typed price. */
-export type PlanTierId = "free" | "pro_monthly" | "pro_yearly";
+import type { PaywallOffer } from "@/components/Paywall";
+import { formatMessage, type UiStrings } from "@/lib/ui-strings";
+
+export type PlanTierId = "free" | "pro" | "pro-annual" | "lifetime";
 
 export type PlanTier = {
   id: PlanTierId;
   name: string;
-  /** The price the buyer pays now, in USD. */
-  price: number;
-  period: "month" | "year";
-  /** The plan's own limits from the pricing contract (null = unlimited). */
-  tracksPerAudit: number | null;
-  audioFilesPerAudit: number | null;
-  maxAudioMb: number | null;
-  savedProjects: number | null;
+  priceUsd: number;
+  period: "month" | "year" | "once" | "free";
+  tracksPerAudit: number;
+  audioFilesPerAudit: number;
+  audioMbPerAudit: number;
+  analysesPerMonth: number | null;
 };
 
-export type PricingContract = {
-  /** The lowest-friction paid way in: what the first paywall offers. */
+/** The contract (owner, 2026-12): free-first launch, 1,000 tracks / 10 audio files, 4 analyses a month. */
+export const pricingContract = {
+  free: {
+    tracks: 1_000,
+    audioFiles: 10,
+    audioMb: 200,
+    analysesPerMonth: 4,
+  },
+  tiers: [
+    {
+      id: "pro",
+      name: "Pro",
+      priceUsd: 7,
+      period: "month",
+      tracksPerAudit: 20_000,
+      audioFilesPerAudit: 100,
+      audioMbPerAudit: 2_000,
+      analysesPerMonth: 31,
+    },
+    {
+      id: "pro-annual",
+      name: "Pro annual",
+      priceUsd: 70,
+      period: "year",
+      tracksPerAudit: 20_000,
+      audioFilesPerAudit: 100,
+      audioMbPerAudit: 2_000,
+      analysesPerMonth: 31,
+    },
+    {
+      id: "lifetime",
+      name: "Lifetime",
+      priceUsd: 29,
+      period: "once",
+      tracksPerAudit: 20_000,
+      audioFilesPerAudit: 100,
+      audioMbPerAudit: 2_000,
+      analysesPerMonth: null,
+    },
+  ] as PlanTier[],
   entry: {
-    id: string;
-    tierId: PlanTierId;
-    button: string;
-    terms: string;
-    href: string;
-  };
-  tiers: PlanTier[];
-  /** Free plan limits — the numbers a paywall line compares against. */
-  free: { tracks: number; audioFiles: number; savedProjects: number };
+    id: "pro",
+    tierId: "pro" as PlanTierId,
+    href: "/api/pay/checkout?plan=pro",
+  },
 };
 
-const TIERS: PlanTier[] = [
-  {
-    id: "free",
-    name: "Free",
-    price: 0,
-    period: "month",
-    tracksPerAudit: null,
-    audioFilesPerAudit: null,
-    maxAudioMb: null,
-    savedProjects: 0,
-  },
-  {
-    id: "pro_monthly",
-    name: "Pro monthly",
-    price: 6,
-    period: "month",
-    tracksPerAudit: 5000,
-    audioFilesPerAudit: 300,
-    maxAudioMb: 2000,
-    savedProjects: 20,
-  },
-  {
-    id: "pro_yearly",
-    name: "Pro yearly",
-    price: 60,
-    period: "year",
-    tracksPerAudit: 5000,
-    audioFilesPerAudit: 300,
-    maxAudioMb: 2000,
-    savedProjects: 20,
-  },
-];
+/** The paid tier's allowances, for the limit cards' paid side. */
+export const PAID = { tracks: 20_000, audioFiles: 100 };
 
-export const pricingContract: PricingContract = {
-  entry: {
-    id: "entry-pro-monthly",
-    tierId: "pro_monthly",
-    button: "Go Pro for $6/month",
-    terms: "Pro monthly, $6/month, cancel anytime from your account.",
-    href: "/api/pay/checkout?plan=pro_monthly",
-  },
-  tiers: TIERS,
-  free: { tracks: 1000, audioFiles: 50, savedProjects: 0 },
-};
+const count = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
-export function tier(id: string): PlanTier | undefined {
-  return pricingContract.tiers.find((t) => t.id === id);
-}
-
-/** The free plan's real limits, as the paywall line states them. */
-export function freeLimits(): { free: string; paid: string; unit: string } {
-  const paid = tier("pro_monthly");
-  return {
-    free: String(pricingContract.free.audioFiles),
-    paid: paid && paid.audioFilesPerAudit ? String(paid.audioFilesPerAudit) : "",
-    unit: "audio files",
-  };
-}
-
-export type PaywallOffer = PricingContract["entry"];
-
-/** The offer every paywall card carries: the entry plan's checkout. */
+/** The entry offer with its words from the strings and its href from the contract. */
 export function entryOffer(ui: UiStrings): PaywallOffer {
-  const entry = pricingContract.entry;
   return {
-    id: entry.id,
-    tierId: entry.tierId,
+    id: pricingContract.entry.id,
+    tierId: pricingContract.entry.tierId,
     button: ui.offer.button,
     terms: ui.offer.terms,
-    href: entry.href,
+    href: pricingContract.entry.href,
   };
 }
 
-/** The free plan's limits as bullets a paywall card can show. */
+/** The paid plan's entitlement bullets, with the contract's {tracks} and {audio} slots filled. */
 export function entitlementBullets(ui: UiStrings): string[] {
-  const paid = tier("pro_monthly");
-  return [
-    ui.offer.bullets[0].replace(
-      "{tracks}",
-      paid && paid.tracksPerAudit ? paid.tracksPerAudit.toLocaleString("en-US") : "",
-    ),
-    ui.offer.bullets[1].replace(
-      "{audio}",
-      paid && paid.audioFilesPerAudit ? String(paid.audioFilesPerAudit) : "",
-    ),
-    ui.offer.bullets[2].replace(
-      "{projects}",
-      paid && paid.savedProjects ? String(paid.savedProjects) : "",
-    ),
-  ];
-}
-
-/** The footer's small print and the header's account area, both from config. */
-export function footerNote(config: SiteConfig = siteConfig): string | null {
-  return config.footerNote ?? null;
-}
-
-export function contactEmail(config: SiteConfig = siteConfig): string | null {
-  return config.contactEmail ?? null;
+  return ui.offer.bullets.map((line) =>
+    formatMessage(line, { tracks: count(PAID.tracks), audio: count(PAID.audioFiles) }),
+  );
 }

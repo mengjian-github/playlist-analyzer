@@ -66,6 +66,8 @@ const primary = {
   toolArtists: "Artist distribution",
   toolAudioReadings: "Audio readings",
   toolBpm: "BPM",
+  toolBpmUnit: "BPM",
+  toolKey: "Key",
   toolCamelot: "Camelot",
   toolEnergy: "Energy",
   toolTrackList: "Tracks read",
@@ -106,12 +108,14 @@ const primary = {
   // contract, filled in by the tool).
   limitTracks: "tracks per audit",
   limitAudio: "audio files per audit",
+  limitUnitTracks: "tracks",
+  limitUnitAudio: "audio files",
   limitMb: "MB per file",
   limitTitleTracks: "The free plan audits up to {free} tracks",
   limitTitleAudio: "The free plan reads up to {free} audio files",
   limitTitleMb: "The free plan reads files up to {free} MB",
   limitFreeLine: "You picked {picked} of {free} allowed on the free plan.",
-  limitWorkaround: "Trim the file and run it again, or go Pro for {paid} a time.",
+  limitWorkaround: "Trim the file and run it again, or go Pro for up to {paid} {unit} a time.",
 } satisfies Record<string, string>;
 
 /** Strings the tool uses on top of `primary`: file-list chrome, free-plan
@@ -136,12 +140,12 @@ const extraCopy = {
 
 /** The offer every paywall card carries: the entry plan's checkout. */
 const offerCopy = {
-  button: "Go Pro for $6/month",
-  terms: "Pro monthly, $6/month, cancel anytime from your account.",
+  button: "Go Pro for $7/month",
+  terms: "Pro, $7/month, cancel anytime from your account.",
   bullets: [
     "Audit up to {tracks} tracks at once",
     "Read up to {audio} audio files per audit",
-    "Save up to {projects} projects",
+    "Compare several playlists side by side in one report",
   ],
 } as const;
 
