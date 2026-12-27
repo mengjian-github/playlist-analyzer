@@ -549,8 +549,13 @@ async function handleApi(request, env) {
 
   // ---- auth ----
   // /api/auth/config, /api/auth/google/start and /api/auth/google/callback
-  // are owned by handleShipsiteAuth (mounted in fetch above) and never reach
-  // the site's own handlers.
+  // are owned by handleShipsiteAuth (mounted in fetch above) whenever the
+  // broker secrets are bound. While they are not, this site answers config
+  // itself with sign_in_ready:false so the page and the API agree.
+  if (path === "/api/auth/config" && method === "GET") {
+    return apiJson({ sign_in_ready: false, google: false, reason: "google_not_connected" }, 200);
+  }
+
 
   if (path === "/api/auth/me" && method === "GET") {
     if (rateLimited(`auth-me:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
