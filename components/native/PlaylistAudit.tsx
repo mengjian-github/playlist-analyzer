@@ -16,12 +16,13 @@ import {
   type JobStage,
 } from "@/lib/audit";
 import {
+  PAID,
   entryOffer,
   entitlementBullets,
   pricingContract,
   type PlanTierId,
 } from "@/lib/entitlements";
-import type { UiStrings } from "@/lib/ui-strings";
+import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 import {
   BottomSheet,
   LimitCard,
@@ -44,6 +45,19 @@ const STAGE_KEY: Record<JobStage, keyof UiStrings> = {
 
 const FREE = pricingContract.free;
 
+/** The sample the page offers beside its empty inputs: six tracks, 17:05 of
+ * known runtime, one missing duration, one duplicate — the report the page
+ * shows below. The visitor's own file pick replaces it. */
+const SAMPLE_CSV = [
+  "Track Name,Artist Name(s),Duration (ms)",
+  "Midnight Drive,Aster Lane,205000",
+  "Paper Lanterns,Marisol Vey,200000",
+  "Midnight Drive,Aster Lane,240000",
+  "Slow Harbour,Cass Meridian,180000",
+  "Folded Maps,Marisol Vey,200000",
+  "Last Film,",
+].join("\n");
+
 export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [files, setFiles] = useState<File[]>([]);
   const [stage, setStage] = useState<JobStage | null>(null);
@@ -51,6 +65,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [report, setReport] = useState<AuditReport | null>(null);
   const [error, setError] = useState<{ title: string; line: string; retry?: boolean } | null>(null);
   const [limitHit, setLimitHit] = useState<"tracks" | "audio" | null>(null);
+  const [sampleRun, setSampleRun] = useState(false);
   const [copied, setCopied] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,14 +78,27 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const offer = entryOffer(ui);
 
   const working = stage !== null;
-  const ready = !working;
+  const ready = files.length > 0 && !working;
+
+  // Results, export actions and late file reads belong to just one selection.
+  const resetSelection = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setStage(null);
+    setProgress(null);
+    setReport(null);
+    setCopied(false);
+    setExportOpen(false);
+    setError(null);
+    setLimitHit(null);
+    setSampleRun(false);
+  }, []);
 
   // A new selection replaces the previous one: picking or dropping files
   // chooses the set to audit, it never accumulates older picks.
   const addFiles = useCallback(
     (incoming: File[]) => {
-      setError(null);
-      setLimitHit(null);
+      resetSelection();
       if (!incoming.length) {
         setFiles([]);
         return;
@@ -82,18 +110,25 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       }
       setFiles(incoming);
     },
-    [isPaid],
+    [isPaid, resetSelection],
   );
 
   const removeFile = useCallback((index: number) => {
+    resetSelection();
     setFiles((list) => list.filter((_, i) => i !== index));
-    setLimitHit(null);
-  }, []);
+  }, [resetSelection]);
+
+  /** One explicit way in: the six-track sample CSV, audited like any upload. */
+  const loadSample = useCallback(() => {
+    resetSelection();
+    setSampleRun(true);
+    setFiles([new File([SAMPLE_CSV], "six-track-sample.csv", { type: "text/csv" })]);
+  }, [resetSelection]);
 
   const start = useCallback(async () => {
     if (working) return;
     if (!files.length) {
-      setError({ title: ui.toolNoFileTitle, line: ui.toolNoFileLine, retry: false });
+      fileInputRef.current?.focus();
       return;
     }
     const attempt = ++attemptRef.current;
@@ -102,6 +137,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     abortRef.current = controller;
     setError(null);
     setReport(null);
+    setCopied(false);
+    setExportOpen(false);
     setStage("reading");
     setProgress({ stage: "reading", done: 0, total: files.length });
     track("task_start", { tool: "playlist-audit", retry: attempt > 1 });
@@ -112,6 +149,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         const kind = fileKind(file.name);
         inputs.push({ name: file.name, bytes: file.size, kind, ...(kind === "audio" ? { blob: file } : { text: await file.text() }) });
       }
+      if (controller.signal.aborted || attemptRef.current !== attempt) return;
       const out = await auditFiles(inputs, (p: JobProgress) => {
         if (controller.signal.aborted || attemptRef.current !== attempt) return;
         setStage(p.stage);
@@ -123,6 +161,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       setProgress(null);
       track("task_complete", { tool: "playlist-audit" });
       requestAnimationFrame(() => {
+        if (controller.signal.aborted) return;
         resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       });
     } catch (err) {
@@ -195,6 +234,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
 
   const copyReport = useCallback(async () => {
     if (!report) return;
+    const signal = abortRef.current?.signal;
     const lines: string[] = [ui.toolResultTitle];
     if (totals) {
       lines.push(`${ui.summaryPlaylists}: ${totals.playlists}`);
@@ -209,10 +249,11 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     }
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
+      if (signal?.aborted) return;
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
+      window.setTimeout(() => { if (!signal?.aborted) setCopied(false); }, 2000);
     } catch {
-      setCopied(false);
+      if (!signal?.aborted) setCopied(false);
     }
   }, [report, totals, ui]);
 
@@ -233,13 +274,16 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       }
       limit={
         limitHit === "audio"
-          ? { free: FREE.audioFiles, paid: 300, unit: "audio files" }
-          : { free: FREE.tracks, paid: 5000, unit: "tracks" }
+          ? { free: FREE.audioFiles, paid: PAID.audioFiles, unit: ui.limitUnitAudio }
+          : { free: FREE.tracks, paid: PAID.tracks, unit: ui.limitUnitTracks }
       }
       freeLabel={ui.limitFreeLine.replace("{picked}", String(files.length)).replace("{free}", String(FREE.audioFiles))}
       paidLabel={ui.tierPaidName}
       unlimitedLabel={ui.tierUnlimitedLabel}
-      workaround={ui.limitWorkaround}
+      workaround={formatMessage(ui.limitWorkaround, {
+        paid: (limitHit === "audio" ? PAID.audioFiles : PAID.tracks).toLocaleString("en-US"),
+        unit: limitHit === "audio" ? ui.limitUnitAudio : ui.limitUnitTracks,
+      })}
       lang={language}
       id="audit-limit"
     />
@@ -249,18 +293,18 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     <PaywallMoments>
       <div
         className="ss-tool"
-        data-capability="playlist-audit"
-        data-operation="audit"
+        data-capability="local-playlist-audit"
+        data-operation="tool-spec"
         data-state={working ? "working" : report ? "success" : error ? "error" : "idle"}
         id="tool"
       >
         <div onDragOver={event => event.preventDefault()} onDrop={event => {
           event.preventDefault();
-          if (!working) addFiles(Array.from(event.dataTransfer.files));
+          if (event.dataTransfer.files.length) addFiles(Array.from(event.dataTransfer.files));
         }}>
           <Dropzone choose={ui.dropLabel} file={
-            <input id="playlist-audit-input" data-tool-input="files" ref={fileInputRef} type="file" multiple disabled={working}
-              onChange={event => { addFiles(Array.from(event.currentTarget.files ?? [])); event.currentTarget.value = ""; }} />
+            <input id="playlist-audit-input" data-tool-input="files" ref={fileInputRef} type="file" multiple
+              onChange={event => { if (event.currentTarget.files?.length) addFiles(Array.from(event.currentTarget.files)); event.currentTarget.value = ""; }} />
           }>{ui.dropHint}</Dropzone>
         </div>
         {files.length > 0 && (
@@ -268,13 +312,12 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             {files.map((f, i) => (
               <li key={f.name + i} className="ss-filelist-row">
                 <span className="ss-filelist-name">{f.name}</span>
-                <span className="ss-filelist-size">{(f.size / (1024 * 1024)).toFixed(1)} MB</span>
+                <span className="ss-filelist-size">{fileSize(f.size)}</span>
                 <button
                   type="button"
                   className="ss-filelist-remove"
                   aria-label={`${ui.filesRemove} ${f.name}`}
                   onClick={() => removeFile(i)}
-                  disabled={working}
                 >
                   ×
                 </button>
@@ -283,14 +326,22 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           </ul>
         )}
         {/* One hint that separates the two kinds of input: the Dropzone button
-            above is already the single "Playlist files" call to action, so this
-            line only says what audio files add, without a second pick-file
-            slogan and without a second label on the same input id. */}
+            above is already the single "Choose playlist files" call to action,
+            so this line only says what audio files add, without a second
+            pick-file slogan and without a second label on the same input id. */}
         <p className="ss-hint ss-filekinds">{ui.toolAudioHint}</p>
+        {!working && files.length === 0 && (
+          <button type="button" className="ss-sample-link" onClick={loadSample}>
+            {ui.toolSample}
+          </button>
+        )}
+        {sampleRun && !working && <p className="ss-hint ss-sample-loaded">{ui.toolSampleLoaded}</p>}
         {limitCard && <div className="ss-inline-card">{limitCard}</div>}
         <PrimaryAction
           onClick={start}
-          disabled={!ready}
+          disabled={working}
+          aria-disabled={!ready && !working ? true : undefined}
+          hint={!ready && !working ? ui.toolHintMissing : undefined}
           aria-busy={working}
           data-jtbd-action="audit"
         >
@@ -469,9 +520,10 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                   <table className="ss-table">
                     <thead>
                       <tr>
-                        <th>{ui.summaryPlaylists}</th>
-                        <th>{ui.toolTotal}</th>
+                        <th>{ui.toolFile}</th>
+                        <th>{ui.toolDuration}</th>
                         <th>{ui.toolBpm}</th>
+                        <th>{ui.toolKey}</th>
                         <th>{ui.toolCamelot}</th>
                         <th>{ui.toolEnergy}</th>
                       </tr>
@@ -481,8 +533,9 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                         <tr key={i}>
                           <td>{a.name}</td>
                           <td>{a.seconds == null ? "—" : formatDuration(a.seconds)}</td>
-                          <td>{a.bpm ? `${a.bpm}` : "—"}</td>
-                          <td>{a.camelot ?? a.key ?? "—"}</td>
+                          <td>{a.bpm ? `${a.bpm} ${ui.toolBpmUnit}` : "—"}</td>
+                          <td>{a.key ?? "—"}</td>
+                          <td>{a.camelot ?? "—"}</td>
                           <td>{a.energyCurve.length ? (a.energyCurve.reduce((sum, value) => sum + value, 0) / a.energyCurve.length).toFixed(2) : "—"}</td>
                         </tr>
                       ))}
@@ -540,6 +593,12 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       </div>
     </PaywallMoments>
   );
+}
+
+function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function fileKind(name: string): "csv" | "json" | "audio" {

@@ -5,77 +5,68 @@ import { run as textTransform } from "./capability-ops/text-transform";
 export const capabilityContracts: CapabilityContract[] = [
   {
     "id": "contact-message",
-    "title": "Send a message",
-    "summary": "把访客写好的消息整理后交给本站自己的联系端点，表单下方的状态行说明消息是否已发出。",
+    "title": "Contact form",
+    "summary": "The contact page's message form validates and prepares the visitor's note, then hands it to the site's own contact endpoint (data-shipsite-contact); the status line reports sent or failed.",
     "operation": "text-transform",
     "params": {
       "pipeline": [
         "trim",
         "collapse-whitespace"
-      ],
-      "sourceInput": "message"
+      ]
     },
     "execution": "client",
     "privacy": "in-browser",
-    "privacyNote": "消息与邮箱只用于回信，不用于营销，也不与任何第三方共享。",
+    "privacyNote": "The note travels by the site's own contact endpoint; playlist files are never involved and nothing is tracked.",
     "inputs": [
       {
         "id": "name",
         "kind": "text",
-        "label": "Your name",
-        "required": true
+        "label": "Name"
       },
       {
         "id": "email",
         "kind": "text",
-        "label": "Email to reply to",
+        "label": "Email",
         "required": true
       },
       {
         "id": "message",
         "kind": "text",
-        "label": "Your message",
+        "label": "Message",
         "required": true
       }
     ],
     "outputs": [
       {
         "kind": "text",
-        "label": "Status line under the form"
+        "label": "Confirmation line"
       }
     ],
     "states": {
-      "idle": "表单空着，Send message 按钮未就绪并提示还缺哪一项",
-      "working": "按钮原地显示 Sending…，输入保持可读",
-      "success": "状态行写明消息已发出，并说明多久回信",
-      "error": "状态行说明哪一项还缺或哪一步失败，已填内容保留",
-      "empty": "尚未填写任何字段"
+      "idle": "Empty labelled fields and one filled Send button",
+      "working": "Button shows sending state",
+      "success": "Status line confirms the message was sent",
+      "error": "Status line names what failed and keeps the typed text",
+      "empty": "Same idle state"
     },
     "validation": [
       {
-        "id": "name",
-        "rule": "非空",
-        "message": "Add your name so we can answer you."
+        "id": "email-shape",
+        "rule": "email must contain @",
+        "message": "Add an email so we can reply."
       },
       {
-        "id": "email",
-        "rule": "包含 @ 与域名",
-        "message": "Add an email address we can reply to."
-      },
-      {
-        "id": "message",
-        "rule": "至少 10 个字符",
-        "message": "Say what went wrong or what you need, in a sentence or two."
+        "id": "message-length",
+        "rule": "message must be at least 10 characters",
+        "message": "Tell us a little more so we can help."
       }
     ],
     "limits": {
-      "maxInputBytes": 65536,
-      "notes": "消息长度上限 8,000 字符；不接收附件，访客的文件本来就不离开浏览器。"
+      "maxInputBytes": 20000,
+      "notes": "Plain text only; no attachments."
     },
     "telemetry": [
-      "contact-submit",
-      "contact-success",
-      "contact-error"
+      "contact-message-run"
     ]
   }
 ];

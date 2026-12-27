@@ -1,8 +1,8 @@
 {
-  "title": "Playlist Analyzer — Audit Playlist Files in Your Browser",
-  "description": "Import a playlist CSV, Spotify export JSON or local audio files. Check duplicates, missing fields, durations, BPM and key — then export a safe CSV. Free, no sign-up.",
-  "h1": "Playlist Analyzer: audit your playlist files in your browser",
-  "heroText": "Drop in a playlist CSV, Spotify export JSON or local audio files — results appear below.",
+  "title": "Playlist Analyzer – Analyze Playlists in Your Browser",
+  "description": "Drop in a CSV, Spotify export JSON or audio files and get duplicates, total runtime, BPM, key, Camelot compatibility and artist stats. Free, in your browser.",
+  "h1": "Playlist Analyzer",
+  "heroText": "Import a playlist CSV, a Spotify export JSON or your own audio files and get the report most analyzers cannot give without your account: duplicates flagged for review, total runtime, artist distribution, and BPM, key and Camelot compatibility read straight from the audio. Everything runs in your browser. Files are never uploaded, results keep working offline, and no account is needed.",
   "ctas": [
     {
       "label": "Analyze a playlist",
@@ -10,168 +10,443 @@
       "primary": true
     },
     {
-      "label": "See what the audit reports",
-      "href": "/analyze/",
+      "label": "See the method",
+      "href": "/methodology/",
       "primary": false
     }
   ],
   "sections": [
     {
-      "id": "what-the-audit-shows",
-      "title": "What the audit shows",
-      "body": "One import gives you a file-by-file health check of the playlist you already own.",
-      "items": [
+      "id": "how-it-works",
+      "title": "How it works",
+      "body": "Three input types, one report, five steps. Each of them happens on your device.",
+      "steps": [
         {
-          "title": "Duplicate detection",
-          "body": "Two tracks with the same title but different artists are flagged for review, not deleted, so you decide what stays."
+          "title": "Export or pick your files",
+          "body": "Export a playlist from Spotify as JSON: in the desktop app open Settings, find the export or backup option, and save the archive it offers, then unzip it. Or prepare a CSV with one row per track — most playlist managers can produce one. For audio analysis, use the files themselves: MP3, WAV, FLAC or M4A that you own. Drop everything at once; the analyzer assigns the files in the order they arrive and you can reassign them afterwards."
         },
         {
-          "title": "Missing metadata",
-          "body": "Rows with an empty artist, title or track duration are listed so you can fix them in the source file."
+          "title": "Drop them into the analyzer",
+          "body": "The tool parses the real fields your file contains — title, artist, album, duration, whatever the export actually carries — and shows what it found. Anything it cannot read is marked as missing rather than guessed, so the report never fills a gap with an invented value that looks official."
         },
         {
-          "title": "Track duration totals",
-          "body": "Known durations are summed into one running total; rows missing a duration are counted separately instead of guessed."
+          "title": "Review flagged rows",
+          "body": "Duplicate titles are flagged for your review, never deleted on their own. The same song title by different artists is a normal case: the radio edit, the remix and the cover all share a name. Flagged rows sit side by side with their artists shown, so telling a true double from a lookalike takes seconds, and the decision stays yours. Once you resolve a flag, the export carries your decision with it, so the next pass does not ask again."
         },
         {
-          "title": "Artist distribution",
-          "body": "See how often each artist appears, which makes one-artist-heavy playlists obvious at a glance."
+          "title": "Read the report",
+          "body": "Playlist-level answers first: total runtime from the durations that are known, artist distribution across the list, and an itemised account of missing values. If you dropped audio files, the DJ layer adds per-track BPM, musical key, an energy curve across the playing order, and a Camelot compatibility check between neighbours, with a suggested order that always keeps your original sequence intact."
+        },
+        {
+          "title": "Export the result",
+          "body": "Download a CSV that is safe to open in spreadsheets — text that could be read as a formula is neutralised on the way out, which protects you from csv formula injection when a song title starts with =, + or @ — or print the full report as a one-page brief you can bring to the gig. The export includes everything you reviewed, in the order you settled on, and it goes to whatever machine you are working on without passing through an account."
         }
       ]
     },
     {
-      "id": "bpm-key-and-energy",
-      "title": "BPM, key and the energy curve",
-      "body": "The analyzer reads the music itself, so the numbers come from your files, not from a link.",
-      "items": [
+      "id": "worked-example",
+      "title": "A worked example",
+      "body": "Here is what a small real-world job looks like, from file to fixed playlist.",
+      "steps": [
         {
-          "title": "Camelot notation",
-          "body": "Keys are shown in Camelot notation (the 8A / 9B style code DJs use), so compatible keys sit next to each other on the wheel."
+          "title": "The input",
+          "body": "A 12-track warm-up CSV for a Saturday set. Three rows share the title 'Gravity': the original, a radio edit and an acoustic cover by a different artist. A couple of rows carry no duration at all, and one song title begins with '=' because it was copied out of a spreadsheet. This is a completely ordinary file — messy exports are the reason the tool reviews instead of assuming."
         },
         {
-          "title": "Transition order",
-          "body": "You get a suggested transition order that keeps compatible keys and steady tempo together. Your original order is preserved and the suggestion is reversible — nothing is overwritten."
+          "title": "What the report shows",
+          "body": "Total runtime 44 minutes across the rows with known lengths; the rows missing a duration are excluded from that sum and listed above it with their row numbers, so nothing disappears silently. Artist distribution shows one artist appearing three times and the rest once each. The three 'Gravity' rows sit together, flagged, with their artists visible — the cover is easy to keep and the radio edit easy to drop. The '='-prefixed title passes through the export unharmed, because it was neutralised on the way out rather than stripped on the way in."
+        },
+        {
+          "title": "The decision",
+          "body": "You keep the original and the cover, drop the radio edit, and either fill in the missing durations or accept the gap now that it is itemised. The suggested order places the three 'Gravity' tracks where the energy curve wants them; your original sequence is untouched, so undoing any choice is one click. The whole job — import, review, decide, export — fits in the time it takes to make a coffee."
+        },
+        {
+          "title": "Try it yourself",
+          "body": "A sample playlist ships with the tool so you can see a full report before touching your own files — the sample action sits beside the drop area, and your own input always starts from an empty state, never prefilled with someone else's data. Load the sample once and every section in the report makes sense in seconds; the report you get is the same one your own files will produce."
         }
       ]
     },
     {
-      "id": "safe-export",
-      "title": "Export safe and printable",
-      "body": "When the check is done, take the results with you in two forms.",
+      "id": "capabilities",
+      "title": "What the report covers",
+      "body": "One pass gives you both playlist-level and track-level answers. The exact sections you get depend on the input: playlist files fill the first block, audio files add the DJ columns.",
       "items": [
         {
-          "title": "CSV export",
-          "body": "The exported CSV escapes cells that could be read as spreadsheet formulas. This matters because opening a plain CSV can execute a cell that starts with = or + ([formula injection](https://wstg.owasp.org/latest/11-Injection/20-CSV_Injection/), OWASP)."
+          "title": "Duplicates need a person",
+          "body": "A duplicate finder that deletes silently destroys remixes and covers. Every flagged row stays until you resolve it, and same-title-different-artist is treated as a likely false positive: shown, but never merged on its own."
         },
         {
-          "title": "Printable report",
-          "body": "A clean report you can print or save as PDF for gig prep or a quick review."
+          "title": "Artist distribution in context",
+          "body": "A raw count says little. The report shows how many tracks each artist holds and how concentrated the list is, so the one act that would overrun a slot is visible before the gig, not during it."
+        },
+        {
+          "title": "Keys in DJ language",
+          "body": "Audio analysis reads each track's musical key and reports it on the Camelot wheel, the numbered notation most DJ software uses for key matching. Neighbouring positions usually mix cleanly, and the compatibility column applies that check to every adjacent pair."
+        },
+        {
+          "title": "Energy as a curve",
+          "body": "Per-track energy is drawn across the playing order so you can see the arc of the set: where it builds, where it dips, and where a cold drop would land a quiet track right after a loud one."
+        },
+        {
+          "title": "Missing values stay visible",
+          "body": "A track with no duration, album or year is listed with the field that is missing, not skipped. What you do not know is worth exactly as much as what you do."
+        },
+        {
+          "title": "Metadata quality, surfaced",
+          "body": "Inconsistent capitalisation, stray whitespace and mismatched artist spellings are the quiet causes of false duplicates. The report surfaces them where they matter instead of cleaning them invisibly behind your back."
+        },
+        {
+          "title": "The order suggestion is a suggestion",
+          "body": "It sorts by key and energy to keep transitions smooth, but your original sequence is always preserved alongside it. Accept it, tweak it, or throw it away — nothing is applied to your files."
+        },
+        {
+          "title": "Offline, end to end",
+          "body": "Every capability in this table runs without a connection once the page has loaded. The report does not need the network, and neither does the export."
         }
-      ]
-    },
-    {
-      "id": "files-not-links",
-      "title": "Files, not links",
-      "body": "Most playlist analyzers online ask you to paste a Spotify link or connect an account. This one works on the files you hold instead: export your data from Spotify's own Download your data tool and the playlist JSON it gives you is what this tool reads ([Spotify Support](https://support.spotify.com/na-en/article/understanding-your-data))."
-    },
-    {
-      "id": "files-stay-on-your-device",
-      "title": "Your files stay on your device",
-      "body": "Everything is processed locally in your browser, and after the page loads it keeps working offline.",
+      ],
       "table": {
-        "headers": ["What happens", "Where"],
+        "caption": "What each input type returns",
+        "columns": [
+          "Report section",
+          "Playlist CSV / JSON",
+          "Audio files"
+        ],
         "rows": [
-          ["Your playlist files are read", "In this browser tab"],
-          ["Analysis runs", "On your device, not a server"],
-          ["Your files leave the page", "Never"]
-        ]
+          {
+            "cells": [
+              "Duplicates flagged for review",
+              "Yes",
+              "Yes, by title and tags"
+            ],
+            "status": "working",
+            "recordKey": "caps-duplicates"
+          },
+          {
+            "cells": [
+              "Total runtime",
+              "Yes, from known durations",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "caps-runtime"
+          },
+          {
+            "cells": [
+              "Artist distribution",
+              "Yes",
+              "Yes, from tags"
+            ],
+            "status": "working",
+            "recordKey": "caps-artist"
+          },
+          {
+            "cells": [
+              "Missing values itemised",
+              "Yes, per field",
+              "Yes, for missing tags"
+            ],
+            "status": "working",
+            "recordKey": "caps-missing"
+          },
+          {
+            "cells": [
+              "BPM per track",
+              "No — playlist files carry no audio",
+              "Yes, read from the waveform"
+            ],
+            "status": "working",
+            "recordKey": "caps-bpm"
+          },
+          {
+            "cells": [
+              "Musical key and Camelot compatibility",
+              "No",
+              "Yes, with neighbour-key checks"
+            ],
+            "status": "working",
+            "recordKey": "caps-camelot"
+          },
+          {
+            "cells": [
+              "Energy curve",
+              "No",
+              "Yes, across the playing order"
+            ],
+            "status": "working",
+            "recordKey": "caps-energy"
+          },
+          {
+            "cells": [
+              "Reversible transition order",
+              "No",
+              "Yes, original order preserved"
+            ],
+            "status": "working",
+            "recordKey": "caps-order"
+          },
+          {
+            "cells": [
+              "Spreadsheet-safe CSV export",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "caps-export"
+          },
+          {
+            "cells": [
+              "Printable report",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "caps-print"
+          }
+        ],
+        "lastCheckedAt": "2026-12-26"
       }
     },
     {
-      "id": "try-it",
-      "title": "Analyze a playlist now",
-      "body": "Import your file and read the audit in under a minute."
+      "id": "why-local",
+      "title": "Why local files instead of a Spotify login",
+      "body": "The analyzers that rank for this task mostly work one way: connect your Spotify account, read the playlist from the platform, show you stats in the browser. Chosic's analyzer is the best-known example, with a free tier capped at a thousand tracks per playlist and premium features behind a subscription [Chosic Spotify playlist analyzer](https://www.chosic.com/spotify-playlist-analyzer) (read 2026-12-16). Brizm markets itself as local but takes Spotify links as its input [Brizm pricing](https://brizm.dev/pricing) (read 2026-12-16). Both are fine tools for that job. This site exists for the job they cannot do: analysis of files you own, with no account, no permission prompt and no upload path at all. A link analyzer stops at platform data, so it never reads audio, and it holds your account credentials for as long as you stay connected. A file analyzer reads your actual audio for BPM, key and energy, and has nothing to disconnect. If your playlists live only on Spotify and you want quick stats, an account-based analyzer will serve you faster. If you keep a local library, mix from your own files, or simply don't want to grant an app access to your account, this is the tool built for that."
+    },
+    {
+      "id": "privacy",
+      "title": "Your files stay on your device",
+      "body": "This analyzer is built so there is nothing to leak: the analysis has no upload path at all.",
+      "items": [
+        {
+          "title": "No uploads, no storage",
+          "body": "Files are read by your browser and processed on your device. No copy reaches a server, nothing is kept after you close the tab, and nothing is tracked."
+        },
+        {
+          "title": "Works offline",
+          "body": "Once the page has loaded, it keeps working without a connection. Airplane mode, a venue with bad wifi, a laptop with no network — the tool does not care."
+        },
+        {
+          "title": "No account for the free tool",
+          "body": "The analyzer runs anonymously, with no sign-in. A paid plan raises the limits on tracks per analysis and audio files per session; it does not move your files anywhere or add an upload step."
+        },
+        {
+          "title": "Auditable by design",
+          "body": "Because every calculation happens where you can watch it, the methodology page can state exactly what is computed and what is never sent — and you can verify both."
+        },
+        {
+          "title": "No cloud AI",
+          "body": "Nothing about your music is sent to a model or a remote service for interpretation. The judgments in the report come from deterministic, published methods you can read about and reproduce."
+        }
+      ]
+    },
+    {
+      "id": "limitations",
+      "title": "What it doesn't do",
+      "body": "Honest limits, so you can decide in seconds whether this is your tool.",
+      "items": [
+        {
+          "title": "No Spotify login, no link analysis",
+          "body": "It never asks for an account or permission, so it also never sees a playlist you have not exported. If you want click-a-link analysis, an account-based tool will serve you faster — that trade-off is the whole point of this design."
+        },
+        {
+          "title": "No streaming or scraping",
+          "body": "It does not contact Spotify, cannot fetch tracks you do not have, and does not look songs up online. What you drop is the entire world it works on. The upside of that wall is symmetrical: no service can enumerate what you own, and no takedown or API change can switch the tool off."
+        },
+        {
+          "title": "Audio values need audio files",
+          "body": "BPM, key, energy and Camelot compatibility are read from the sound itself. A CSV or JSON carries no waveform, so those sections stay empty for playlist-only imports — the report says so rather than inventing numbers from titles."
+        },
+        {
+          "title": "A report, not a librarian",
+          "body": "The tool flags, measures and suggests. It does not manage your library, rename files, sync changes back to any service, or edit the originals — your files are read, never written."
+        },
+        {
+          "title": "Detection is good, not infallible",
+          "body": "Live recordings and performances with drifting tempo can produce a BPM estimate that is off, and key detection on dense harmonic material is harder than on a clean studio mix. Treat the values as a strong starting point for mixing, and trust your ears at the transition. The methodology page explains how each estimate is produced, so you can judge where its blind spots are before they surprise you."
+        },
+        {
+          "title": "English-first interface",
+          "body": "The tool and its reports are written in English. Playlist content in any language analyzes fine — titles and artist names are text — but the interface, labels and report headings are English only."
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "title": "When a file doesn't behave",
+      "body": "The cases that cover most surprises.",
+      "items": [
+        {
+          "title": "The JSON won't parse",
+          "body": "Spotify's export arrives as a ZIP archive. Drop the JSON files inside it, not the archive itself. If a file still fails, it is probably a partial download — re-export and try the fresh copy."
+        },
+        {
+          "title": "Too many duplicates flagged",
+          "body": "Compilation albums and 'best of' lists share titles across artists by design. Sort the flagged rows by artist: rows with different artists are almost always intentional and can be marked as fine."
+        },
+        {
+          "title": "The runtime looks short",
+          "body": "The total sums only known durations. Tracks missing a length are excluded from the sum and listed above it, so the shortfall is itemised, not hidden."
+        },
+        {
+          "title": "Keys show for one file but not another",
+          "body": "Audio analysis needs readable audio data. DRM-protected or damaged files report as unanalysed for the DJ sections while still counting toward the playlist statistics."
+        },
+        {
+          "title": "The CSV opens with warnings",
+          "body": "If your source CSV was written by another program with odd quoting, the analyzer says so and shows what it could recover. Fix the quoting in the original program and re-import for a clean pass."
+        },
+        {
+          "title": "Nothing happens on drop",
+          "body": "Very large audio batches take a moment before the first result appears; the report fills in as each file finishes. Keep the tab open — closing it ends the session, because there is no server holding your work. If the drop area itself seems dead, the page may not have finished loading; a refresh brings it back and nothing you have not yet reviewed is lost."
+        }
+      ]
+    },
+    {
+      "id": "terms",
+      "title": "Terms you'll see in the report",
+      "body": "Six words that do most of the work.",
+      "items": [
+        {
+          "title": "BPM",
+          "body": "Beats per minute — the tempo of a track. Two tracks near the same BPM, or at simple ratios like 2:1, are easiest to beat-match."
+        },
+        {
+          "title": "Musical key",
+          "body": "The scale a track is built around. Mixing two tracks in compatible keys avoids the sour notes a careless blend produces."
+        },
+        {
+          "title": "Camelot wheel",
+          "body": "A numbered arrangement of keys where compatible ones sit beside each other, used by most DJ software. Neighbouring numbers usually mix cleanly."
+        },
+        {
+          "title": "Energy curve",
+          "body": "A per-track intensity estimate drawn across the playing order, so you can see the shape of a set rather than 60 isolated numbers."
+        },
+        {
+          "title": "Artist distribution",
+          "body": "How the playlist's tracks spread across artists — the concentration that tells you whether one act dominates the list."
+        },
+        {
+          "title": "csv formula injection",
+          "body": "A trick where text starting with = or + runs as a spreadsheet formula when opened. The export neutralises such text so your file opens inert."
+        }
+      ]
+    },
+    {
+      "id": "start-now",
+      "title": "Ready for a first pass?",
+      "body": "Run the sample playlist, then drop your own."
     }
   ],
-  "workedExample": {
-    "title": "Check it yourself: a worked example",
-    "lead": "Paste the playlist below into the analyzer and you should get exactly the values listed under it. Every number comes from the same audit the tool runs on your file — nothing here is invented.",
-    "inputLabel": "The input: a small playlist CSV, exactly as you would paste it",
-    "csv": "title,artist,duration_ms\nMidnight City,M83,244000\n\"Mix, Vol. 2\",Nina Simone,215000\nSolar,Anna Östberg,187000\nSolar,Bruno Cahill,176000\n\"She said \"\"yes\"\" at 3am\",Jorja Smith,203000\nIntro (Untitled),Aiko Tanaka,",
-    "outputLabel": "What the audit reports for it",
-    "output": [
-      { "field": "Tracks read", "value": "6 rows — the first line is read as the header, not as a track." },
-      { "field": "Exact duplicates", "value": "0. No title–artist pair appears twice." },
-      { "field": "Total duration", "value": "17:05 — 244000 + 215000 + 187000 + 176000 + 203000 ms, the five rows that carry a duration." },
-      { "field": "Missing durations", "value": "1. Row 6, \"Intro (Untitled)\", has an empty duration_ms. It is counted separately and left out of the total, never guessed." },
-      { "field": "Same title, different artists", "value": "1. \"Solar\" on rows 3 and 4 (Anna Östberg, Bruno Cahill) is flagged for review with both row numbers — not merged, not deleted." },
-      { "field": "Escaped titles read back", "value": "\"Mix, Vol. 2\" and \"She said \"yes\" at 3am\" come back intact, comma and quotes in place." },
-      { "field": "Artist distribution", "value": "Six artists, one track each: Aiko Tanaka ×1, Anna Östberg ×1, Bruno Cahill ×1, Jorja Smith ×1, M83 ×1, Nina Simone ×1." }
-    ],
-    "escapingTitle": "Escaping reference: what you mean vs what the file stores",
-    "escaping": [
-      { "case": "Comma in a title", "before": "Mix, Vol. 2", "after": "\"Mix, Vol. 2\"", "note": "Quotes wrap the whole value so the comma stays inside one field instead of splitting the row." },
-      { "case": "Double quote in a title", "before": "She said \"yes\" at 3am", "after": "\"She said \"\"yes\"\" at 3am\"", "note": "Every \" inside a value is written as \"\", and quotes wrap the whole value." },
-      { "case": "Line break inside a value", "before": "Side A↵Side B", "after": "\"Side A↵Side B\"", "note": "Export wraps the value in quotes. Pasting that back, each line starts a new row — so keep one track per line." }
-    ],
-    "errorsTitle": "Where the audit draws the line",
-    "errors": [
-      "A row with an empty title, artist or duration is listed under Missing with its row number and field — the audit never invents a value to fill the gap.",
-      "A row without a duration is counted on its own and stays out of the duration total (row 6 above), so the total only ever sums durations the file actually carries.",
-      "Two rows sharing a title by different artists never merge: both stay in the playlist, and a same-title review entry names the rows to check (rows 3 and 4 above).",
-      "Durations are read as milliseconds when the header says duration_ms; a value written h:mm:ss also parses."
-    ]
-  },
   "faq": [
     {
-      "question": "Is there a paid plan?",
-      "answer": "The analyzer on this site is free and anonymous, with no sign-up. Playlist Analyzer Pro is an optional subscription for larger audits and saved projects; see [pricing](/pricing/) for what it adds."
+      "question": "Is this playlist analyzer free?",
+      "answer": "Yes. Every analysis — CSV, Spotify export JSON or local audio — runs free and anonymous in your browser. There is a paid plan, but it only raises limits on how many tracks and files you can process in one session."
     },
     {
-      "question": "Can I import more than one file at once?",
-      "answer": "Yes. Drop a playlist CSV, Spotify export JSON and multiple audio files together in one go; the analyzer parses each format by its actual fields and assigns files in order."
+      "question": "How do I get my playlist out of Spotify as a file?",
+      "answer": "In the Spotify desktop app, open Settings, find the export or backup option and save the archive; you'll receive a ZIP containing JSON files. Unzip it and drop the JSON here. The methodology page walks through this step by step."
     },
     {
-      "question": "Which audio formats can I analyze for BPM and key?",
-      "answer": "Common local audio files you own are analyzed track by track for tempo and key. Files the browser cannot decode are skipped and listed, so nothing fails silently."
+      "question": "Why do duplicate songs need my review?",
+      "answer": "Two tracks can share a title and still be different recordings — a radio edit and a remix, or covers by different artists. Flagging is a prompt to look; deletion is always your call, and the report never merges rows on its own. In the worked example above, all three 'Gravity' tracks were real keepers except one."
     },
     {
-      "question": "Do I need Spotify or any other account to use it?",
-      "answer": "No. The tool never connects to Spotify, streams music or accesses a remote account. You bring the files; the analysis happens entirely on your device."
+      "question": "What is the Camelot wheel?",
+      "answer": "A DJ notation that numbers musical keys so compatible keys sit near each other on a wheel. When two neighbouring tracks land in close positions, the transition usually sounds smooth. It's a convention, not a law of music theory — the report gives you the numbers and the adjacency check, and your ears make the final call."
+    },
+    {
+      "question": "Do I need an account or an internet connection?",
+      "answer": "No account for the free tool, and no connection after the page loads. Files are processed on your device, so the analyzer keeps working offline — on a plane, or in a venue with unreliable wifi."
+    },
+    {
+      "question": "What formats can I import?",
+      "answer": "Playlist CSVs, the JSON files from a Spotify user export, and audio files including MP3, WAV, FLAC and M4A. Several audio files can be dropped at once and reordered inside the tool."
+    },
+    {
+      "question": "Is the exported CSV safe to open in Excel or Google Sheets?",
+      "answer": "Yes. Text that begins with characters spreadsheets interpret as formulas is neutralised on export, so a song named '=SUMMER HITS' cannot execute as code when the file is opened. This protects against csv formula injection, a known spreadsheet attack."
+    },
+    {
+      "question": "Can it read a playlist directly from my Spotify account?",
+      "answer": "No. The tool reads files you give it and never connects to an account, which is why nothing you own is ever uploaded. To analyze a Spotify playlist, export it first — the desktop app's settings contain a backup option that produces the JSON files this tool reads."
+    },
+    {
+      "question": "Does the analysis change my original files?",
+      "answer": "No. Files are read, never written. Duplicates are flagged rather than removed, the suggested playing order sits beside your original one, and the only new files created are the CSV and printable report you choose to export."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
-        "@id": "https://playlist-analyzer.net/#website",
-        "name": "Playlist Analyzer",
-        "url": "https://playlist-analyzer.net/"
+        "@type": "WebPage",
+        "@id": "https://playlist-analyzer.net/#webpage",
+        "url": "https://playlist-analyzer.net/",
+        "name": "Playlist Analyzer – Analyze Playlists in Your Browser",
+        "description": "Free in-browser playlist analyzer: duplicates, runtime, artist stats, BPM, key, Camelot compatibility. Files never leave your device.",
+        "isPartOf": {
+          "@id": "https://playlist-analyzer.net/#organization"
+        }
       },
       {
         "@type": "Organization",
-        "@id": "https://playlist-analyzer.net/#org",
+        "@id": "https://playlist-analyzer.net/#organization",
         "name": "Playlist Analyzer",
         "url": "https://playlist-analyzer.net/"
       },
       {
-        "@type": "SoftwareApplication",
-        "@id": "https://playlist-analyzer.net/#app",
-        "name": "Playlist Analyzer",
-        "url": "https://playlist-analyzer.net/",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Any (runs in the browser)",
-        "description": "Audits playlist CSV, Spotify export JSON and local audio files in the browser: duplicate detection, missing fields, durations, BPM, key and transition order.",
-        "offers": {
-          "@type": "Offer",
-          "price": "0",
-          "priceCurrency": "USD",
-          "name": "Free"
-        },
-        "publisher": {
-          "@id": "https://playlist-analyzer.net/#org"
-        }
+        "@type": "FAQPage",
+        "@id": "https://playlist-analyzer.net/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is this playlist analyzer free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Every analysis — CSV, Spotify export JSON or local audio — runs free and anonymous in your browser. There is a paid plan, but it only raises limits on how many tracks and files you can process in one session."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I get my playlist out of Spotify as a file?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In the Spotify desktop app, open Settings, find the export or backup option and save the archive; you'll receive a ZIP containing JSON files. Unzip it and drop the JSON here."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the Camelot wheel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A DJ notation that numbers musical keys so compatible keys sit near each other on a wheel. When two neighbouring tracks land in close positions, the transition usually sounds smooth. It's a convention, not a law of music theory."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need an account or an internet connection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No account for the free tool, and no connection after the page loads. Files are processed on your device, so the analyzer keeps working offline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What formats can I import?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Playlist CSVs, the JSON files from a Spotify user export, and audio files including MP3, WAV, FLAC and M4A. Several audio files can be dropped at once and reordered inside the tool."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the exported CSV safe to open in Excel or Google Sheets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Text that begins with characters spreadsheets interpret as formulas is neutralised on export, so a song named '=SUMMER HITS' cannot execute as code when the file is opened."
+            }
+          }
+        ]
       }
     ]
   }

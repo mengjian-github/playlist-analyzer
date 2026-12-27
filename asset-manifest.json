@@ -1,10 +1,22 @@
 {
   "available": [
-    "/images/entities/plan-price.svg",
-    "/images/entities/plan-tracks.svg",
-    "/images/entities/plan-audio.svg",
-    "/images/entities/plan-mb.svg",
-    "/images/entities/plan-projects.svg"
+    "/images/entities/caps-duplicates.svg",
+    "/images/entities/caps-runtime.svg",
+    "/images/entities/caps-artist.svg",
+    "/images/entities/caps-missing.svg",
+    "/images/entities/caps-bpm.svg",
+    "/images/entities/caps-camelot.svg",
+    "/images/entities/caps-energy.svg",
+    "/images/entities/caps-order.svg",
+    "/images/entities/caps-export.svg",
+    "/images/entities/caps-print.svg",
+    "/images/entities/camelot-same.svg",
+    "/images/entities/camelot-neighbour.svg",
+    "/images/entities/camelot-relative.svg",
+    "/images/entities/plan-free.svg",
+    "/images/entities/plan-pro.svg",
+    "/images/entities/plan-pro-yearly.svg",
+    "/images/entities/plan-lifetime.svg"
   ],
   "missing": []
 }

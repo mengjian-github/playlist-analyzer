@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Brand, Container } from "../Layout";
 import { SiteEvents } from "../SiteEvents";
+import AccountArea from "../AccountArea";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
@@ -83,6 +84,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <div className="ss-header-actions">
+          <AccountArea />
           <button
             ref={triggerRef}
             className="ss-menu"

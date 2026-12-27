@@ -1,51 +1,25 @@
 {
   "title": "Cookie Policy — Playlist Analyzer",
-  "description": "What Playlist Analyzer sets and does not set: a session cookie only when you sign in to Pro, no analytics or advertising cookies, no tracking of your files.",
-  "h1": "Cookies on Playlist Analyzer",
-  "heroText": "This site keeps cookies to the minimum the product needs. The free audit tools run anonymously and set none.",
-  "ctas": [
-    {
-      "label": "Read the privacy page",
-      "href": "/privacy/",
-      "primary": true
-    }
-  ],
+  "description": "Cookie Policy for Playlist Analyzer: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Playlist Analyzer. Practices change only after this page is updated.",
+  "ctas": [],
   "sections": [
     {
-      "id": "what-this-site-sets",
-      "title": "What this site sets",
-      "body": "One category, and only for signed-in use.",
-      "items": [
-        {
-          "title": "Session cookie for Pro",
-          "body": "When you sign in to the optional Pro plan, a session cookie keeps you signed in between visits. It holds no file data. Clear it by signing out."
-        },
-        {
-          "title": "Nothing for anonymous use",
-          "body": "Visitors who use the free tools without an account set no cookie on this site. The tools run on local files in your browser and leave no record here."
-        }
-      ]
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "what-this-site-does-not-set",
-      "title": "What this site does not set",
-      "body": "No analytics cookies, no advertising cookies and no cross-site tracking. The site does not build a profile of you or your library."
-    },
-    {
-      "id": "third-party-cookies",
-      "title": "Third parties",
-      "body": "Two steps involve other providers: signing in through Google, and paying through the checkout provider for Pro. Each may set its own cookies during that step under its own policy. Browsing and analyzing on this site itself does not trigger either."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "name": "Cookie Policy — Playlist Analyzer",
-    "url": "https://playlist-analyzer.net/cookies/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Playlist Analyzer",
-      "url": "https://playlist-analyzer.net/"
-    }
+    "@type": "WebPage",
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-27"
   }
 }

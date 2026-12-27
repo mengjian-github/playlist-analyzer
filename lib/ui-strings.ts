@@ -32,7 +32,7 @@ const primary = {
   toolChooseFile: "Choose files",
   toolDropHint: "or drop them here",
   toolDropTitle: "Drop your playlist files",
-  toolDropSub: "CSV, Spotify JSON, or audio files",
+  toolDropSub: "Read in your browser — nothing is uploaded.",
   toolFileCount: "{count} file(s) selected",
   toolMoreOptions: "More options",
   toolStart: "Start audit",
@@ -66,8 +66,12 @@ const primary = {
   toolArtists: "Artist distribution",
   toolAudioReadings: "Audio readings",
   toolBpm: "BPM",
+  toolBpmUnit: "BPM",
+  toolKey: "Key",
   toolCamelot: "Camelot",
   toolEnergy: "Energy",
+  toolFile: "File",
+  toolDuration: "Length",
   toolTrackList: "Tracks read",
   toolDownloadCsv: "Download the safe CSV",
   toolCopyReport: "Copy report",
@@ -106,12 +110,25 @@ const primary = {
   // contract, filled in by the tool).
   limitTracks: "tracks per audit",
   limitAudio: "audio files per audit",
+  limitUnitTracks: "tracks",
+  limitUnitAudio: "audio files",
   limitMb: "MB per file",
   limitTitleTracks: "The free plan audits up to {free} tracks",
   limitTitleAudio: "The free plan reads up to {free} audio files",
   limitTitleMb: "The free plan reads files up to {free} MB",
   limitFreeLine: "You picked {picked} of {free} allowed on the free plan.",
-  limitWorkaround: "Trim the file and run it again, or go Pro for {paid} a time.",
+  limitWorkaround: "Trim the file and run it again, or go Pro for up to {paid} {unit} a time.",
+
+  // Pricing page — the plans block's own controls and small print.
+  planBillingMonthly: "Monthly",
+  planBillingYearly: "Yearly",
+  planChoose: "Choose {plan}",
+  planSalesPaused: "Sales open soon",
+  planManage: "Manage / cancel subscription",
+  planRec: "Recommended",
+  planYearlyTerms: "Billed $70 a year. Saves $14 against monthly.",
+  planLifetimeTerms: "No renewal.",
+  planTableChecked: "Prices and limits checked",
 } satisfies Record<string, string>;
 
 /** Strings the tool uses on top of `primary`: file-list chrome, free-plan
@@ -119,8 +136,8 @@ const primary = {
 const extraCopy = {
   filesRemove: "Remove",
   filesLabel: "Selected files",
-  dropLabel: "Playlist files",
-  dropHint: "or drop them here",
+  dropLabel: "Choose playlist files",
+  dropHint: "Playlist CSV, Spotify JSON or audio files — or drop them here",
   audioHintLabel: "Audio files",
   tierPaidName: "Pro",
   tierUnlimitedLabel: "unlimited",
@@ -132,16 +149,21 @@ const extraCopy = {
   summaryDuplicates: "Duplicates",
   summaryMissing: "Missing fields",
   toolErrorUnknown: "The audit did not finish. Your files stay on this page — try again.",
+  accountSignIn: "Sign in",
+  accountSignOut: "Sign out",
+  accountSettingUp: "Sign-in is being set up",
+  accountRetry: "Retry",
+  accountFree: "Free plan",
 } satisfies Record<string, string>;
 
 /** The offer every paywall card carries: the entry plan's checkout. */
 const offerCopy = {
-  button: "Go Pro for $6/month",
-  terms: "Pro monthly, $6/month, cancel anytime from your account.",
+  button: "Go Pro for $7/month",
+  terms: "Pro, $7/month, cancel anytime from your account.",
   bullets: [
     "Audit up to {tracks} tracks at once",
     "Read up to {audio} audio files per audit",
-    "Save up to {projects} projects",
+    "Compare several playlists side by side in one report",
   ],
 } as const;
 

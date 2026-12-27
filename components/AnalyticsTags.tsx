@@ -52,7 +52,7 @@ export default function AnalyticsTags() {
     // preview's traffic is QA's, not the owner's audience.
     if (process.env.NEXT_PUBLIC_BUILD_ENV !== "production") return;
 
-    const tags: AnalyticsTags | undefined = rawSiteConfig.analyticsTags;
+    const tags = (rawSiteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags;
     if (!tags) return;
 
     // Google Analytics 4: the dataLayer bootstrap, then the loader.

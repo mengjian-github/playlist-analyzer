@@ -7,12 +7,13 @@ import { siteConfig } from "@/lib/site-config";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool, Section, Closing } from "@/components/Layout";
 import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
 import { ContentSection } from "@/components/native/PageParts";
 
 export type AboutPageProps = {
-  route?: string;
+  route?: Route;
   content: PageContent;
-  config: { language?: string };
+  config: SiteConfig;
 };
 
 export function AboutPage({ content }: AboutPageProps) {

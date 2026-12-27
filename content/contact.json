@@ -1,68 +1,37 @@
 {
-  "title": "Contact — Playlist Analyzer",
-  "description": "Reach Playlist Analyzer through the message form: a result that looks wrong, a missing feature, a Pro billing question, or a privacy request. Say what to include.",
+  "title": "Contact Playlist Analyzer",
+  "description": "Write to Playlist Analyzer about a result that looks wrong, a missing feature, a billing question or a privacy request.",
   "h1": "Contact Playlist Analyzer",
-  "heroText": "Playlist Analyzer is an independent site run by its owner, and the form on this page is the way to reach them. Write in English, include the details listed for your subject, and you will get a reply.",
-  "ctas": [
-    {
-      "label": "Analyze a playlist",
-      "href": "/analyze/",
-      "primary": true
-    }
-  ],
+  "heroText": "Use the form below. It goes to the site's own message store, read by the owner; nothing is published.",
+  "ctas": [],
   "sections": [
     {
-      "id": "what-to-write-about",
-      "title": "What to write about",
-      "body": "Each kind of message needs different details. Include yours so the answer can be specific.",
+      "id": "what-to-write",
+      "title": "What to include",
+      "body": "A short message is fine. What matters depends on what you are writing about:",
       "items": [
         {
           "title": "A result that looks wrong",
-          "body": "Say which audit it was and what you expected. For a flagged duplicate or an odd artist distribution, paste the row or the playlist CSV lines involved; for a wrong BPM or musical key, name the file's format. Your file itself never left your browser, so describe it rather than sending it."
+          "body": "Say which file you ran and what you expected the tool to show. The [methodology page](/methodology/) lists what it computes, so you can point at the step."
         },
         {
           "title": "A missing feature",
-          "body": "Say what you tried to do and where you got stuck. Requests that several visitors make are the ones most likely to be built."
+          "body": "Describe the playlist job it does not cover yet, with an example row or file layout."
         },
         {
-          "title": "A Pro billing question",
-          "body": "Include the email on the account and roughly when you paid. See [what each plan includes](/pricing/) first — price and limits are listed there."
+          "title": "A billing question",
+          "body": "Include which plan you are on and roughly when you paid. The [pricing page](/pricing/) lists the plans; the [refund policy](/refund/) covers cancellations and refunds."
         },
         {
           "title": "A privacy or deletion request",
-          "body": "Include the account email. Free audits run on local files in your own browser, so there is nothing on the site's server to delete for anonymous use; requests concern Pro account data."
+          "body": "Say what you want deleted. The [privacy page](/privacy/) explains what the site keeps."
         }
       ]
     },
     {
-      "id": "what-we-cannot-help-with",
+      "id": "cannot-help",
       "title": "What the site cannot help with",
-      "body": "The tool audits files on your device. That scope sets what support can and cannot do.",
-      "items": [
-        {
-          "title": "Spotify accounts and streaming",
-          "body": "The site has no access to any streaming account and no remote data. Account, playlist or playback problems go to the platform's own support."
-        },
-        {
-          "title": "Recovering an upload",
-          "body": "Nothing you analyze is uploaded anywhere, so nothing can be recovered from the site if your browser tab closes. Save a CSV export of important results."
-        },
-        {
-          "title": "Copyright or licensing advice",
-          "body": "The audit reports on your files; it does not clear rights or advise on licensing."
-        }
-      ]
+      "body": "Spotify account or app problems belong to Spotify's own support; this site never connects to a Spotify account, so it cannot see or fix yours. Files you did not back up cannot be recovered, because nothing you run here is stored. Legal advice about licensing your sets is outside what the owner can give."
     }
-  ],
-  "schema": {
-    "@context": "https://schema.org",
-    "@type": "Article",
-    "name": "Contact — Playlist Analyzer",
-    "url": "https://playlist-analyzer.net/contact/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Playlist Analyzer",
-      "url": "https://playlist-analyzer.net/"
-    }
-  }
+  ]
 }

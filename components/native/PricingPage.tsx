@@ -1,234 +1,176 @@
-"use client";
-
-// The pricing page: the one scannable, conventional pricing screen the plan
-// requires (P16). Frozen copy from content/pricing.json is rendered in its own
-// order — tiers side by side with one recommended tier, the comparison table
-// in the kit's .ss-scroll, then the FAQ — and the page reads /api/pay/status so
-// every price it states comes from the Worker, never from a hard-coded price id.
-// Sales are paused for this launch (release_authority.public_sales), so the
-// button reads "Coming soon" and posts nothing: there is nothing to buy today.
-
-import { useEffect, useState } from "react";
+// The pricing page: the frozen copy's sections in content order — plans
+// (four cards side by side under the billing toggle), the comparison table,
+// payments, the billing FAQ — each rendered once, with the kit Faq living
+// inside the content's own faq section. Each paid plan's action is wired to
+// its own checkout by PlanActions once the Worker reports its payment keys
+// bound; the Manage / cancel subscription control sits under the cards, as
+// the plans body promises.
+import { Faq, PlanCard, Plans, Section, inline as renderCopy } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { inline as renderCopy, HeroTool, Section, Plans, Faq, Closing } from "@/components/Layout";
-import type { PageContent } from "@/lib/content";
 import { siteConfig } from "@/lib/site-config";
+import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
+import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
+import { PlanActions } from "./PlanActions";
 
-type Props = {
-  route?: string;
-  content: PageContent & { tiers?: TierLike[]; table?: TableLike; billing?: { monthly?: string; annual?: string }; h2?: string; lead?: string };
-  config: { language?: string };
+type Props = { route?: Route; content: PageContent; config: SiteConfig };
+
+type ComparisonTable = {
+  caption?: string;
+  columns?: readonly string[];
+  rows?: readonly { cells?: readonly string[]; recordKey?: string; observedAt?: string }[];
 };
-
-type PayStatus = {
-  keysBound?: boolean;
-  mode?: "live" | "test" | "setup";
-  project?: string;
-  products?: Array<{ id?: string; tier?: string; amountUsd?: number; currency?: string; period?: string }>;
-};
-
-type TierLike = {
+type SectionLike = {
   id?: string;
-  name?: string;
-  price?: number | string;
-  currency?: string;
-  period?: string;
-  features?: string[];
-  featuresText?: string;
-  detail?: string;
-  recommended?: boolean;
-  badge?: string;
-  note?: string;
-  cta?: string;
+  title?: string;
+  body?: string;
+  items?: readonly { title: string; body: string }[];
+  table?: ComparisonTable;
 };
 
-type TableLike = { headers?: string[]; rows?: string[][] };
-type FaqLike = { question?: string; answer?: string; key?: string }[];
+const QUOTAS = ["20,000 tracks per analysis", "100 audio files per session", "31 analyses per month"];
 
 export default function PricingPage({ content, config }: Props) {
-  const [status, setStatus] = useState<PayStatus | null>(null);
-
-  useEffect(() => {
-    let alive = true;
-    fetch("/api/pay/status", { headers: { Accept: "application/json" } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((json: PayStatus | null) => {
-        if (alive && json && typeof json === "object") setStatus(json);
-      })
-      .catch(() => {
-        /* The page keeps its own status line; a missing Worker answers 404 and stays here. */
-      });
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  const selling = status?.keysBound === true && (status?.mode === "live" || status?.mode === "test");
-  const tiers = (content.tiers ?? []) as TierLike[];
-  const comparison = content.sections.find(s => s.id === "comparison");
-  const table = content.table ?? (comparison?.table && { headers: comparison.table.columns, rows: comparison.table.rows.map(row => row.cells) });
-  const faq = (content.faq ?? []) as FaqLike;
-
-  // The prices the page states, and the prices the Worker would charge. The
-  // page never invents a price id; when the two disagree it says so rather
-  // than selling the wrong amount.
-  const byTier = new Map(
-    (Array.isArray(status?.products) ? status.products : [])
-      .filter((p) => p && typeof p.tier === "string")
-      .map((p) => [p.tier as string, p] as const),
-  );
-  const priced = tiers.filter((tier) => tier.id && byTier.has(tier.id));
-  const mismatch = priced.some((tier) => {
-    const product = byTier.get(tier.id as string);
-    const pagePrice = Number(tier.price);
-    return Number.isFinite(pagePrice) && typeof product?.amountUsd === "number" && product.amountUsd !== pagePrice;
-  });
+  const t = uiStringsFor(config?.language ?? "en");
+  const sections = (content.sections ?? []) as readonly SectionLike[];
+  const comparison = sections.find((section) => section.id === "comparison");
+  const table = comparison?.table;
+  const observedAt = table?.rows?.find((row) => row.observedAt)?.observedAt;
+  const ctas = (content.ctas ?? []) as readonly { label: string; href?: string }[];
+  const cta = ctas[0];
+  const faq = (content.faq ?? []) as readonly { question?: string; answer?: string }[];
+  const choose = (plan: string) => formatMessage(t.planChoose, { plan });
 
   return (
     <>
       <SiteHeader config={siteConfig} currentPath="/pricing/" />
       <main id="main" className="ss-page ss-pricing">
-        <HeroTool
-          title={content.h1}
-          lead={content.heroText}
-          id="pricing-intro"
-        >
-          {content.ctas.map(cta => <a key={cta.href} className="ss-btn" href={cta.href}>{cta.label}</a>)}
-        </HeroTool>
-        {!tiers.length && content.sections.filter(s => s !== comparison).map(section => (
-          <Section key={section.id} id={section.id} title={section.title}>
-            {section.body && <p>{renderCopy(section.body)}</p>}
-            {section.items?.map(item => <div key={item.title}><h3>{item.title}</h3><p>{renderCopy(item.body)}</p></div>)}
-          </Section>
-        ))}
+        <header className="ss-hero">
+          <div className="plm-hero">
+            <h1 className="ss-h1">{content.h1}</h1>
+            {content.heroText ? <p className="ss-lede">{renderCopy(content.heroText)}</p> : null}
+          </div>
+        </header>
 
-        {tiers.length > 0 ? (
-          <Section id="plans" title="Plans" band={true}>
-            <Plans
-              periods={{ month: content.billing?.monthly ?? "month", year: content.billing?.annual ?? "year" }}
-            >
-              {tiers.map((tier, i) => (
-                <PlanCard
-                  key={tier.id ?? `tier-${i}`}
-                  id={tier.id ?? `tier-${i}`}
-                  name={tier.name ?? ""}
-                  price={tier.price === undefined ? undefined : String(tier.price)}
-                  period={tier.period}
-                  currency={tier.currency}
-                  recommended={tier.recommended === true}
-                  badge={tier.badge ?? tier.note}
-                  features={tier.features ?? (tier.featuresText ? [tier.featuresText] : tier.detail ? [tier.detail] : [])}
-                  cta={{
-                    label: tier.cta ?? (selling ? "Start" : "Coming soon"),
-                    href: "#plans",
-                  }}
-                />
-              ))}
-            </Plans>
-          </Section>
-        ) : null}
-
-        {table ? (
-          <Section id={comparison?.id ?? "compare"} title={comparison?.title ?? "Compare"} band={false}>
-            {comparison?.body && <p>{renderCopy(comparison.body)}</p>}
-            <div className="ss-scroll">
-              <table className="ss-table">
-                <thead>
-                  <tr>
-                    {(table.headers ?? []).map((header) => (
-                      <th key={header} scope="col">
-                        {header}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {(table.rows ?? []).map((row, i) => (
-                    <tr key={i}>
-                      {row.map((cell, j) => (
-                        <td key={j}>{cell}</td>
-                      ))}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </Section>
-        ) : null}
-
-        {faq.length > 0 ? (
-          <Section id="faq" title="FAQ" band={true}>
-            <Faq items={faq.map((item) => ({ question: item.question ?? "", answer: item.answer ?? "" }))} />
-          </Section>
-        ) : null}
-
-        <Closing
-          id="pricing-close"
-          title={content.h2 ?? content.h1}
-          line={content.lead ?? ""}
-          action={
-            <a className="ss-btn ss-btn-primary" href="/">
-              {content.ctas?.[0]?.label ?? "Open the analyzer"}
-            </a>
+        {sections.map((section, index) => {
+          const band = index % 2 === 0;
+          if (section.id === "plans") {
+            const byName = (name: string) => section.items?.find((item) => item.title === name);
+            return (
+              <Section key={section.id} id={section.id} title={section.title} band={band}>
+                {section.body ? <p className="ss-prose">{renderCopy(section.body)}</p> : null}
+                <Plans periods={{ month: t.planBillingMonthly, year: t.planBillingYearly }}>
+                  <PlanCard
+                    name={byName("Free")?.title ?? "Free"}
+                    price="$0"
+                    features={[
+                      "The analyzer on the home page, no sign-up and nothing uploaded",
+                      "For short sets and a first look at the tool",
+                    ]}
+                    action={
+                      <PlanActions
+                        tier="free"
+                        label={cta?.label ?? "Open the analyzer"}
+                        pausedLabel=""
+                        ctaHref={cta?.href ?? "/"}
+                      />
+                    }
+                  />
+                  <PlanCard
+                    name={<>{byName("Pro")?.title ?? "Pro"} <span className="ss-plan-rec">{t.planRec}</span></>}
+                    price="$7"
+                    period="a month"
+                    featured
+                    billing="month"
+                    features={QUOTAS}
+                    action={<PlanActions tier="pro" label={choose("Pro")} pausedLabel={t.planSalesPaused} />}
+                  />
+                  <PlanCard
+                    name={byName("Pro yearly")?.title ?? "Pro yearly"}
+                    price="$5.83"
+                    period="a month"
+                    terms={t.planYearlyTerms}
+                    billing="year"
+                    features={["Same limits as monthly Pro", ...QUOTAS]}
+                    action={<PlanActions tier="pro-annual" label={choose("Pro yearly")} pausedLabel={t.planSalesPaused} />}
+                  />
+                  <PlanCard
+                    name={byName("Lifetime")?.title ?? "Lifetime"}
+                    price="$29"
+                    period="once"
+                    terms={t.planLifetimeTerms}
+                    features={["Same limits as Pro", ...QUOTAS]}
+                    action={<PlanActions tier="lifetime" label={choose("Lifetime")} pausedLabel={t.planSalesPaused} />}
+                  />
+                </Plans>
+                <p className="ss-plan-manage">
+                  <a href="/api/pay/portal" data-shipsite-billing-portal="">{t.planManage}</a>
+                </p>
+              </Section>
+            );
           }
-        />
+          if (section.id === "comparison") {
+            return (
+              <Section key={section.id} id={section.id} title={section.title} band={band}>
+                {section.body ? <p className="ss-prose">{renderCopy(section.body)}</p> : null}
+                {table?.columns?.length ? (
+                  <>
+                    <div className="ss-scroll">
+                      <table className="ss-table">
+                        <caption>{table.caption}</caption>
+                        <thead>
+                          <tr>
+                            {table.columns.map((column) => (
+                              <th scope="col" key={column}>{column}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(table.rows ?? []).map((row) => (
+                            <tr key={row.recordKey ?? row.cells?.[0]}>
+                              {(row.cells ?? []).map((cell, cellIndex) =>
+                                cellIndex === 0 ? (
+                                  <th scope="row" key={cellIndex}>{cell}</th>
+                                ) : (
+                                  <td key={cellIndex}>{cell}</td>
+                                ),
+                              )}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    {observedAt ? (
+                      <p className="ss-table-note">
+                        {t.planTableChecked} <time dateTime={observedAt}>{observedAt}</time>
+                      </p>
+                    ) : null}
+                  </>
+                ) : null}
+              </Section>
+            );
+          }
+          if (section.id === "faq") {
+            return (
+              <Section key={section.id} id={section.id} title={section.title} band={band}>
+                {section.body ? <p className="ss-prose">{renderCopy(section.body)}</p> : null}
+                <Faq
+                  items={faq.map((item) => ({
+                    question: item.question ?? "",
+                    answer: renderCopy(item.answer ?? ""),
+                  }))}
+                />
+              </Section>
+            );
+          }
+          return (
+            <Section key={section.id ?? index} id={section.id} title={section.title} band={band}>
+              {section.body ? <p className="ss-prose">{renderCopy(section.body)}</p> : null}
+            </Section>
+          );
+        })}
       </main>
       <SiteFooter />
     </>
-  );
-}
-
-/** One plan card inside the kit's Plans row. */
-function PlanCard({
-  id,
-  name,
-  price,
-  period,
-  currency,
-  recommended,
-  badge,
-  features,
-  cta,
-}: {
-  id: string;
-  name: string;
-  price?: string;
-  period?: string;
-  currency?: string;
-  recommended: boolean;
-  badge?: string;
-  features: string[];
-  cta: { label: string; href: string };
-}) {
-  return (
-    <div
-      id={id}
-      className={`ss-plan${recommended ? " ss-plan-recommended" : ""}`}
-      data-tier={id}
-    >
-      {badge ? <span className="ss-plan-badge">{badge}</span> : null}
-      <h3 className="ss-plan-name">{name}</h3>
-      <p className="ss-plan-price">
-        {price ? (
-          <>
-            <span className="ss-plan-amount">
-              {currency ? `${currency} ` : ""}
-              {price}
-            </span>
-            {period ? <span className="ss-plan-period"> / {period}</span> : null}
-          </>
-        ) : (
-          <span className="ss-plan-amount">—</span>
-        )}
-      </p>
-      <ul className="ss-plan-features">
-        {features.map((feature, i) => (
-          <li key={i}>{feature}</li>
-        ))}
-      </ul>
-      <a className="ss-btn ss-btn-secondary" href={cta.href}>
-        {cta.label}
-      </a>
-    </div>
   );
 }
