@@ -43,7 +43,15 @@ export function PlanActions({ tier, label, pausedLabel, ctaHref }: {
     );
   }
 
-  const selling = status?.keysBound === true && (status.mode === "live" || status.mode === "test");
+  // Authorized open sales (site-config publicSalesAllowed): the checkout
+  // anchor is in the page's HTML from the start; only once the Worker has
+  // answered and reports no bound keys (or a mode other than live/test) does
+  // the card switch to the paused state — after hydration, never before the
+  // visitor can act (owner, 2026-12-27: 未配置时不启动收款).
+  const selling =
+    status === undefined
+      ? true
+      : status?.keysBound === true && (status.mode === "live" || status.mode === "test");
   if (!selling) {
     return (
       <span className="ss-plan-paused" aria-disabled="true">

@@ -37,6 +37,7 @@ input[type="range"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;b
 .ss-drop .ss-choose{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;background:var(--surface);border:2px solid var(--secondary);border-radius:var(--radius-control);font:600 14px 'Onest',sans-serif;color:var(--secondary);cursor:pointer}
 .ss-drop .ss-choose:hover{background:var(--well)}
 .ss-drop .ss-choose:active{background:var(--line)}
+.ss-sample-link{cursor:pointer}
 table{border-collapse:collapse;width:100%}
 th{border-bottom:2px solid var(--secondary);text-align:left;font-weight:600;padding:10px 12px}
 td{padding:10px 12px;border:0}

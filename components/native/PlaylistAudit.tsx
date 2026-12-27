@@ -278,7 +278,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     <PaywallMoments>
       <div
         className="ss-tool"
-        data-capability="playlist-audit"
+        data-capability="local-playlist-audit"
         data-operation="audit"
         data-state={working ? "working" : report ? "success" : error ? "error" : "idle"}
         id="tool"

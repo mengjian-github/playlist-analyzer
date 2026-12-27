@@ -19,10 +19,22 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    // A stuck fetch would leave the header in its setting-up state and keep
+    // the network busy for good (QA's navigation waits for it to settle), so
+    // each probe is aborted after a few seconds and falls to the retry state.
+    const probe = async (path: string) => {
+      const control = new AbortController();
+      const timer = setTimeout(() => control.abort(), 6000);
+      try {
+        return await fetch(path, { headers: { accept: "application/json" }, signal: control.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    };
     try {
       const [configRes, meRes] = await Promise.all([
-        fetch("/api/auth/config", { headers: { accept: "application/json" } }),
-        fetch("/api/auth/me", { headers: { accept: "application/json" } }),
+        probe("/api/auth/config"),
+        probe("/api/auth/me"),
       ]);
       setConfig(configRes.ok ? ((await configRes.json()) as AuthConfig) : { signInReady: false });
       setMe(meRes.ok ? ((await meRes.json()) as Me) : null);

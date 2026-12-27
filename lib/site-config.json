@@ -6,864 +6,410 @@
   "language": "en",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "Playlist Analyzer – Analyze Playlists in Your Browser",
-    "description": "Drop in a CSV, Spotify export JSON or audio files and get duplicates, total runtime, BPM, key, Camelot compatibility and artist stats. Free, in your browser.",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "Analyze",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "d202b108faa5b655927bbf37375ea1d01fafaf20a8b4f8d79070cdd37dbe1bd2",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:84cd5c18567c91d79f17b6ff31bbf3ab2457388cfde2ba13004c65d1e94afb4b",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/methodology/",
-    "contentKey": "methodology",
-    "title": "How Playlist Analyzer Works – Methods and Limits",
-    "description": "Playlist Analyzer reads your CSV, Spotify export JSON or local audio files in your browser and shows every method behind the numbers: BPM, key, Camelot compatibility, duplicates and duration totals.",
-    "index": true,
-    "canonical": "/methodology/",
-    "navLabel": "Methodology",
-    "role": "guide",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/methodology/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "02a2f73b13df4145c95adf5328b7ab441e63f60c4536a553bffd3d09d41eb504",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:db29a33ada4ad6fb24872601048e721f780382ed896d3be703a5d88dc4353101",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "Playlist Analyzer Pro – Plans & Pricing",
-    "description": "Pro plans for Playlist Analyzer: monthly, yearly or a one-time lifetime license. The free analyzer stays free; Pro adds bigger limits for long sets.",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "Pricing",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "46bfb35d3d1f354dff54c99cd7582f2207d846c37983181d2237fe843234d603",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:e914ec993ebfa13c1645ef1dc4c932ee45ce31c975e9793c86c9d9437cf95c52",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/about/",
-    "contentKey": "about",
-    "title": "About Playlist Analyzer – Who Runs It and How It Works",
-    "description": "Playlist Analyzer is an independent site run by its owner. It reads playlist files in your browser, computes BPM, key and energy, and uploads nothing.",
-    "index": true,
-    "canonical": "/about/",
-    "navLabel": "About",
-    "role": "about",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/about/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "936fc808ba5d7cecce517d704edacf4b34659b5b03f6fb18bbde4192d288036c",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:7198ac0ea106bbf5685a7d1aaf8eb78d3ed92e023e9b9d3a5d4ff069b46aa751",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "Contact Playlist Analyzer",
-    "description": "Write to Playlist Analyzer about a result that looks wrong, a missing feature, a billing question or a privacy request.",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "Contact",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/contact/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "d617191e04ea80ce0dbea6ee0dc592593b3f5a8d1a8ac1aa3aa4188d8e0b3e71",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:9bb7cc6ee04580e22b08fffaf7ceb31449c80039e6d9ec5f0e5f02bc73e00140",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "Privacy – Playlist Analyzer",
-    "description": "Playlist Analyzer processes playlists in your browser. Files are never uploaded, stored or tracked.",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "Privacy",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/privacy/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "8524531427ac618bdad3538f5eae6b174246d5486bef9efc7b48f0427589aba4",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:1922768edb634552ba814b1b6eea81599e2d763a8a315f3b116894f72d275e41",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "Terms of Service – Playlist Analyzer",
-    "description": "The rules for using Playlist Analyzer: local analysis as-is, subscription terms, fair use and the site's independence.",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "Terms",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/terms/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "f87443cc178249b2be26edf981b0f00a80063238420a17d67fdeb57549b6c9e7",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:a87141dab23870053f2cf1a126b6b67e554bdd05488b5fdf7523d43fea747375",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "Cookies – Playlist Analyzer",
-    "description": "Playlist Analyzer sets no advertising or tracking cookies. Only a signed-in Pro session uses one cookie.",
-    "index": true,
-    "canonical": "/cookies/",
-    "navLabel": "Cookies",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/cookies/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "9793e571bb8b6697682f957ec593ec9e99bc0b9b41e6ad05a09ddc7aa3c50439",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:a9fed09775a3c6b5c4011e7e6bf935c007262d86e393f2bea30b3b7b4f405c84",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/analyze/",
-    "contentKey": "analyze",
-    "title": "Analyze a Playlist – Playlist Analyzer",
-    "description": "This address now points to the playlist analyzer on the home page.",
-    "index": false,
-    "canonical": "/",
-    "navLabel": "Analyze",
-    "role": "detail",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/analyze/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "4bf6219480f22dd03f16909aaf9f71f8fdabed2ab2d760c7c995bf53c73cc755",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:cc1325118f809e733e5030cb9db78717517db4138d05ed708256ba725468924e",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "Refunds and Cancellations – Playlist Analyzer",
-    "description": "How to cancel a Pro subscription and when Playlist Analyzer issues refunds. Monthly, yearly and lifetime plans explained in plain terms.",
-    "index": false,
-    "canonical": "/pricing/",
-    "navLabel": "Refunds",
-    "role": "detail",
-    "routeArchetype": "legal",
-    "indexPolicy": "noindex",
-    "publicExposure": true,
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/refund/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "18b1585e60725393b2651ae32a0f0067b8b514354e7ee005911a41c33c3bfa19",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:43ed36839e3fec1d77b50e40fe86cfa81bb31d38a5f95e080599e6c55809ce78",
-    "verdict": "not_applicable",
-    "lastModified": "2026-12-27"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "Playlist Analyzer – Analyze Playlists in Your Browser",
+      "description": "Drop in a CSV, Spotify export JSON or audio files and get duplicates, total runtime, BPM, key, Camelot compatibility and artist stats. Free, in your browser.",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "Analyze",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "d202b108faa5b655927bbf37375ea1d01fafaf20a8b4f8d79070cdd37dbe1bd2",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:84cd5c18567c91d79f17b6ff31bbf3ab2457388cfde2ba13004c65d1e94afb4b",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "How Playlist Analyzer Works – Methods and Limits",
+      "description": "Playlist Analyzer reads your CSV, Spotify export JSON or local audio files in your browser and shows every method behind the numbers: BPM, key, Camelot compatibility, duplicates and duration totals.",
+      "index": true,
+      "canonical": "/methodology/",
+      "navLabel": "Methodology",
+      "role": "guide",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/methodology/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "02a2f73b13df4145c95adf5328b7ab441e63f60c4536a553bffd3d09d41eb504",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:db29a33ada4ad6fb24872601048e721f780382ed896d3be703a5d88dc4353101",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "Playlist Analyzer Pro – Plans & Pricing",
+      "description": "Pro plans for Playlist Analyzer: monthly, yearly or a one-time lifetime license. The free analyzer stays free; Pro adds bigger limits for long sets.",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "Pricing",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "46bfb35d3d1f354dff54c99cd7582f2207d846c37983181d2237fe843234d603",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:e914ec993ebfa13c1645ef1dc4c932ee45ce31c975e9793c86c9d9437cf95c52",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "title": "About Playlist Analyzer – Who Runs It and How It Works",
+      "description": "Playlist Analyzer is an independent site run by its owner. It reads playlist files in your browser, computes BPM, key and energy, and uploads nothing.",
+      "index": true,
+      "canonical": "/about/",
+      "navLabel": "About",
+      "role": "about",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/about/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "936fc808ba5d7cecce517d704edacf4b34659b5b03f6fb18bbde4192d288036c",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:7198ac0ea106bbf5685a7d1aaf8eb78d3ed92e023e9b9d3a5d4ff069b46aa751",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "Contact Playlist Analyzer",
+      "description": "Write to Playlist Analyzer about a result that looks wrong, a missing feature, a billing question or a privacy request.",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "Contact",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/contact/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "d617191e04ea80ce0dbea6ee0dc592593b3f5a8d1a8ac1aa3aa4188d8e0b3e71",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:9bb7cc6ee04580e22b08fffaf7ceb31449c80039e6d9ec5f0e5f02bc73e00140",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "Privacy – Playlist Analyzer",
+      "description": "Playlist Analyzer processes playlists in your browser. Files are never uploaded, stored or tracked.",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "Privacy",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/privacy/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "8524531427ac618bdad3538f5eae6b174246d5486bef9efc7b48f0427589aba4",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:1922768edb634552ba814b1b6eea81599e2d763a8a315f3b116894f72d275e41",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "Terms of Service – Playlist Analyzer",
+      "description": "The rules for using Playlist Analyzer: local analysis as-is, subscription terms, fair use and the site's independence.",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "Terms",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/terms/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "f87443cc178249b2be26edf981b0f00a80063238420a17d67fdeb57549b6c9e7",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a87141dab23870053f2cf1a126b6b67e554bdd05488b5fdf7523d43fea747375",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "Cookies – Playlist Analyzer",
+      "description": "Playlist Analyzer sets no advertising or tracking cookies. Only a signed-in Pro session uses one cookie.",
+      "index": true,
+      "canonical": "/cookies/",
+      "navLabel": "Cookies",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/cookies/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "9793e571bb8b6697682f957ec593ec9e99bc0b9b41e6ad05a09ddc7aa3c50439",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:a9fed09775a3c6b5c4011e7e6bf935c007262d86e393f2bea30b3b7b4f405c84",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/analyze/",
+      "contentKey": "analyze",
+      "title": "Analyze a Playlist – Playlist Analyzer",
+      "description": "This address now points to the playlist analyzer on the home page.",
+      "index": false,
+      "canonical": "/",
+      "navLabel": "Analyze",
+      "role": "detail",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/analyze/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "4bf6219480f22dd03f16909aaf9f71f8fdabed2ab2d760c7c995bf53c73cc755",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:cc1325118f809e733e5030cb9db78717517db4138d05ed708256ba725468924e",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "Refunds and Cancellations – Playlist Analyzer",
+      "description": "How to cancel a Pro subscription and when Playlist Analyzer issues refunds. Monthly, yearly and lifetime plans explained in plain terms.",
+      "index": false,
+      "canonical": "/pricing/",
+      "navLabel": "Refunds",
+      "role": "detail",
+      "routeArchetype": "legal",
+      "indexPolicy": "noindex",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/refund/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "18b1585e60725393b2651ae32a0f0067b8b514354e7ee005911a41c33c3bfa19",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:43ed36839e3fec1d77b50e40fe86cfa81bb31d38a5f95e080599e6c55809ce78",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-27"
+    }
+  ],
   "nav": [
-  {
-    "label": "Analyze",
-    "href": "/"
-  },
-  {
-    "label": "Pricing",
-    "href": "/pricing/"
-  },
-  {
-    "label": "Methodology",
-    "href": "/methodology/"
-  }
-],
+    {
+      "label": "Analyze",
+      "href": "/"
+    },
+    {
+      "label": "Pricing",
+      "href": "/pricing/"
+    },
+    {
+      "label": "Methodology",
+      "href": "/methodology/"
+    }
+  ],
   "navGroups": [],
   "navMore": [],
   "design": {
-  "background": "#f1f3f4",
-  "surface": "#ffffff",
-  "text": "#20262b",
-  "accent": "#b81d6e",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "",
-  "navigationModel": "",
-  "heroComposition": "",
-  "radiusFamily": "",
-  "buttonGeometry": "",
-  "surfaceTreatment": "",
-  "backgroundTexture": "",
-  "dataDisplay": "",
-  "iconLanguage": "",
-  "sectionSequence": [
-    "title",
-    "workbench-tool",
-    "live-status",
-    "short-answer",
-    "how-it-works",
-    "worked-example",
-    "capabilities",
-    "why-local",
-    "privacy",
-    "limits",
-    "troubleshooting",
-    "terms"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "",
-    "",
-    ""
-  ],
-  "typeScale": 1.35,
-  "headingWeight": 700,
-  "headingCase": "none",
-  "contentMeasure": 74,
-  "maxWidth": 1180,
-  "colors": {
     "background": "#f1f3f4",
     "surface": "#ffffff",
     "text": "#20262b",
     "accent": "#b81d6e",
-    "secondary": "#273238",
-    "gradient": {
-      "angle": 150,
-      "from": "#ead9e4",
-      "to": "#e0b3cc"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "",
+    "navigationModel": "",
+    "heroComposition": "",
+    "radiusFamily": "",
+    "buttonGeometry": "",
+    "surfaceTreatment": "",
+    "backgroundTexture": "",
+    "dataDisplay": "",
+    "iconLanguage": "",
+    "sectionSequence": [
+      "title",
+      "workbench-tool",
+      "live-status",
+      "short-answer",
+      "how-it-works",
+      "worked-example",
+      "capabilities",
+      "why-local",
+      "privacy",
+      "limits",
+      "troubleshooting",
+      "terms"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "",
+      "",
+      ""
+    ],
+    "typeScale": 1.35,
+    "headingWeight": 700,
+    "headingCase": "none",
+    "contentMeasure": 74,
+    "maxWidth": 1180,
+    "colors": {
+      "background": "#f1f3f4",
+      "surface": "#ffffff",
+      "text": "#20262b",
+      "accent": "#b81d6e",
+      "secondary": "#273238",
+      "gradient": {
+        "angle": 150,
+        "from": "#ead9e4",
+        "to": "#e0b3cc"
+      },
+      "font": "'Onest', 'Segoe UI', Arial, sans-serif",
+      "headingFont": "'Anybody', 'Onest', 'Segoe UI', sans-serif"
     },
-    "font": "'Onest', 'Segoe UI', Arial, sans-serif",
-    "headingFont": "'Anybody', 'Onest', 'Segoe UI', sans-serif"
-  },
-  "variantDefaults": {
-    "hero": "",
-    "tool": "",
-    "statusStrip": "",
-    "cards": "",
-    "faq": "",
-    "table": "",
-    "actions": "",
-    "primary": "Primary button: 52px tall, solid #B81D6E fill, white 600 lab",
-    "secondary": "Secondary button: 44px tall, white fill, 2px #273238 border,",
-    "input": "Text input: white fill, 2px #D4D9DB border, 10px radius, 48p",
-    "upload": "Upload area: quiet well #E4E8EA, 2px dashed #57626A border,",
-    "quiet": "Quiet action: underlined magenta text link, hit area at leas"
-  },
-  "aestheticDirection": "daylight prep desk",
-  "customDialect": {
-    "space": {
-      "related": 0.9,
-      "group": 1,
-      "section": 1.1
+    "variantDefaults": {
+      "hero": "",
+      "tool": "",
+      "statusStrip": "",
+      "cards": "",
+      "faq": "",
+      "table": "",
+      "actions": "",
+      "primary": "Primary button: 52px tall, solid #B81D6E fill, white 600 lab",
+      "secondary": "Secondary button: 44px tall, white fill, 2px #273238 border,",
+      "input": "Text input: white fill, 2px #D4D9DB border, 10px radius, 48p",
+      "upload": "Upload area: quiet well #E4E8EA, 2px dashed #57626A border,",
+      "quiet": "Quiet action: underlined magenta text link, hit area at leas"
     },
-    "headingTracking": "-0.01em",
-    "displayFloorBoost": 1.05,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 0.9,
-      "distance": 0.8,
-      "ease": "cubic-bezier(0.3, 0, 0.2, 1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "Your set, read from your own files.",
-    "lede": "Drop in a CSV, a Spotify export or your own audio files and get duplicates, duration, keys and a transition order — analyzed locally."
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "daylight prep desk",
+    "customDialect": {
+      "space": {
+        "related": 0.9,
+        "group": 1,
+        "section": 1.1
       },
-      {
-        "type": "stack",
-        "label": "first-screen stage",
-        "children": [
-          {
-            "type": "hero",
-            "variant": "one compact ink line naming the tool, nothing else above it",
-            "emphasis": "lead"
-          },
-          {
-            "type": "tool",
-            "variant": "one bounded white workbench across the content width: full-w",
-            "capability": "local-playlist-audit"
-          },
-          {
-            "type": "statusStrip",
-            "variant": "live role=status sentence flush with the workbench's bottom"
-          },
-          {
-            "type": "prose",
-            "variant": "the page's short answer, one paragraph directly under the wo"
-          }
-        ]
-      },
-      {
-        "type": "steps",
-        "variant": "four plain numbered beats, numerals at text size, heading ab",
-        "source": "how-it-works"
-      },
-      {
-        "type": "steps",
-        "variant": "the sample's own four beats with its figures as data",
-        "source": "worked-example"
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "table",
-            "variant": "reference table: one 2px rule under the header, tabular figu",
-            "source": "capabilities",
-            "span": 7
-          },
-          {
-            "type": "cards",
-            "variant": "unframed definition rows continuing the table's question",
-            "source": "capabilities",
-            "span": 5
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "cards",
-            "variant": "unframed definition rows on a quiet tone step",
-            "source": "why-local",
-            "span": 7
-          },
-          {
-            "type": "media",
-            "variant": "one column-width figure of the visitor's real prep desk, cap",
-            "source": "why-local",
-            "span": 5
-          }
-        ]
-      },
-      {
-        "type": "cards",
-        "variant": "quiet definition rows, each promise one sentence",
-        "source": "privacy"
-      },
-      {
-        "type": "cards",
-        "variant": "honest-limit rows: heading above one sentence, no boxes",
-        "source": "limitations"
-      },
-      {
-        "type": "cards",
-        "variant": "symptom-and-fix rows: heading names the symptom, sentence na",
-        "source": "troubleshooting"
-      },
-      {
-        "type": "cards",
-        "variant": "glossary rows: the word above one plain definition",
-        "source": "terms"
-      },
-      {
-        "type": "faq",
-        "variant": "single column, question above answer as disclosure rows, no"
-      },
-      {
-        "type": "actions",
-        "variant": "closing slate band with one underlined tool verb linking to",
-        "source": "start-now"
-      },
-      {
-        "type": "footer"
+      "headingTracking": "-0.01em",
+      "displayFloorBoost": 1.05,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 0.9,
+        "distance": 0.8,
+        "ease": "cubic-bezier(0.3, 0, 0.2, 1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/methodology/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line naming the method page, one frozen lede und",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "variant": "reading column at measure with the three input kinds as a sm",
-          "source": "parsing-inputs"
-        },
-        {
-          "type": "cards",
-          "variant": "method definition rows, one method per row",
-          "source": "estimation-methods"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows beside a code-drawn Camelot wheel figure sho",
-          "source": "duplicates-and-order"
-        },
-        {
-          "type": "prose",
-          "variant": "short honest-margin paragraph",
-          "source": "uncertainty"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows on a quiet tone step",
-          "source": "data-handling"
-        },
-        {
-          "type": "steps",
-          "variant": "the worked sample as numbered beats with its own figures",
-          "source": "worked-example"
-        },
-        {
-          "type": "table",
-          "variant": "column reference table, one 2px rule under the header",
-          "source": "results-columns"
-        },
-        {
-          "type": "cards",
-          "variant": "check definition rows",
-          "source": "cross-checks"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows ending in one quiet link into the home workb",
-          "source": "choosing-inputs"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "Your set, read from your own files.",
+      "lede": "Drop in a CSV, a Spotify export or your own audio files and get duplicates, duration, keys and a transition order — analyzed locally."
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one short line above the plans, no prose before the cards",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "four plan cards side by side at 1440 — Free, Pro, Pro yearly",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "comparison table grouping rows under small headings, the Pro",
-          "source": "comparison"
-        },
-        {
-          "type": "prose",
-          "variant": "short billing-and-payments paragraph with the contact link",
-          "source": "payments"
-        },
-        {
-          "type": "faq",
-          "variant": "single column collapsed disclosures on billing, cancelling a",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/about/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line, one lede",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "prose",
-              "variant": "how a result is made, at reading measure",
-              "source": "how-it-works",
-              "span": 7
-            },
-            {
-              "type": "cards",
-              "variant": "honest-boundary rows beside the prose",
-              "source": "what-it-does-not",
-              "span": 5
-            }
-          ]
-        },
-        {
-          "type": "cards",
-          "variant": "short rows ending on one quiet link to the contact form",
-          "source": "who-runs-it"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/contact/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "prose",
-              "variant": "what to include, beside the form",
-              "source": "what-to-write",
-              "span": 5
-            }
-          ]
-        },
-        {
-          "type": "cards",
-          "variant": "honest-boundary rows below the form",
-          "source": "cannot-help"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/privacy/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows at reading measure",
-          "source": "local-processing"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows on a quiet tone step",
-          "source": "account-and-payments"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows",
-          "source": "what-is-kept"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/terms/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "variant": "reading column",
-          "source": "the-service"
-        },
-        {
-          "type": "cards",
-          "variant": "plan-term rows on a quiet tone step",
-          "source": "paid-plans"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows",
-          "source": "fair-use"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows",
-          "source": "independence"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/cookies/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows",
-          "source": "what-is-set"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows on a quiet tone step",
-          "source": "what-is-not-set"
-        },
-        {
-          "type": "cards",
-          "variant": "definition rows",
-          "source": "managing"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/analyze/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "variant": "short answer pointing at the home workbench",
-          "source": "where-the-tool-is"
-        },
-        {
-          "type": "prose",
-          "variant": "one short paragraph",
-          "source": "why-one-page"
-        },
-        {
-          "type": "actions",
-          "variant": "one underlined tool verb linking to the home workbench"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/refund/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "hero",
-          "variant": "one compact line",
-          "emphasis": "lead"
-        },
-        {
-          "type": "prose",
-          "variant": "how to cancel, at reading measure",
-          "source": "cancel"
-        },
-        {
-          "type": "cards",
-          "variant": "per-plan refund rows on a quiet tone step",
-          "source": "refunds"
-        },
-        {
-          "type": "actions",
-          "variant": "one underlined link back to the pricing page's plans"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -972,621 +518,1097 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/methodology/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line naming the method page, one frozen lede und",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "variant": "reading column at measure with the three input kinds as a sm",
+            "source": "parsing-inputs"
+          },
+          {
+            "type": "cards",
+            "variant": "method definition rows, one method per row",
+            "source": "estimation-methods"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows beside a code-drawn Camelot wheel figure sho",
+            "source": "duplicates-and-order"
+          },
+          {
+            "type": "prose",
+            "variant": "short honest-margin paragraph",
+            "source": "uncertainty"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows on a quiet tone step",
+            "source": "data-handling"
+          },
+          {
+            "type": "steps",
+            "variant": "the worked sample as numbered beats with its own figures",
+            "source": "worked-example"
+          },
+          {
+            "type": "table",
+            "variant": "column reference table, one 2px rule under the header",
+            "source": "results-columns"
+          },
+          {
+            "type": "cards",
+            "variant": "check definition rows",
+            "source": "cross-checks"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows ending in one quiet link into the home workb",
+            "source": "choosing-inputs"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one short line above the plans, no prose before the cards",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "four plan cards side by side at 1440 — Free, Pro, Pro yearly",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "comparison table grouping rows under small headings, the Pro",
+            "source": "comparison"
+          },
+          {
+            "type": "prose",
+            "variant": "short billing-and-payments paragraph with the contact link",
+            "source": "payments"
+          },
+          {
+            "type": "faq",
+            "variant": "single column collapsed disclosures on billing, cancelling a",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/about/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line, one lede",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "how a result is made, at reading measure",
+                "source": "how-it-works",
+                "span": 7
+              },
+              {
+                "type": "cards",
+                "variant": "honest-boundary rows beside the prose",
+                "source": "what-it-does-not",
+                "span": 5
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "short rows ending on one quiet link to the contact form",
+            "source": "who-runs-it"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/contact/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "prose",
+                "variant": "what to include, beside the form",
+                "source": "what-to-write",
+                "span": 5
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "honest-boundary rows below the form",
+            "source": "cannot-help"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/privacy/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows at reading measure",
+            "source": "local-processing"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows on a quiet tone step",
+            "source": "account-and-payments"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows",
+            "source": "what-is-kept"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/terms/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "variant": "reading column",
+            "source": "the-service"
+          },
+          {
+            "type": "cards",
+            "variant": "plan-term rows on a quiet tone step",
+            "source": "paid-plans"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows",
+            "source": "fair-use"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows",
+            "source": "independence"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/cookies/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows",
+            "source": "what-is-set"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows on a quiet tone step",
+            "source": "what-is-not-set"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows",
+            "source": "managing"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/analyze/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "variant": "short answer pointing at the home workbench",
+            "source": "where-the-tool-is"
+          },
+          {
+            "type": "prose",
+            "variant": "one short paragraph",
+            "source": "why-one-page"
+          },
+          {
+            "type": "actions",
+            "variant": "one underlined tool verb linking to the home workbench"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/refund/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line",
+            "emphasis": "lead"
+          },
+          {
+            "type": "prose",
+            "variant": "how to cancel, at reading measure",
+            "source": "cancel"
+          },
+          {
+            "type": "cards",
+            "variant": "per-plan refund rows on a quiet tone step",
+            "source": "refunds"
+          },
+          {
+            "type": "actions",
+            "variant": "one underlined link back to the pricing page's plans"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "stack",
+            "label": "first-screen stage",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "one compact ink line naming the tool, nothing else above it",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "one bounded white workbench across the content width: full-w",
+                "capability": "local-playlist-audit"
+              },
+              {
+                "type": "statusStrip",
+                "variant": "live role=status sentence flush with the workbench's bottom"
+              },
+              {
+                "type": "prose",
+                "variant": "the page's short answer, one paragraph directly under the wo"
+              }
+            ]
+          },
+          {
+            "type": "steps",
+            "variant": "four plain numbered beats, numerals at text size, heading ab",
+            "source": "how-it-works"
+          },
+          {
+            "type": "steps",
+            "variant": "the sample's own four beats with its figures as data",
+            "source": "worked-example"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "table",
+                "variant": "reference table: one 2px rule under the header, tabular figu",
+                "source": "capabilities",
+                "span": 7
+              },
+              {
+                "type": "cards",
+                "variant": "unframed definition rows continuing the table's question",
+                "source": "capabilities",
+                "span": 5
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "cards",
+                "variant": "unframed definition rows on a quiet tone step",
+                "source": "why-local",
+                "span": 7
+              },
+              {
+                "type": "media",
+                "variant": "one column-width figure of the visitor's real prep desk, cap",
+                "source": "why-local",
+                "span": 5
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "quiet definition rows, each promise one sentence",
+            "source": "privacy"
+          },
+          {
+            "type": "cards",
+            "variant": "honest-limit rows: heading above one sentence, no boxes",
+            "source": "limitations"
+          },
+          {
+            "type": "cards",
+            "variant": "symptom-and-fix rows: heading names the symptom, sentence na",
+            "source": "troubleshooting"
+          },
+          {
+            "type": "cards",
+            "variant": "glossary rows: the word above one plain definition",
+            "source": "terms"
+          },
+          {
+            "type": "faq",
+            "variant": "single column, question above answer as disclosure rows, no"
+          },
+          {
+            "type": "actions",
+            "variant": "closing slate band with one underlined tool verb linking to",
+            "source": "start-now"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [
-  {
-    "id": "contact-message",
-    "title": "Contact form",
-    "summary": "The contact page's message form validates and prepares the visitor's note, then hands it to the site's own contact endpoint (data-shipsite-contact); the status line reports sent or failed.",
-    "operation": "text-transform",
-    "params": {
-      "pipeline": [
-        "trim",
-        "collapse-whitespace"
+    {
+      "id": "contact-message",
+      "title": "Contact form",
+      "summary": "The contact page's message form validates and prepares the visitor's note, then hands it to the site's own contact endpoint (data-shipsite-contact); the status line reports sent or failed.",
+      "operation": "text-transform",
+      "params": {
+        "pipeline": [
+          "trim",
+          "collapse-whitespace"
+        ]
+      },
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "The note travels by the site's own contact endpoint; playlist files are never involved and nothing is tracked.",
+      "inputs": [
+        {
+          "id": "name",
+          "kind": "text",
+          "label": "Name"
+        },
+        {
+          "id": "email",
+          "kind": "text",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "id": "message",
+          "kind": "text",
+          "label": "Message",
+          "required": true
+        }
+      ],
+      "outputs": [
+        {
+          "kind": "text",
+          "label": "Confirmation line"
+        }
+      ],
+      "states": {
+        "idle": "Empty labelled fields and one filled Send button",
+        "working": "Button shows sending state",
+        "success": "Status line confirms the message was sent",
+        "error": "Status line names what failed and keeps the typed text",
+        "empty": "Same idle state"
+      },
+      "validation": [
+        {
+          "id": "email-shape",
+          "rule": "email must contain @",
+          "message": "Add an email so we can reply."
+        },
+        {
+          "id": "message-length",
+          "rule": "message must be at least 10 characters",
+          "message": "Tell us a little more so we can help."
+        }
+      ],
+      "limits": {
+        "maxInputBytes": 20000,
+        "notes": "Plain text only; no attachments."
+      },
+      "telemetry": [
+        "contact-message-run"
       ]
-    },
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "The note travels by the site's own contact endpoint; playlist files are never involved and nothing is tracked.",
-    "inputs": [
-      {
-        "id": "name",
-        "kind": "text",
-        "label": "Name"
-      },
-      {
-        "id": "email",
-        "kind": "text",
-        "label": "Email",
-        "required": true
-      },
-      {
-        "id": "message",
-        "kind": "text",
-        "label": "Message",
-        "required": true
-      }
-    ],
-    "outputs": [
-      {
-        "kind": "text",
-        "label": "Confirmation line"
-      }
-    ],
-    "states": {
-      "idle": "Empty labelled fields and one filled Send button",
-      "working": "Button shows sending state",
-      "success": "Status line confirms the message was sent",
-      "error": "Status line names what failed and keeps the typed text",
-      "empty": "Same idle state"
-    },
-    "validation": [
-      {
-        "id": "email-shape",
-        "rule": "email must contain @",
-        "message": "Add an email so we can reply."
-      },
-      {
-        "id": "message-length",
-        "rule": "message must be at least 10 characters",
-        "message": "Tell us a little more so we can help."
-      }
-    ],
-    "limits": {
-      "maxInputBytes": 20000,
-      "notes": "Plain text only; no attachments."
-    },
-    "telemetry": [
-      "contact-message-run"
-    ]
-  }
-],
+    }
+  ],
   "toolSpecs": [
-  {
-    "id": "local-playlist-audit",
-    "title": "Playlist Analyzer",
-    "jtbd": "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。",
-    "inputs": [
-      {
-        "id": "pa-file",
-        "kind": "file",
-        "label": "Playlist files",
-        "required": true
-      }
+    {
+      "id": "local-playlist-audit",
+      "title": "Playlist Analyzer",
+      "jtbd": "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。",
+      "inputs": [
+        {
+          "id": "pa-file",
+          "kind": "file",
+          "label": "Playlist files",
+          "required": true
+        }
+      ],
+      "output": {
+        "label": "Playlist report",
+        "description": "Duplicates to review, total known duration, artist distribution, missing values, a per-track table (BPM, key, Camelot, energy), a reversible suggested order, and Export CSV / Printable report / Restor"
+      },
+      "acceptance": [
+        {
+          "id": "csv-duplicates-and-total",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Drive"
+            },
+            {
+              "kind": "contains",
+              "value": "7:08"
+            },
+            {
+              "kind": "contains",
+              "value": "Paper"
+            },
+            {
+              "kind": "contains",
+              "value": "missing"
+            }
+          ],
+          "files": {
+            "pa-file": {
+              "name": "set.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uCkRyaXZlLE5vdmEsMjE0CkRyaXZlLE5vdmEsMjE0ClBhcGVyLEl2bywK"
+            }
+          }
+        },
+        {
+          "id": "json-artist-and-missing",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "Bus"
+            },
+            {
+              "kind": "contains",
+              "value": "duplicate"
+            },
+            {
+              "kind": "contains",
+              "value": "Kilo"
+            },
+            {
+              "kind": "contains",
+              "value": "missing"
+            }
+          ],
+          "files": {
+            "pa-file": {
+              "name": "export.json",
+              "mimeType": "application/json",
+              "base64": "W3sidGl0bGUiOiJCdXMiLCJhcNRpc3QiOiJLaWxvfSx7InRpdGxlIjoiQnVzIiwiYXJ0aXN0IjoiS2lsbyJ9XQ=="
+            }
+          }
+        },
+        {
+          "id": "audio-bpm-key-camelot",
+          "given": {},
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "120 BPM"
+            },
+            {
+              "kind": "contains",
+              "value": "8B"
+            },
+            {
+              "kind": "contains",
+              "value": "major"
+            }
+          ],
+          "files": {
+            "pa-file": {
+              "name": "music.wav",
+              "mimeType": "audio/wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+            }
+          }
+        },
+        {
+          "id": "suggest-order-reversible",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "Suggest order"
+            },
+            {
+              "do": "assert-attr",
+              "target": "[data-track-row]",
+              "attr": "data-title",
+              "equals": "C3",
+              "nth": 0
+            },
+            {
+              "do": "click",
+              "target": "Restore original order"
+            },
+            {
+              "do": "assert-attr",
+              "target": "[data-track-row]",
+              "attr": "data-title",
+              "equals": "A1",
+              "nth": 0
+            }
+          ],
+          "files": {
+            "pa-file": {
+              "name": "set.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uLGJwbQpBMSxBeWEsMTk2LDExOApCMixWb3JhLDIwNSwxMjQKQzMsVmFsZSwyMTIsOTYK"
+            }
+          }
+        },
+        {
+          "id": "export-csv-formula-safe",
+          "given": {},
+          "expect": [],
+          "actions": [
+            {
+              "do": "click",
+              "target": "Export CSV"
+            },
+            {
+              "do": "download",
+              "target": "Export CSV",
+              "type": "csv"
+            }
+          ],
+          "files": {
+            "pa-file": {
+              "name": "set.csv",
+              "mimeType": "text/csv",
+              "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uCjFTVU0oQTEpLEV2ZSwxODAK"
+            }
+          }
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "No network request ever carries file contents; audio analysis decodes locally with the browser's own audio APIs, no cloud service."
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。"
     ],
-    "output": {
-      "label": "Playlist report",
-      "description": "Duplicates to review, total known duration, artist distribution, missing values, a per-track table (BPM, key, Camelot, energy), a reversible suggested order, and Export CSV / Printable report / Restor"
-    },
-    "acceptance": [
-      {
-        "id": "csv-duplicates-and-total",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Drive"
-          },
-          {
-            "kind": "contains",
-            "value": "7:08"
-          },
-          {
-            "kind": "contains",
-            "value": "Paper"
-          },
-          {
-            "kind": "contains",
-            "value": "missing"
-          }
-        ],
-        "files": {
-          "pa-file": {
-            "name": "set.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uCkRyaXZlLE5vdmEsMjE0CkRyaXZlLE5vdmEsMjE0ClBhcGVyLEl2bywK"
-          }
-        }
-      },
-      {
-        "id": "json-artist-and-missing",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "Bus"
-          },
-          {
-            "kind": "contains",
-            "value": "duplicate"
-          },
-          {
-            "kind": "contains",
-            "value": "Kilo"
-          },
-          {
-            "kind": "contains",
-            "value": "missing"
-          }
-        ],
-        "files": {
-          "pa-file": {
-            "name": "export.json",
-            "mimeType": "application/json",
-            "base64": "W3sidGl0bGUiOiJCdXMiLCJhcNRpc3QiOiJLaWxvfSx7InRpdGxlIjoiQnVzIiwiYXJ0aXN0IjoiS2lsbyJ9XQ=="
-          }
-        }
-      },
-      {
-        "id": "audio-bpm-key-camelot",
-        "given": {},
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "120 BPM"
-          },
-          {
-            "kind": "contains",
-            "value": "8B"
-          },
-          {
-            "kind": "contains",
-            "value": "major"
-          }
-        ],
-        "files": {
-          "pa-file": {
-            "name": "music.wav",
-            "mimeType": "audio/wav",
-            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
-          }
-        }
-      },
-      {
-        "id": "suggest-order-reversible",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "click",
-            "target": "Suggest order"
-          },
-          {
-            "do": "assert-attr",
-            "target": "[data-track-row]",
-            "attr": "data-title",
-            "equals": "C3",
-            "nth": 0
-          },
-          {
-            "do": "click",
-            "target": "Restore original order"
-          },
-          {
-            "do": "assert-attr",
-            "target": "[data-track-row]",
-            "attr": "data-title",
-            "equals": "A1",
-            "nth": 0
-          }
-        ],
-        "files": {
-          "pa-file": {
-            "name": "set.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uLGJwbQpBMSxBeWEsMTk2LDExOApCMixWb3JhLDIwNSwxMjQKQzMsVmFsZSwyMTIsOTYK"
-          }
-        }
-      },
-      {
-        "id": "export-csv-formula-safe",
-        "given": {},
-        "expect": [],
-        "actions": [
-          {
-            "do": "click",
-            "target": "Export CSV"
-          },
-          {
-            "do": "download",
-            "target": "Export CSV",
-            "type": "csv"
-          }
-        ],
-        "files": {
-          "pa-file": {
-            "name": "set.csv",
-            "mimeType": "text/csv",
-            "base64": "dGl0bGUsYXJ0aXN0LGR1cmF0aW9uCjFTVU0oQTEpLEV2ZSwxODAK"
-          }
-        }
-      }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "No network request ever carries file contents; audio analysis decodes locally with the browser's own audio APIs, no cloud service."
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["导入访客的歌单 CSV、Spotify 导出 JSON 或多个本地音频文件，解析实际字段，标记需复核的重复与缺失值，合计已知时长并显示艺人分布，对音频计算 BPM、调性、Camelot 兼容与能量曲线，给出保留原顺序的可逆排歌建议，导出防公式注入的 CSV 与可打印报告，全部在访客浏览器本地完成，不上传文件。"],"requiresAuth":true,"requiresBilling":true},
+    "requiresAuth": true,
+    "requiresBilling": true
+  },
   "publicSalesAllowed": true,
-  "freeFirstLaunch": null,
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "0bfc55092f56ca3c74a44cf9f2c2310ab49b91a3d9d9b085a04528dbead07dde",
   "assetPlan": [
-  {
-    "path": "/images/entities/caps-duplicates.svg",
-    "subject": "Duplicates flagged for review",
-    "purpose": "",
-    "alt": "Duplicates flagged for review",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-duplicates",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-runtime.svg",
-    "subject": "Total runtime",
-    "purpose": "",
-    "alt": "Total runtime",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-runtime",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-artist.svg",
-    "subject": "Artist distribution",
-    "purpose": "",
-    "alt": "Artist distribution",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-artist",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-missing.svg",
-    "subject": "Missing values itemised",
-    "purpose": "",
-    "alt": "Missing values itemised",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-missing",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-bpm.svg",
-    "subject": "BPM per track",
-    "purpose": "",
-    "alt": "BPM per track",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-bpm",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-camelot.svg",
-    "subject": "Musical key and Camelot compatibility",
-    "purpose": "",
-    "alt": "Musical key and Camelot compatibility",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-camelot",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-energy.svg",
-    "subject": "Energy curve",
-    "purpose": "",
-    "alt": "Energy curve",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-energy",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-order.svg",
-    "subject": "Reversible transition order",
-    "purpose": "",
-    "alt": "Reversible transition order",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-order",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-export.svg",
-    "subject": "Spreadsheet-safe CSV export",
-    "purpose": "",
-    "alt": "Spreadsheet-safe CSV export",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-export",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/caps-print.svg",
-    "subject": "Printable report",
-    "purpose": "",
-    "alt": "Printable report",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "caps-print",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/camelot-same.svg",
-    "subject": "Same code",
-    "purpose": "",
-    "alt": "Same code",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "camelot-same",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/camelot-neighbour.svg",
-    "subject": "Number ± 1",
-    "purpose": "",
-    "alt": "Number ± 1",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "camelot-neighbour",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/camelot-relative.svg",
-    "subject": "Same number, other letter",
-    "purpose": "",
-    "alt": "Same number, other letter",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "camelot-relative",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-free.svg",
-    "subject": "Free",
-    "purpose": "",
-    "alt": "Free",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-free",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-pro.svg",
-    "subject": "Pro",
-    "purpose": "",
-    "alt": "Pro",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-pro",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-pro-yearly.svg",
-    "subject": "Pro yearly",
-    "purpose": "",
-    "alt": "Pro yearly",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-pro-yearly",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/plan-lifetime.svg",
-    "subject": "Lifetime",
-    "purpose": "",
-    "alt": "Lifetime",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "plan-lifetime",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/entities/caps-duplicates.svg",
+      "subject": "Duplicates flagged for review",
+      "purpose": "",
+      "alt": "Duplicates flagged for review",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-duplicates",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-runtime.svg",
+      "subject": "Total runtime",
+      "purpose": "",
+      "alt": "Total runtime",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-runtime",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-artist.svg",
+      "subject": "Artist distribution",
+      "purpose": "",
+      "alt": "Artist distribution",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-artist",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-missing.svg",
+      "subject": "Missing values itemised",
+      "purpose": "",
+      "alt": "Missing values itemised",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-missing",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-bpm.svg",
+      "subject": "BPM per track",
+      "purpose": "",
+      "alt": "BPM per track",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-bpm",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-camelot.svg",
+      "subject": "Musical key and Camelot compatibility",
+      "purpose": "",
+      "alt": "Musical key and Camelot compatibility",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-camelot",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-energy.svg",
+      "subject": "Energy curve",
+      "purpose": "",
+      "alt": "Energy curve",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-energy",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-order.svg",
+      "subject": "Reversible transition order",
+      "purpose": "",
+      "alt": "Reversible transition order",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-order",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-export.svg",
+      "subject": "Spreadsheet-safe CSV export",
+      "purpose": "",
+      "alt": "Spreadsheet-safe CSV export",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-export",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/caps-print.svg",
+      "subject": "Printable report",
+      "purpose": "",
+      "alt": "Printable report",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "caps-print",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/camelot-same.svg",
+      "subject": "Same code",
+      "purpose": "",
+      "alt": "Same code",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "camelot-same",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/camelot-neighbour.svg",
+      "subject": "Number ± 1",
+      "purpose": "",
+      "alt": "Number ± 1",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "camelot-neighbour",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/camelot-relative.svg",
+      "subject": "Same number, other letter",
+      "purpose": "",
+      "alt": "Same number, other letter",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "camelot-relative",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-free.svg",
+      "subject": "Free",
+      "purpose": "",
+      "alt": "Free",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-free",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-pro.svg",
+      "subject": "Pro",
+      "purpose": "",
+      "alt": "Pro",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-pro",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-pro-yearly.svg",
+      "subject": "Pro yearly",
+      "purpose": "",
+      "alt": "Pro yearly",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-pro-yearly",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/plan-lifetime.svg",
+      "subject": "Lifetime",
+      "purpose": "",
+      "alt": "Lifetime",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "plan-lifetime",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#f1f3f4;--surface:#ffffff;--well:#e4e8ea;--text:#20262b;--muted:#57626a;--line:#d4d9db;--accent:#b81d6e;--accent-deep:#9c175c;--accent-press:#8f1455;--accent-soft:#d9aac3;--on-accent:#ffffff;--accent-ink:#7c1150;--secondary:#273238;--radius-frame:16px;--radius-well:12px;--radius-control:10px;--danger:#a11236}\nhtml{background:var(--background);color:var(--text);font:400 17px/1.6 'Onest','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}\nh1,h2,h3{font-family:'Anybody','Onest','Segoe UI',sans-serif;font-weight:700;letter-spacing:-0.01em;line-height:1.15}\na{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}\n \n.ss-primary{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:0;border-radius:var(--radius-control);background:var(--accent);color:var(--on-accent);font:600 16px 'Onest',sans-serif;cursor:pointer;transition:background 140ms ease-out}\n.ss-primary:hover{background:var(--accent-deep)}\n.ss-primary:active{background:var(--accent-press)}\n.ss-primary:disabled,.ss-primary[aria-disabled=\"true\"]{background:var(--accent-soft);color:var(--accent-ink);cursor:not-allowed}\n \n.ss-secondary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;background:var(--surface);border:2px solid var(--secondary);color:var(--secondary);border-radius:var(--radius-control);font:600 15px 'Onest',sans-serif;transition:background 140ms ease-out}\n.ss-secondary:hover{background:var(--well)}\n.ss-secondary:active{background:var(--line)}\n.ss-secondary:disabled,.ss-secondary[aria-disabled=\"true\"]{border-color:var(--line);color:var(--muted);cursor:not-allowed}\n \n.ss-quiet{color:var(--accent);text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}\n \ninput,select,textarea{background:var(--surface);border:2px solid var(--line);border-radius:var(--radius-control);min-height:48px;padding:10px 14px;font:inherit;color:var(--text)}\ninput:hover,select:hover,textarea:hover{border-color:#9aa5ab}\ninput:disabled,select:disabled,textarea:disabled{background:var(--well);border-color:var(--line);color:var(--muted);cursor:not-allowed}\n.is-invalid{border-color:var(--danger)}\n \n.ss-select-wrap{position:relative}\n.ss-select-wrap select{appearance:none;padding-right:38px}\n.ss-select-wrap::after{content:\"\";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2px solid var(--secondary);border-bottom:2px solid var(--secondary);transform:translateY(-70%) rotate(45deg);pointer-events:none}\n \ninput[type=\"range\"]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:var(--line);border-radius:3px}\ninput[type=\"range\"]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:pointer}\ninput[type=\"range\"]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:2px solid var(--accent);cursor:pointer}\n.ss-field output{font-variant-numeric:tabular-nums}\n:focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n \n.ss-drop{background:var(--well);border:2px dashed var(--muted);border-radius:var(--radius-well);transition:border-color 140ms ease-out,background 140ms ease-out}\n.ss-drop:hover{border-color:var(--accent)}\n.ss-drop:focus-visible{border-color:var(--accent)}\n.ss-drop.is-over{border-style:solid;border-color:var(--accent);background:#eef0f1}\n.ss-drop .ss-choose{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;background:var(--surface);border:2px solid var(--secondary);border-radius:var(--radius-control);font:600 14px 'Onest',sans-serif;color:var(--secondary);cursor:pointer}\n.ss-drop .ss-choose:hover{background:var(--well)}\n.ss-drop .ss-choose:active{background:var(--line)}\ntable{border-collapse:collapse;width:100%}\nth{border-bottom:2px solid var(--secondary);text-align:left;font-weight:600;padding:10px 12px}\ntd{padding:10px 12px;border:0}\ntbody tr:nth-child(even){background:var(--well)}\ntd.num,th.num{font-variant-numeric:tabular-nums;text-align:right}\n[role=\"status\"]{color:var(--muted);font-size:15px}\n[role=\"status\"].is-error{color:var(--danger)}\n.ss-closing{background:var(--secondary);color:#fff}\n.ss-closing a{color:#fff}\n@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "contact-message",
-    "local-playlist-audit"
+    "executableCapabilityIds": [
+      "contact-message",
+      "local-playlist-audit"
+    ],
+    "authE2E": true,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=Anybody:wght@400;700&display=swap"
   ],
-  "authE2E": true,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Onest:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Anybody:wght@400;700&display=swap"],
   "ogImage": null,
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "Tool",
-    "links": [
-      {
-        "label": "Analyze a playlist",
-        "href": "/"
-      },
-      {
-        "label": "Pricing",
-        "href": "/pricing/"
-      },
-      {
-        "label": "Refunds & cancellations",
-        "href": "/refund/"
-      }
-    ]
-  },
-  {
-    "title": "Learn",
-    "links": [
-      {
-        "label": "Methodology",
-        "href": "/methodology/"
-      },
-      {
-        "label": "About",
-        "href": "/about/"
-      }
-    ]
-  },
-  {
-    "title": "Trust",
-    "links": [
-      {
-        "label": "Contact",
-        "href": "/contact/"
-      },
-      {
-        "label": "Privacy",
-        "href": "/privacy/"
-      },
-      {
-        "label": "Terms",
-        "href": "/terms/"
-      },
-      {
-        "label": "Cookies",
-        "href": "/cookies/"
-      }
-    ]
+    {
+      "title": "Tool",
+      "links": [
+        {
+          "label": "Analyze a playlist",
+          "href": "/"
+        },
+        {
+          "label": "Pricing",
+          "href": "/pricing/"
+        },
+        {
+          "label": "Refunds & cancellations",
+          "href": "/refund/"
+        }
+      ]
+    },
+    {
+      "title": "Learn",
+      "links": [
+        {
+          "label": "Methodology",
+          "href": "/methodology/"
+        },
+        {
+          "label": "About",
+          "href": "/about/"
+        }
+      ]
+    },
+    {
+      "title": "Trust",
+      "links": [
+        {
+          "label": "Contact",
+          "href": "/contact/"
+        },
+        {
+          "label": "Privacy",
+          "href": "/privacy/"
+        },
+        {
+          "label": "Terms",
+          "href": "/terms/"
+        },
+        {
+          "label": "Cookies",
+          "href": "/cookies/"
+        }
+      ]
+    }
+  ],
+  "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with Spotify. Your files are analyzed in your browser and never uploaded; subscriptions are managed and cancelled from the pricing page.",
+  "analyticsTags": {
+    "ga4": "G-HWBB1JCPK5",
+    "clarity": "zwjj0jjkg0",
+    "gtm": "GTM-TR94W6P5",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "playlist-analyzer.net"
+    }
   }
-],
-  "footerNote": "Playlist Analyzer is an independent site run by its owner and is not affiliated with Spotify. Your files are analyzed in your browser and never uploaded; subscriptions are managed and cancelled from the pricing page."
 }
