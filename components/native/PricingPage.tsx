@@ -9,10 +9,11 @@ import { Faq, PlanCard, Plans, Section, inline as renderCopy } from "@/component
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { siteConfig } from "@/lib/site-config";
 import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
 import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
 import { PlanActions } from "./PlanActions";
 
-type Props = { route?: string; content: PageContent; config: { language?: string } };
+type Props = { route?: Route; content: PageContent; config: SiteConfig };
 
 type ComparisonTable = {
   caption?: string;

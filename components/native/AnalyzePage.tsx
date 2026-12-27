@@ -1,11 +1,12 @@
 import { Section, Points, Cards, Closing } from "@/components/Layout";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
 
 type Props = {
-  route?: string;
+  route?: Route;
   content: PageContent & { closing?: { title: string; body: string; href?: string; cta: string } };
-  config: { language?: string };
+  config: SiteConfig;
 };
 
 function Body({ text }: { text: string }) {

@@ -4,6 +4,7 @@
 // The approved comp's markup, ported to this site's components and copy.
 
 import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -11,9 +12,9 @@ import { Section, Points } from "@/components/Layout";
 import PlaylistAudit from "./PlaylistAudit";
 
 type Props = {
-  route?: string;
+  route?: Route;
   content: PageContent;
-  config?: { language?: string };
+  config?: SiteConfig;
 };
 
 type TableLike = { headers?: string[]; rows?: string[][] };

@@ -8,13 +8,14 @@ import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { HeroTool } from "@/components/Layout";
 import { ContentSections } from "@/components/native/PageParts";
 import type { PageContent } from "@/lib/content";
+import type { Route, SiteConfig } from "@/lib/site-config";
 import { siteConfig } from "@/lib/site-config";
 import { ContactForm } from "@/components/native/ContactForm";
 
 type Props = {
-  route?: string;
+  route?: Route;
   content: PageContent;
-  config: { language?: string };
+  config: SiteConfig;
 };
 
 export default function ContactPage({ content }: Props) {
