@@ -279,7 +279,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       <div
         className="ss-tool"
         data-capability="local-playlist-audit"
-        data-operation="audit"
+        data-operation="tool-spec"
         data-state={working ? "working" : report ? "success" : error ? "error" : "idle"}
         id="tool"
       >

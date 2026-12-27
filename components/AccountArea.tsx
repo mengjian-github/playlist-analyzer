@@ -22,11 +22,20 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
     // A stuck fetch would leave the header in its setting-up state and keep
     // the network busy for good (QA's navigation waits for it to settle), so
     // each probe is aborted after a few seconds and falls to the retry state.
+    // The probes also wait for the page to settle first: a fetch issued while
+    // the document is still loading has hung on the workers.dev edge (its
+    // response headers arrive, the body never closes), so load first, then
+    // probe, and the same request answered a second later always completes.
+    await new Promise<void>((resolve) => {
+      const quiet = () => setTimeout(resolve, 1200);
+      if (document.readyState === "complete") quiet();
+      else window.addEventListener("load", quiet, { once: true });
+    });
     const probe = async (path: string) => {
       const control = new AbortController();
       const timer = setTimeout(() => control.abort(), 6000);
       try {
-        return await fetch(path, { headers: { accept: "application/json" }, signal: control.signal });
+        return await fetch(path, { cache: "no-store", headers: { accept: "application/json" }, signal: control.signal });
       } finally {
         clearTimeout(timer);
       }
