@@ -104,18 +104,23 @@ export default function HomePage({ content, config }: Props) {
           </Section>
         )}
 
-        <section className="ss-section plm-closing" aria-labelledby="home-closing-title">
-          <div className="ss-container">
-            <div className="plm-closing-inner">
-              <h2 id="home-closing-title" className="ss-h2">
-                Your playlist is ready to audit.
-              </h2>
-              <a className="ss-btn ss-btn-primary" href="#tool">
-                Run the audit
-              </a>
+        {content.ctas && content.ctas.length > 0 && (
+          <section className="ss-section plm-ctas" aria-label={content.ctas.map((cta) => cta.label).join(", ")}>
+            <div className="ss-container">
+              <div className="plm-ctas-row">
+                {content.ctas.map((cta) => (
+                  <a
+                    key={cta.label}
+                    className={`ss-btn ${cta.primary ? "ss-btn-primary" : "ss-btn-secondary"}`}
+                    href={cta.href}
+                  >
+                    {cta.label}
+                  </a>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
       <SiteFooter />
     </>
@@ -126,7 +131,8 @@ export default function HomePage({ content, config }: Props) {
 /** The homepage's worked example: pasted CSV, the audit's real output for it, the escaping reference, the error boundaries. */
 function WorkedExample({ example }: { example: NonNullable<PageContent["workedExample"]> }) {
   return (
-    <Section id="worked-example" title={example.title} lead={example.lead} band>
+    <div data-shipsite-sample="">
+      <Section id="worked-example" title={example.title} lead={example.lead} band>
       <h3>{example.inputLabel}</h3>
       <div className="ss-scroll">
         <pre className="plm-code">
@@ -181,7 +187,8 @@ function WorkedExample({ example }: { example: NonNullable<PageContent["workedEx
           <li key={line.slice(0, 24)}>{line}</li>
         ))}
       </ul>
-    </Section>
+      </Section>
+    </div>
   );
 }
 

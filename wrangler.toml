@@ -51,6 +51,11 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-4ebac79f-756-playlist-analyz.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_4ebac79f-756"
+# Stripe test-mode price ids for the contract's tiers (created and tagged with
+# SHIPSITE_PROJECT_ID + shipsite_tier_id; the Worker charges with these).
+PAYMENT_PRICE_PRO = "price_1Ur7j3GILeKe9UoawaNa3ZZL"
+PAYMENT_PRICE_PRO_ANNUAL = "price_1Ur7j5GILeKe9Uoa0HPIGCeu"
+PAYMENT_PRICE_LIFETIME = "price_1Ur7j6GILeKe9UoaHuQILnyf"
 
 [env.production]
 name = "playlist-analyzer-net"
@@ -73,6 +78,10 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://playlist-analyzer.net"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_4ebac79f-756"
+# Stripe live-mode price ids for the contract's tiers.
+PAYMENT_PRICE_PRO = "price_1Ur7j8GILeKe9UoaCpCxUZOp"
+PAYMENT_PRICE_PRO_ANNUAL = "price_1Ur7j9GILeKe9UoaazK6F3k5"
+PAYMENT_PRICE_LIFETIME = "price_1Ur7jBGILeKe9UoavQ5uLez3"
 
 [[env.preview.d1_databases]]
 binding = "DB"

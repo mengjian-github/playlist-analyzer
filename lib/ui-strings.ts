@@ -32,7 +32,7 @@ const primary = {
   toolChooseFile: "Choose files",
   toolDropHint: "or drop them here",
   toolDropTitle: "Drop your playlist files",
-  toolDropSub: "CSV, Spotify JSON, or audio files",
+  toolDropSub: "Read in your browser — nothing is uploaded.",
   toolFileCount: "{count} file(s) selected",
   toolMoreOptions: "More options",
   toolStart: "Start audit",
@@ -70,6 +70,8 @@ const primary = {
   toolKey: "Key",
   toolCamelot: "Camelot",
   toolEnergy: "Energy",
+  toolFile: "File",
+  toolDuration: "Length",
   toolTrackList: "Tracks read",
   toolDownloadCsv: "Download the safe CSV",
   toolCopyReport: "Copy report",
@@ -116,6 +118,17 @@ const primary = {
   limitTitleMb: "The free plan reads files up to {free} MB",
   limitFreeLine: "You picked {picked} of {free} allowed on the free plan.",
   limitWorkaround: "Trim the file and run it again, or go Pro for up to {paid} {unit} a time.",
+
+  // Pricing page — the plans block's own controls and small print.
+  planBillingMonthly: "Monthly",
+  planBillingYearly: "Yearly",
+  planChoose: "Choose {plan}",
+  planSalesPaused: "Sales open soon",
+  planManage: "Manage / cancel subscription",
+  planRec: "Recommended",
+  planYearlyTerms: "Billed $70 a year. Saves $14 against monthly.",
+  planLifetimeTerms: "No renewal.",
+  planTableChecked: "Prices and limits checked",
 } satisfies Record<string, string>;
 
 /** Strings the tool uses on top of `primary`: file-list chrome, free-plan
@@ -123,8 +136,8 @@ const primary = {
 const extraCopy = {
   filesRemove: "Remove",
   filesLabel: "Selected files",
-  dropLabel: "Playlist files",
-  dropHint: "or drop them here",
+  dropLabel: "Choose playlist files",
+  dropHint: "Playlist CSV, Spotify JSON or audio files — or drop them here",
   audioHintLabel: "Audio files",
   tierPaidName: "Pro",
   tierUnlimitedLabel: "unlimited",
@@ -136,6 +149,11 @@ const extraCopy = {
   summaryDuplicates: "Duplicates",
   summaryMissing: "Missing fields",
   toolErrorUnknown: "The audit did not finish. Your files stay on this page — try again.",
+  accountSignIn: "Sign in",
+  accountSignOut: "Sign out",
+  accountSettingUp: "Sign-in is being set up",
+  accountRetry: "Retry",
+  accountFree: "Free plan",
 } satisfies Record<string, string>;
 
 /** The offer every paywall card carries: the entry plan's checkout. */

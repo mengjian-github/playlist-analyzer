@@ -1045,3 +1045,56 @@ h1, h2, h3, h4 {
   min-block-size: var(--ss-control, 44px);
   min-inline-size: min(100%, var(--ss-control, 44px));
 }
+
+/* ── Reading measure: cap paragraphs so no line runs past a comfortable width. */
+.ss-main :where(p) {
+  max-inline-size: 72ch;
+}
+.ss-lede {
+  max-inline-size: 64ch;
+}
+.plm-hero .ss-lede {
+  margin-inline: auto;
+}
+
+/* ── FAQ: separate by space, not hairlines (frame.css draws borders; the
+   taste rule allows lines only for real tables and form fields). */
+main .ss-faq,
+main .ss-faq-list {
+  border-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+.ss-faq-item {
+  border-block-end: 0;
+}
+main details:not([class]) {
+  border-block-end: 0;
+}
+
+/* ── Pricing page additions. */
+.ss-plan-manage {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  color: var(--plm-ink-soft);
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--plm-ink-soft) 45%, transparent);
+}
+.ss-plan-manage:hover {
+  color: var(--plm-accent);
+  text-decoration-color: currentColor;
+}
+.ss-plan-manage:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+}
+.ss-table-note {
+  margin-block-start: 0.6rem;
+  font-size: 0.8125rem;
+  color: var(--plm-ink-soft);
+}
