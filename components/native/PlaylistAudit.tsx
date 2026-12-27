@@ -303,7 +303,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
           if (event.dataTransfer.files.length) addFiles(Array.from(event.dataTransfer.files));
         }}>
           <Dropzone choose={ui.dropLabel} file={
-            <input id="playlist-audit-input" data-tool-input="files" ref={fileInputRef} type="file" multiple
+            <input id="pa-file" data-tool-input="pa-file" ref={fileInputRef} type="file" multiple
               onChange={event => { if (event.currentTarget.files?.length) addFiles(Array.from(event.currentTarget.files)); event.currentTarget.value = ""; }} />
           }>{ui.dropHint}</Dropzone>
         </div>

@@ -206,6 +206,11 @@ function parseDuration(raw: string, column: string): { ms: number | null; known:
   const col = normHeader(column);
   if (/\bms\b|millis/.test(col)) return { ms: value, known: true }; // explicit milliseconds, once
   if (col.includes("sec") || /(^| )s( |$)/.test(col)) return { ms: value * 1000, known: true }; // explicit seconds, once
+  // A bare "duration"/"length"/"time" column states seconds (the common
+  // spreadsheet export, e.g. duration 214 = 3:34); only a column that says
+  // ms keeps milliseconds, and a header-less sheet keeps the ms assumption
+  // (the original behaviour the owner pinned).
+  if (col.includes("dur") || col.includes("length") || col.includes("time")) return { ms: value * 1000, known: true };
   return { ms: value, known: false }; // bare column name: assume ms
 }
 

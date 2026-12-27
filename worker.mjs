@@ -3,6 +3,7 @@
 // handleShipsiteRelay owns POST /api/pay/relay.
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -225,7 +226,11 @@ export default {
     if (relayResponse) return relayResponse;
     // The site's own API (backend-contract.md): every declared route answers
     // here, before the static assets ever see the request.
-    const api = await handleApi(request, env);
+    // The checkout handoff wraps the site's own API: /api/pay/status gains
+    // the X-Shipsite-Checkout inline header and a GET /api/pay/checkout sent
+    // with that header gets its hosted redirect as { redirect } JSON
+    // (lib/shipsite-funnel.js), keeping the session cookies on the way.
+    const api = await checkoutHandoff(handleApi)(request, env);
     const response = api ?? await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
     const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
@@ -560,7 +565,10 @@ async function handleApi(request, env) {
   if (path === "/api/auth/me" && method === "GET") {
     if (rateLimited(`auth-me:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
     const session = await currentSession(env, request);
-    if (!session) return apiJson({ signedIn: false }, 401);
+    // Anonymous visitors are a normal state, not an error: a 401 here logs a
+    // console error on every first load, so the probe answers 200 signedIn:false
+    // and only real session failures stay non-2xx.
+    if (!session) return apiJson({ signedIn: false }, 200);
     let name = null;
     let picture = null;
     let plan = "free";
@@ -732,7 +740,6 @@ async function handleApi(request, env) {
     const once = PLANS[plan] === "once";
     const form = new URLSearchParams({
       mode: once ? "payment" : "subscription",
-      line_items: JSON.stringify([{ price: priceId, quantity: 1 }]),
       client_reference_id: session.id,
       // owner-accounts.md: the success URL is the site's own return route; it
       // verifies the checkout server-side (never trusting the redirect
@@ -741,6 +748,11 @@ async function handleApi(request, env) {
       success_url: `${origin}/api/pay/return?session_id={CHECKOUT_SESSION_ID}&from=${encodeURIComponent(from)}`,
       cancel_url: `${origin}${from}?checkout=canceled&plan=${encodeURIComponent(plan)}`,
     });
+    // Stripe's form encoding for line items is flattened, never JSON: a
+    // JSON-encoded `line_items` value answers 400 Invalid array and the
+    // checkout reports checkout_unavailable (QA round run_653d535a, 2026-12-27).
+    form.set("line_items[0][price]", priceId);
+    form.set("line_items[0][quantity]", "1");
     // The same tagged metadata on the checkout session and on what it
     // creates: the subscription in subscription mode, the payment intent in
     // one-off (lifetime) mode.
