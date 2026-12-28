@@ -4,6 +4,7 @@
 import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
+import { SERVER_ONLY_EVENT_NAMES } from "./backend/trial-task.mjs";
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -476,14 +477,23 @@ async function fulfillStripeEvent(event, env) {
 
   const writes = [];
   if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
-    if (object.payment_status && object.payment_status !== "paid") return true;
+    // A grant needs the full receipt (owner-accounts.md): an explicit
+    // payment_status=paid — an absent or unpaid status never grants, the
+    // event is only acknowledged — plus our project's metadata, the tier,
+    // the buyer, a local order reference, the provider mode, the amount and
+    // the currency. Anything missing stays ungranted (throwing = retry).
+    if (object.payment_status !== "paid") return true;
+    if (String(metadata.shipsite_project_id || "") !== String(env.SHIPSITE_PROJECT_ID || "")) return true;
     const tier = String(metadata.shipsite_tier_id || metadata.shipsite_plan || "").slice(0, 64);
     const customerId = String(object.customer || "").slice(0, 128);
-    if (!tier || !customerId) throw new Error("fulfill_grant_incomplete");
-    const subscriptionId = String(object.subscription || "").slice(0, 128) || null;
-    const clientRef = String(object.client_reference_id || orderId || "").slice(0, 128) || null;
+    const mode = object.mode === "subscription" || object.mode === "payment" ? object.mode : null;
     const amountUsd = typeof object.amount_total === "number" ? object.amount_total / 100 : null;
     const currency = object.currency ? String(object.currency).slice(0, 16) : null;
+    if (!tier || !customerId || !orderId || !mode || amountUsd === null || amountUsd < 0 || !currency) {
+      throw new Error("fulfill_grant_incomplete");
+    }
+    const subscriptionId = String(object.subscription || "").slice(0, 128) || null;
+    const clientRef = String(object.client_reference_id || orderId || "").slice(0, 128) || null;
     const livemode = event.livemode === true || object.livemode === true ? 1 : 0;
     // A one-time (lifetime) grant has no period to end; the entitlement runs
     // ten years, re-granted by the same idempotent write on each receipt.
@@ -793,7 +803,10 @@ async function handleApi(request, env) {
         if (resp.ok) {
           const s = await resp.json();
           const ours = s && s.metadata && s.metadata.shipsite_project_id === (env.SHIPSITE_PROJECT_ID || "");
-          const paid = s && (s.payment_status === "paid" || (!s.payment_status && s.status === "complete"));
+          // Only an explicit payment_status=paid grants — an absent or unpaid
+          // status stays pending; the signed webhook completes the grant when
+          // the payment settles (fulfillStripeEvent enforces the same rule).
+          const paid = s && s.payment_status === "paid";
           if (ours && paid) {
             granted = await fulfillStripeEvent(
               { id: `return_${s.id}`, type: "checkout.session.completed", livemode: s.livemode === true, data: { object: s } },
@@ -923,6 +936,11 @@ async function handleApi(request, env) {
     }
     const name = typeof body?.name === "string" ? body.name.slice(0, 64) : "";
     if (!name) return apiJson({ error: "bad_request" }, 400);
+    // Server-only events (owner-accounts.md) — checkout_started,
+    // checkout_completed, checkout_expired, payment_failed, purchase, refund,
+    // paid_task and trial_task — carry server evidence a browser claim cannot
+    // supply, so a posted one is refused, never stored.
+    if (SERVER_ONLY_EVENT_NAMES.has(name)) return apiJson({ error: "bad_request" }, 400);
     if (!env.DB) return apiJson({ error: "storage_unavailable" }, 503);
     try {
       await env.DB.prepare("INSERT INTO analytics_events (name, props, route, session) VALUES (?, ?, ?, ?)")
@@ -943,3 +961,7 @@ async function handleApi(request, env) {
   // built 404 page.
   return apiJson({ error: "not_found" }, 404);
 }
+
+// Exported so offline fixture tests can exercise fulfillment without live
+// calls or signature setup; the runtime ignores extra named exports.
+export { fulfillStripeEvent };
