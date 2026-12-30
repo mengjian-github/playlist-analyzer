@@ -7,8 +7,8 @@
   "sections": [
     {
       "id": "your-files",
-      "title": "Your files stay on your device",
-      "body": "Playlist CSVs, exported JSON and audio files are processed entirely in your browser. They are never uploaded, stored on our servers, or used to track you, and closing the tab clears them from the page."
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     },
     {
       "id": "accounts-and-payments",

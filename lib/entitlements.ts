@@ -18,42 +18,44 @@ export type PlanTier = {
   analysesPerMonth: number | null;
 };
 
-/** The contract (owner, 2026-12): free-first launch, 1,000 tracks / 10 audio files, 4 analyses a month. */
+/** The contract (2026-12-30): free reads one playlist of up to 10,000 tracks and 25 audio files
+ *  per batch; Pro raises the batch to 50,000 tracks, 300 audio files and 10 playlists. */
 export const pricingContract = {
   free: {
-    tracks: 1_000,
-    audioFiles: 10,
+    tracks: 10_000,
+    audioFiles: 25,
     audioMb: 200,
-    analysesPerMonth: 4,
+    analysesPerMonth: null as number | null,
   },
   tiers: [
     {
       id: "pro",
       name: "Pro",
-      priceUsd: 7,
+      priceUsd: 5,
       period: "month",
-      tracksPerAudit: 20_000,
-      audioFilesPerAudit: 100,
+      tracksPerAudit: 50_000,
+      audioFilesPerAudit: 300,
       audioMbPerAudit: 2_000,
-      analysesPerMonth: 31,
+      analysesPerMonth: null,
     },
     {
       id: "pro-annual",
-      name: "Pro annual",
-      priceUsd: 70,
+      name: "Pro yearly",
+      priceUsd: 40,
       period: "year",
-      tracksPerAudit: 20_000,
-      audioFilesPerAudit: 100,
+      tracksPerAudit: 50_000,
+      audioFilesPerAudit: 300,
       audioMbPerAudit: 2_000,
-      analysesPerMonth: 31,
+      analysesPerMonth: null,
     },
     {
+      // Kept only for buyers who already hold it; no longer sold.
       id: "lifetime",
       name: "Lifetime",
       priceUsd: 29,
       period: "once",
-      tracksPerAudit: 20_000,
-      audioFilesPerAudit: 100,
+      tracksPerAudit: 50_000,
+      audioFilesPerAudit: 300,
       audioMbPerAudit: 2_000,
       analysesPerMonth: null,
     },
@@ -66,7 +68,7 @@ export const pricingContract = {
 };
 
 /** The paid tier's allowances, for the limit cards' paid side. */
-export const PAID = { tracks: 20_000, audioFiles: 100 };
+export const PAID = { tracks: 50_000, audioFiles: 300 };
 
 const count = (value: number) => new Intl.NumberFormat("en-US").format(value);
 

@@ -1,40 +1,25 @@
 {
-  "title": "Cookies – Playlist Analyzer",
-  "description": "What cookies Playlist Analyzer sets: a sign-in session for Pro and Stripe checkout cookies. No advertising or tracking cookies.",
-  "h1": "Cookies",
-  "heroText": "Playlist Analyzer keeps cookies to the minimum the site needs to work. The free audit itself sets none.",
+  "title": "Cookie Policy — Playlist Analyzer",
+  "description": "Cookie Policy for Playlist Analyzer: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Playlist Analyzer. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "what-is-set",
-      "title": "What gets set",
-      "body": "",
-      "items": [
-        {
-          "title": "Sign-in session",
-          "body": "If you sign in to [Pro](/pricing/) with Google, a session cookie keeps you signed in between visits. It is not used for advertising."
-        },
-        {
-          "title": "Checkout",
-          "body": "Payments run through Stripe, which sets its own cookies during checkout under its policies."
-        }
-      ]
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "what-is-not-set",
-      "title": "What is never set",
-      "body": "No advertising cookies, no cross-site trackers, no analytics profiles of your playlists. Your files are processed locally and never become cookie data."
-    },
-    {
-      "id": "your-control",
-      "title": "Your control",
-      "body": "You can block or delete cookies in your browser settings; the free tool keeps working, while Pro sign-in needs its session cookie. Everything else we handle is described in the [privacy policy](/privacy/), and questions reach the owner through the [contact form](/contact/)."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Cookies – Playlist Analyzer",
-    "url": "https://playlist-analyzer.net/cookies/"
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-30"
   }
 }

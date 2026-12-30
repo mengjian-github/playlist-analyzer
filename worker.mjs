@@ -409,16 +409,20 @@ const PLANS = { pro: "month", "pro-annual": "year", lifetime: "once" };
 // are what the tool enforces and shows; the paid tiers' are what Pro unlocks,
 // exactly as /api/pay/plan and the pricing page state them.
 const PLAN_LIMITS = {
-  free: { tracks_per_audit: 1000, audio_files_per_audit: 10, audio_mb_per_audit: 200, analyses_per_month: 4, saved_workspaces: 0 },
-  pro: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
-  "pro-annual": { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
-  lifetime: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+  free: { tracks_per_audit: 10000, audio_files_per_audit: 25, audio_mb_per_audit: 200, analyses_per_month: null, saved_workspaces: 0, playlists_per_batch: 1 },
+  pro: { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
+  "pro-annual": { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
+  lifetime: { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
 };
+// Prices from the 2026-12-30 pricing contract: pro $5/month, pro-annual
+// $40/year. lifetime stays mapped only so a buyer granted under the old
+// contract keeps their plan; it is no longer sold.
 const PLAN_PRICES = {
-  pro: { amount_usd: 7, period: "month" },
-  "pro-annual": { amount_usd: 70, period: "year" },
+  pro: { amount_usd: 5, period: "month" },
+  "pro-annual": { amount_usd: 40, period: "year" },
   lifetime: { amount_usd: 29, period: "none" },
 };
+const SELLING_PLANS = ["pro", "pro-annual"];
 
 async function stripeSignatureValid(secret, header, payload) {
   const timestamp = Number(/^t=(\d+)/.exec(header || "")?.[1] || 0);
@@ -722,7 +726,7 @@ async function handleApi(request, env) {
         if (body && typeof body.plan === "string") plan = body.plan;
       } catch { /* the query value stands */ }
     }
-    if (!PLANS[plan]) return apiJson({ error: "plan_not_found" }, 404);
+    if (!SELLING_PLANS.includes(plan)) return apiJson({ error: "plan_not_found" }, 404);
     const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     // The contract's missing-key answer for every billing route.
     if (!secret) return apiJson({ error: "stripe_not_connected" }, 503);

@@ -244,8 +244,8 @@
     {
       "path": "/cookies/",
       "contentKey": "cookies",
-      "title": "Cookies – Playlist Analyzer",
-      "description": "What cookies Playlist Analyzer sets: a sign-in session for Pro and Stripe checkout cookies. No advertising or tracking cookies.",
+      "title": "Cookie Policy — Playlist Analyzer",
+      "description": "Cookie Policy for Playlist Analyzer: data practices, commitments, and how to reach the operator.",
       "index": true,
       "canonical": "/cookies/",
       "navLabel": "Cookies",
@@ -319,8 +319,11 @@
     "surface": "#ffffff",
     "text": "#1b1c24",
     "accent": "#c21e7a",
-    "font": "system-ui, sans-serif"
+    "font": "Figtree, system-ui, sans-serif"
   },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap"
+  ],
   "visual": {
     "layoutArchetype": "A committed magenta stage carries the working bench; below i",
     "navigationModel": "Conventional header: mark and wordmark left, five links grou",

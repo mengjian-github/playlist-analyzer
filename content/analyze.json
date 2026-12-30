@@ -7,12 +7,14 @@
     {
       "label": "Analyze my playlist",
       "href": "/",
-      "primary": true
+      "primary": true,
+      "action": "link"
     },
     {
       "label": "See how readings are made",
       "href": "/methodology/",
-      "primary": false
+      "primary": false,
+      "action": "link"
     }
   ],
   "sections": [

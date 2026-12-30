@@ -4,7 +4,7 @@
 // report beside the button. The engine runs in the browser on the visitor's own
 // files (lib/audit.ts); nothing is uploaded.
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dropzone, PrimaryAction, ToolFrame } from "@/components/Layout";
 import {
   auditFiles,
@@ -45,17 +45,17 @@ const STAGE_KEY: Record<JobStage, keyof UiStrings> = {
 
 const FREE = pricingContract.free;
 
-/** The sample the page offers beside its empty inputs: six tracks, 17:05 of
- * known runtime, one missing duration, one duplicate — the report the page
- * shows below. The visitor's own file pick replaces it. */
-const SAMPLE_CSV = [
-  "Track Name,Artist Name(s),Duration (ms)",
-  "Midnight Drive,Aster Lane,205000",
-  "Paper Lanterns,Marisol Vey,200000",
-  "Midnight Drive,Aster Lane,240000",
-  "Slow Harbour,Cass Meridian,180000",
-  "Folded Maps,Marisol Vey,200000",
-  "Last Film,",
+/** The sample the page offers beside its empty inputs: the six-row worked
+ * example below — 20:39 known, one duplicate group, one missing duration.
+ * The visitor's own file pick replaces it. */
+export const SAMPLE_CSV = [
+  "Title,Artist,Duration",
+  "Night Drive,Nova Reyes,3:42",
+  "Night Drive,Nova Reyes,3:42",
+  "Night Drive,The Glass Maps,4:05",
+  "Harbor Lights,Ada Vale,3:58",
+  "Low Tide,Korin Bell,5:12",
+  "Midnight Loop,Nova Reyes,",
 ].join("\n");
 
 export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
@@ -168,13 +168,21 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       if (controller.signal.aborted || attemptRef.current !== attempt) return;
       setStage(null);
       setProgress(null);
-      const message = err instanceof Error ? err.message : String(err);
+      const code = err instanceof Error ? err.message : String(err);
+      const known: Record<string, string> = {
+        empty: ui.toolErrorNoRows,
+        no_rows: ui.toolErrorNoRows,
+        "no tracks in JSON": ui.toolErrorNoRows,
+        "decode-failed": ui.toolErrorDecode,
+        "no-audio-data": ui.toolErrorNoAudio,
+        "no-audio-api": ui.toolErrorNoAudioApi,
+      };
       setError({
         title: ui.toolErrorUnknownTitle,
-        line: message || ui.toolErrorUnknownLine,
+        line: known[code] ?? (code || ui.toolErrorUnknownLine),
         retry: true,
       });
-      track("task_error", { tool: "playlist-audit", reason: message.slice(0, 80) });
+      track("task_error", { tool: "playlist-audit", reason: code.slice(0, 80) });
     }
   }, [files, working, ui]);
 
@@ -205,21 +213,34 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
       ? ui.toolPrimaryReady
       : ui.toolPrimaryNotReady;
 
+  // The worked example below the tool asks to load this exact sample into the
+  // empty inputs, then brings the visitor back up to the workbench.
+  useEffect(() => {
+    const onTry = () => {
+      loadSample();
+      document.getElementById("tool")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.addEventListener("plm:try-sample", onTry);
+    return () => window.removeEventListener("plm:try-sample", onTry);
+  }, [loadSample]);
+
   const downloadCsv = useCallback(() => {
     if (!report) return;
-    const rows: string[] = ["block,detail,value"];
+    // The working copy as a formula-safe CSV: every cell that could start a
+    // spreadsheet formula gets a leading apostrophe (csvCell), so an exported
+    // title like "=SUM(A1:A9)" opens as text, never as a live formula.
+    const rows: string[] = ["Title,Artist,Duration"];
     for (const p of report.playlists) {
-      for (const d of p.duplicates) rows.push(`duplicate,${csvCell(d.title)},${d.count}`);
-      for (const d of p.sameTitleOtherArtists) rows.push(`same title,${csvCell(d.title)},${d.count}`);
-      for (const m of p.missing) rows.push(`missing,${csvCell(m.field)},row ${m.row} (${m.value || "—"})`);
-      rows.push(`playlist,${csvCell(p.source)},${p.rows.length} tracks`);
-      rows.push(`duration,${csvCell(p.source)},${formatDuration(p.totalKnownSeconds)}`);
-      for (const a of p.artists) rows.push(`artist,${csvCell(a.artist)},${a.count}`);
+      for (const r of p.rows) {
+        rows.push([
+          csvCell(r.title),
+          csvCell(r.artist),
+          r.durationMs != null ? formatDuration(r.durationMs / 1000) : "",
+        ].join(","));
+      }
     }
     for (const a of report.audio) {
-      rows.push(`audio,${csvCell(a.name)},${formatDuration(a.seconds ?? 0)}`);
-      if (a.bpm) rows.push(`bpm,${csvCell(a.name)},${a.bpm}`);
-      if (a.key) rows.push(`key,${csvCell(a.name)},${a.key}`);
+      rows.push([csvCell(a.name), "", a.seconds != null ? formatDuration(a.seconds) : ""].join(","));
     }
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -393,24 +414,12 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         {report && (
           <div ref={resultRef} className="ss-result" data-testid="tool-result" data-tool-output>
             <h3 className="ss-result-title">{ui.toolResultTitle}</h3>
-            <dl className="ss-summary">
-              <div>
-                <dt>{ui.summaryPlaylists}</dt>
-                <dd>{totals?.playlists ?? 0}</dd>
-              </div>
-              <div>
-                <dt>{ui.summaryTracks}</dt>
-                <dd>{totals?.tracks ?? 0}</dd>
-              </div>
-              <div>
-                <dt>{ui.summaryDuplicates}</dt>
-                <dd>{totals?.duplicates ?? 0}</dd>
-              </div>
-              <div>
-                <dt>{ui.summaryMissing}</dt>
-                <dd>{totals?.missing ?? 0}</dd>
-              </div>
-            </dl>
+            <ul className="ss-summary">
+              <li><span>{ui.summaryPlaylists}:</span> <strong>{totals?.playlists ?? 0}</strong></li>
+              <li><span>{ui.summaryTracks}:</span> <strong>{totals?.tracks ?? 0}</strong></li>
+              <li><span>{ui.summaryDuplicates}:</span> <strong>{totals?.duplicates ?? 0}</strong></li>
+              <li><span>{ui.summaryMissing}:</span> <strong>{totals?.missing ?? 0}</strong></li>
+            </ul>
             <p className="ss-result-total">
               {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
             </p>
@@ -559,8 +568,8 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             )}
             <div className="ss-actions">
               <button type="button" className="ss-btn" onClick={downloadCsv}>
-                {ui.toolDownloadCsv}
-              </button>
+                {ui.toolExportCsv}
+          </button>
               <button type="button" className="ss-btn ss-btn-secondary" onClick={copyReport}>
                 {copied ? ui.toolCopied : ui.toolCopyReport}
               </button>

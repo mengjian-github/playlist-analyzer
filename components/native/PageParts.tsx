@@ -106,7 +106,7 @@ export function usePaywallSession(): PaywallSession {
 export type { PageContent };
 
 
-function renderCopy(value: string) {
+export function renderCopy(value: string) {
   const text = String(value ?? "");
   const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
   return chunks.map((chunk, index) => {

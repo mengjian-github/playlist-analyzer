@@ -42,6 +42,7 @@ const primary = {
   toolRetry: "Try again",
   toolClear: "Clear",
   toolSample: "Try a sample playlist",
+  sampleTryButton: "Try this sample in the tool",
   toolAddMissing: "Add a playlist file first",
 
   // Tool — primary action states
@@ -62,7 +63,7 @@ const primary = {
   toolResultEmpty: "Your report appears here.",
   toolDuplicates: "Duplicates to review",
   toolMissing: "Missing fields",
-  toolTotal: "Known total duration",
+  toolTotal: "Known duration",
   toolArtists: "Artist distribution",
   toolAudioReadings: "Audio readings",
   toolBpm: "BPM",
@@ -126,9 +127,26 @@ const primary = {
   planSalesPaused: "Sales open soon",
   planManage: "Manage / cancel subscription",
   planRec: "Recommended",
-  planYearlyTerms: "Billed $70 a year. Saves $14 against monthly.",
+  planYearlyTerms: "Billed $40 a year. Saves $20 against monthly.",
   planLifetimeTerms: "No renewal.",
   planTableChecked: "Prices and limits checked",
+  toolExportCsv: "Export CSV",
+  toolProPreview: "Pro report preview",
+  toolProPreviewHint: "Show the branded report header that Pro adds.",
+  toolReviewTitle: "Review possible duplicates",
+  toolConfirmDup: "Confirm duplicate",
+  toolDismissDup: "Not a duplicate",
+  toolWorkingCopy: "Working copy",
+  toolRemoveRow: "Remove row",
+  toolUndo: "Undo",
+  toolSuggestOrder: "Suggest a running order",
+  toolUndoOrder: "Undo order",
+  toolPrintReport: "Print report",
+  toolArtistShare: "Artist share",
+  toolCompatibility: "Key compatibility",
+  toolErrorNoRows: "No playlist rows found",
+  toolErrorNoAudio: "This audio file has no sound to read.",
+  toolErrorNoAudioApi: "This browser cannot decode audio here.",
 } satisfies Record<string, string>;
 
 /** Strings the tool uses on top of `primary`: file-list chrome, free-plan
@@ -146,8 +164,8 @@ const extraCopy = {
   waitDismiss: "Continue on the free plan",
   summaryPlaylists: "Playlists",
   summaryTracks: "Tracks",
-  summaryDuplicates: "Duplicates",
-  summaryMissing: "Missing fields",
+  summaryDuplicates: "Duplicate groups",
+  summaryMissing: "Missing values",
   toolErrorUnknown: "The audit did not finish. Your files stay on this page — try again.",
   accountSignIn: "Sign in",
   accountSignOut: "Sign out",
@@ -158,8 +176,8 @@ const extraCopy = {
 
 /** The offer every paywall card carries: the entry plan's checkout. */
 const offerCopy = {
-  button: "Go Pro for $7/month",
-  terms: "Pro, $7/month, cancel anytime from your account.",
+  button: "Go Pro for $5/month",
+  terms: "Pro, $5/month, cancel anytime from your account.",
   bullets: [
     "Audit up to {tracks} tracks at once",
     "Read up to {audio} audio files per audit",

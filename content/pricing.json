@@ -7,7 +7,8 @@
     {
       "label": "Audit a set free",
       "href": "/",
-      "primary": false
+      "primary": false,
+      "action": "link"
     },
     {
       "label": "Start Pro monthly",

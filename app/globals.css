@@ -3,33 +3,36 @@
    home page's own classes; the geometry (containers, controls, section rhythm) is the platform's frame.css. */
 
 :root {
-  /* The ground is a warm off-white, the surface pure white, the ink a near-black green — a listening room,
-     which is where playlist files get checked. */
-  --plm-bg: #f1f3f4;
-  --plm-well: #e4e8ea;
+  /* Set-sheet soundcheck: a cool paper ground, white surfaces, near-black ink,
+     and one saturated hot-cue magenta that carries the stage band and the
+     primary action. */
+  --plm-bg: #f2f1f4;
+  --plm-well: #e9e7ee;
   --plm-surface: #ffffff;
-  --plm-ink: #20262b;
-  --plm-ink-soft: #57626a;
-  --plm-accent: #b81d6e;
-  --plm-accent-hover: #9c175c;
-  --plm-accent-press: #8f1455;
-  --plm-accent-faint: #f6e8ef;
-  --plm-accent-soft: #d9aac3;
-  --plm-accent-ink: #7c1150;
-  --plm-line: #d4d9db;
+  --plm-ink: #1b1c24;
+  --plm-ink-soft: #5b5e6e;
+  --plm-accent: #c21e7a;
+  --plm-accent-hover: #a81869;
+  --plm-accent-press: #8f1459;
+  --plm-accent-faint: #f7e9f1;
+  --plm-accent-soft: #e3b7d2;
+  --plm-accent-ink: #654257;
+  --plm-line: #d5d3dc;
   --plm-line-strong: #8a959c;
   --plm-warn: #7a4a09;
   --plm-warn-bg: #fbf3e2;
   --plm-danger: #a11236;
 
-  --plm-radius: 16px;
+  --plm-radius: 14px;
   --plm-radius-well: 12px;
   --plm-radius-sm: 10px;
 
-  --font-onest: "Onest", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --font-anybody: "Anybody", "Onest", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
-  --plm-font: var(--font-onest);
-  --plm-font-display: var(--font-anybody);
+  --font-figtree: "Figtree", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-syne: "Syne", "Figtree", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --font-onest: var(--font-figtree);
+  --font-anybody: var(--font-syne);
+  --plm-font: var(--font-figtree);
+  --plm-font-display: var(--font-syne);
 
   --plm-pad: clamp(1rem, 3vw, 1.75rem);
   --plm-gap: clamp(1.25rem, 2.5vw, 2rem);
@@ -1249,4 +1252,78 @@ main details:not([class]) {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+
+/* The home's soundcheck stage: the one magenta field carries the title and the
+   white workbench; the intro and the quiet next-step links sit under the tool. */
+.ss-home .ss-hero {
+  background: var(--plm-accent);
+  border-radius: var(--plm-radius);
+  padding: var(--space-6) var(--space-5);
+}
+.ss-home .ss-hero .ss-h1 { color: #fff; }
+.ss-home .ss-hero .ss-lede { color: rgba(255, 255, 255, 0.94); }
+.ss-home .ss-hero .ss-muted { color: rgba(255, 255, 255, 0.88); }
+.plm-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) 0 0;
+}
+
+/* The worked example: the real sample input beside the engine's own output. */
+.plm-sample {
+  margin: var(--space-5) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--plm-line);
+  border-left: 3px solid var(--plm-accent);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 44rem;
+}
+.plm-sample figcaption {
+  font-weight: 650;
+  font-size: 0.9375rem;
+  color: var(--plm-ink-soft);
+}
+.plm-sample-input {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-well);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  white-space: pre;
+}
+.plm-sample-output {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+.plm-sample-output > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.plm-sample-output dt {
+  font-size: 0.8125rem;
+  color: var(--plm-ink-soft);
+}
+.plm-sample-output dd {
+  margin: 0;
+  font-family: var(--plm-font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--plm-ink);
+}
+.plm-sample .ss-btn { align-self: flex-start; }
+@media (max-width: 640px) {
+  .ss-home .ss-hero { padding: var(--space-4) var(--space-3); }
 }

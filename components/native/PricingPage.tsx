@@ -28,7 +28,7 @@ type SectionLike = {
   table?: ComparisonTable;
 };
 
-const QUOTAS = ["20,000 tracks per analysis", "100 audio files per session", "31 analyses per month"];
+const QUOTAS = ["50,000 tracks per audit", "300 audio files per batch", "10 playlists per batch"];
 
 export default function PricingPage({ content, config }: Props) {
   const t = uiStringsFor(config?.language ?? "en");
@@ -78,7 +78,7 @@ export default function PricingPage({ content, config }: Props) {
                   />
                   <PlanCard
                     name={<>{byName("Pro")?.title ?? "Pro"} <span className="ss-plan-rec">{t.planRec}</span></>}
-                    price="$7"
+                    price="$5"
                     period="a month"
                     featured
                     billing="month"
@@ -87,20 +87,12 @@ export default function PricingPage({ content, config }: Props) {
                   />
                   <PlanCard
                     name={byName("Pro yearly")?.title ?? "Pro yearly"}
-                    price="$5.83"
+                    price="$3.33"
                     period="a month"
-                    terms={t.planYearlyTerms}
+                    terms="Billed $40 yearly. Save 33% against monthly."
                     billing="year"
                     features={["Same limits as monthly Pro", ...QUOTAS]}
                     action={<PlanActions tier="pro-annual" label={choose("Pro yearly")} pausedLabel={t.planSalesPaused} />}
-                  />
-                  <PlanCard
-                    name={byName("Lifetime")?.title ?? "Lifetime"}
-                    price="$29"
-                    period="once"
-                    terms={t.planLifetimeTerms}
-                    features={["Same limits as Pro", ...QUOTAS]}
-                    action={<PlanActions tier="lifetime" label={choose("Lifetime")} pausedLabel={t.planSalesPaused} />}
                   />
                 </Plans>
                 <p className="ss-plan-manage">
