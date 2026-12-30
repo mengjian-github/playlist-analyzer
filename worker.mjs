@@ -221,19 +221,6 @@ export default {
     // /api/pay/webhook below). Both return null on every other route, so
     // /api/auth/me, /api/auth/logout and /api/pay/webhook still reach the
     // site's own handlers in handleApi.
-    // A guest who bought and later signs in keeps the purchase: bind the
-    // guest cookie's entitlement to the signed-in session (same browser),
-    // before the platform me handler reads the plan by the session id.
-    if (new URL(request.url).pathname === "/api/auth/me" && guestRef(request)) {
-      try {
-        const session = await currentSession(env, request);
-        const guest = guestRef(request);
-        if (session && guest && env.DB) {
-          await env.DB.prepare("UPDATE shipsite_plans SET client_ref = ? WHERE client_ref = ?")
-            .bind(session.id, guest).run();
-        }
-      } catch { /* a conflicting row keeps its own buyer */ }
-    }
     const authResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4ebac79f-756" });
     if (authResponse) return authResponse;
     const relayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4ebac79f-756", fulfill: (event, e) => fulfillStripeEvent(event, e) });
@@ -338,25 +325,6 @@ function clientIp(request) {
   const forwarded = request.headers.get("X-Forwarded-For");
   if (forwarded) return forwarded.split(",")[0].trim();
   return "unknown";
-}
-
-// A buyer who has not signed in: the payment contract binds an order to a
-// buyer OR a guest session. The guest id is an opaque first-party cookie,
-// kept across checkout, return and a later sign-in in the same browser.
-const GUEST_COOKIE = "shipsite_guest";
-function guestRef(request) {
-  const value = readCookie(request, GUEST_COOKIE);
-  return value && /^guest_[0-9a-f]{24}$/.test(value) ? value : null;
-}
-function guestCookie(id) {
-  return `${GUEST_COOKIE}=${id}; Path=/; Max-Age=31536000; HttpOnly; Secure; SameSite=Lax`;
-}
-// The environment picks the payment key, never which key happens to be
-// bound: preview charges with the test key, production with the live one.
-function paymentSecret(env) {
-  return env.SHIPSITE_ENVIRONMENT === "production"
-    ? env.PAYMENT_SECRET_KEY || ""
-    : env.PAYMENT_TEST_SECRET_KEY || "";
 }
 
 function readCookie(request, name) {
@@ -610,26 +578,7 @@ async function handleApi(request, env) {
     // Anonymous visitors are a normal state, not an error: a 401 here logs a
     // console error on every first load, so the probe answers 200 signedIn:false
     // and only real session failures stay non-2xx.
-    if (!session) {
-      // A guest buyer keeps their allowance without an account: the order
-      // was bound to the guest cookie at checkout.
-      const guest = guestRef(request);
-      if (guest && env.DB) {
-        try {
-          const entitlement = await env.DB
-            .prepare(
-              "SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status IN ('active','trialing') " +
-                "ORDER BY current_period_end DESC LIMIT 1",
-            )
-            .bind(guest)
-            .first();
-          if (entitlement && entitlement.tier) {
-            return apiJson({ signedIn: false, plan: entitlement.tier, subscription: true });
-          }
-        } catch { /* the free default stands */ }
-      }
-      return apiJson({ signedIn: false }, 200);
-    }
+    if (!session) return apiJson({ signedIn: false }, 200);
     let name = null;
     let picture = null;
     let plan = "free";
@@ -693,7 +642,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     if (sessionId) {
       const answer = { status: "pending", plan: null, paid: false };
-      const secret = paymentSecret(env);
+      const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
       if (secret && env.DB) {
         try {
           const resp = await fetch(
@@ -731,7 +680,7 @@ async function handleApi(request, env) {
   }
 
   if (path === "/api/pay/status" && method === "GET") {
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     const live = /^s[kc]_live_|^rk_live_/.test(secret);
     let products = [];
     if (secret) {
@@ -774,23 +723,14 @@ async function handleApi(request, env) {
       } catch { /* the query value stands */ }
     }
     if (!PLANS[plan]) return apiJson({ error: "plan_not_found" }, 404);
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     // The contract's missing-key answer for every billing route.
     if (!secret) return apiJson({ error: "stripe_not_connected" }, 503);
     const session = await currentSession(env, request);
-    // A signed-out visitor buys as a guest (the payment contract binds an
-    // order to a buyer or a guest session); the free tool stays anonymous
-    // and Stripe collects the buyer's email on its hosted page.
-    let guest = null;
-    let newGuestCookie = null;
     if (!session) {
-      guest = guestRef(request);
-      if (!guest) {
-        guest = `guest_${randomHex(12)}`;
-        newGuestCookie = guestCookie(guest);
-      }
+      // A signed-out visitor goes to sign-in (the contract's route order).
+      return apiRedirect(`/api/auth/google/start?from=${encodeURIComponent(keptPath(request))}`);
     }
-    const buyerRef = session ? session.id : guest;
     const priceId = env[`PAYMENT_PRICE_${String(plan).toUpperCase().replace(/-/g, "_")}`] || "";
     if (!priceId) return apiJson({ error: "plan_not_found" }, 404);
     const from = keptPath(request);
@@ -810,7 +750,7 @@ async function handleApi(request, env) {
     const once = PLANS[plan] === "once";
     const form = new URLSearchParams({
       mode: once ? "payment" : "subscription",
-      client_reference_id: buyerRef,
+      client_reference_id: session.id,
       // owner-accounts.md: the success URL is the site's own return route; it
       // verifies the checkout server-side (never trusting the redirect
       // alone), grants on the same path as the webhook, then sends the buyer
@@ -831,7 +771,7 @@ async function handleApi(request, env) {
       form.append(`metadata[${key}]`, value);
       form.append(once ? `payment_intent_data[metadata][${key}]` : `subscription_data[metadata][${key}]`, value);
     }
-    if (session && session.email) form.set("customer_email", session.email);
+    if (session.email) form.set("customer_email", session.email);
     let checkout = null;
     try {
       const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -842,7 +782,7 @@ async function handleApi(request, env) {
       if (response.ok) checkout = await response.json();
     } catch { /* the 502 below */ }
     if (!checkout || !checkout.url) return apiJson({ error: "checkout_unavailable" }, 502);
-    return apiRedirect(checkout.url, newGuestCookie ? { "Set-Cookie": newGuestCookie } : undefined);
+    return apiRedirect(checkout.url);
   }
 
   if (path === "/api/pay/return" && method === "GET") {
@@ -853,7 +793,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     const fromParam = url.searchParams.get("from") || "/pricing/";
     const safeFrom = fromParam.startsWith("/") && !fromParam.startsWith("//") ? fromParam : "/pricing/";
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     let granted = false;
     if (secret && sessionId && env.DB) {
       try {
@@ -888,7 +828,7 @@ async function handleApi(request, env) {
     if (rateLimited(`pay-portal:${ip}`, 10, 60_000)) {
       return wantsJson(request) ? apiJson({ error: "rate_limited" }, 429) : apiRedirect("/pricing/?portal=unavailable");
     }
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     if (!secret) {
       return wantsJson(request) ? apiJson({ error: "stripe_not_connected" }, 503) : apiRedirect("/pricing/?portal=unavailable");
     }
@@ -1015,15 +955,6 @@ async function handleApi(request, env) {
       return apiJson({ error: "storage_unavailable" }, 503);
     }
     return apiJson({ ok: true }, 202);
-  }
-
-  // Sign-in start/callback when handleShipsiteAuth did not serve them (the
-  // broker pair is not bound): a browser navigation lands on the home page's
-  // plain-words notice instead of raw JSON; the page's own fetch calls keep
-  // a JSON answer.
-  if (method === "GET" && (path === "/api/auth/google/start" || path === "/api/auth/google/callback")) {
-    if (wantsJson(request)) return apiJson({ error: "sign_in_not_ready" }, 503);
-    return apiRedirect("/?signin=soon");
   }
 
   // An /api address the site does not declare stays a JSON 404, never the
