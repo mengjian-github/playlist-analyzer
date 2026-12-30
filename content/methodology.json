@@ -1,7 +1,7 @@
 {
-  "title": "How Playlist Analyzer Works – Methods and Limits",
+  "title": "Playlist Analysis Methodology — Duplicates, BPM, Key & Energy",
   "description": "Playlist Analyzer reads your CSV, Spotify export JSON or local audio files in your browser and shows every method behind the numbers: BPM, key, Camelot compatibility, duplicates and duration totals.",
-  "h1": "How Playlist Analyzer Works: Methods and Limits",
+  "h1": "How this playlist analysis works",
   "heroText": "Find out how playlist analysis works here by checking one number at a time. A playlist export provides labeled rows. A sound file supplies a waveform. This playlist analysis guide follows both paths and shows how to reproduce a duplicate count, a duration total and a missing-field warning.",
   "ctas": [
     {
@@ -39,7 +39,7 @@
         },
         {
           "title": "Artist credits",
-          "body": "A second artist in the printed credit can turn a solo name into a different label. Decide whether you want to group collaborations with solo entries. Keep the printed credits in one copy and make your grouping changes in another."
+          "body": "A second artist in the printed credit can turn a solo name into a different label. Decide whether you want to group collaborations with solo entries. Keep the printed credits in one copy and make your grouping changes in another. Playlist analysis keeps the printed credits so your grouping stays reversible."
         }
       ]
     },
@@ -156,7 +156,7 @@
       "items": [
         {
           "title": "Spreadsheet text",
-          "body": "Names in the output can contain punctuation that spreadsheet programs interpret in different ways. Use a text import and review the columns before relying on them. For background, see the [leading-character rule in OWASP's CSV injection guide](https://hunting.owasp.org/payloads/csv-injection). A title with a comma is a good check that the whole value stays together."
+          "body": "Names in the output can contain punctuation that spreadsheet programs interpret in different ways. Use a text import and review the columns before relying on them. For background, see the [leading-character rule in OWASP's CSV injection guide](https://hunting.owasp.org/payloads/csv-injection). A title with a comma is a good check that the whole value stays together. A playlist analysis export is plain text, so import it as text."
         },
         {
           "title": "Summary and download",
@@ -164,7 +164,7 @@
         },
         {
           "title": "Your own copy",
-          "body": "Select the smallest useful file from the device. If you share the report with a colleague, check filenames as well as track titles. See [how we handle your data](/privacy/) for the site's privacy information."
+          "body": "Select the smallest useful file from the device. If you share the report with a colleague, check filenames as well as track titles. See [how we handle your data](/privacy/) for the site's privacy information. The playlist analysis report stays on your device."
         }
       ]
     },
@@ -179,7 +179,7 @@
         },
         {
           "title": "Count the entries",
-          "body": "There are five data rows. The first two create one duplicate group. The third gives the shared title another artist, so the title also appears in the same-title review. The fifth row contributes two missing fields."
+          "body": "There are five data rows. The first two create one duplicate group. The third gives the shared title another artist, so the title also appears in the same-title review. The fifth row contributes two missing fields. These counts are what the playlist analysis report should show."
         },
         {
           "title": "Check the known time",
@@ -202,19 +202,19 @@
       "items": [
         {
           "title": "Tracks and playlists",
-          "body": "A playlist document supplies rows and a source name. Two independent lists can each contain the same entry without creating a duplicate group across the files. Combine copies deliberately if that is the question you want to test."
+          "body": "A playlist document supplies rows and a source name. Two independent lists can each contain the same entry without creating a duplicate group across the files. Combine copies deliberately if that is the question you want to test. Playlist analysis reads each document separately."
         },
         {
           "title": "Known total",
-          "body": "A row with a usable duration contributes to the sum even if the title repeats. Compare the raw total before subtracting anything. Removing a candidate from the list is a separate editorial decision."
+          "body": "A row with a usable duration contributes to the sum even if the title repeats. Compare the raw total before subtracting anything. Removing a candidate from the list is a separate editorial decision. The playlist analysis total sums usable durations only."
         },
         {
           "title": "Audio length",
-          "body": "Find the filename in Audio readings. Check the length next to that file. An audio-only selection has no imported playlist rows, even when several sound files decode correctly."
+          "body": "Find the filename in Audio readings. Check the length next to that file. An audio-only selection has no imported playlist rows, even when several sound files decode correctly. Audio readings come from the audio side of playlist analysis."
         },
         {
           "title": "BPM and key",
-          "body": "Treat these as listening prompts. The tempo can be useful for grouping candidates. The key and Camelot label narrow your audition choices. The number alone tells you little about a vocal overlap."
+          "body": "In playlist analysis, treat these as listening prompts. The tempo can be useful for grouping candidates. The key and Camelot label narrow your audition choices. The number alone tells you little about a vocal overlap."
         },
         {
           "title": "Missing fields",
@@ -244,7 +244,7 @@
         },
         {
           "title": "Use audio for listening questions",
-          "body": "Pick the exact edits you plan to play. A clean edit and an extended version of the same title can have different introductions even when the key appears identical."
+          "body": "Pick the exact edits you plan to play. A clean edit and an extended version of the same title can have different introductions even when the key appears identical. For listening questions, playlist analysis works from the exact files you pick."
         },
         {
           "title": "Use JSON for a structured export",
@@ -264,13 +264,13 @@
     },
     {
       "question": "Why is my tempo different in another tool?",
-      "answer": "Check whether both tools analyzed the same version and counted the same beat. Compare the numbers with a steady section you can hear clearly. Silence, a long introduction or a tempo change can influence an overall estimate. If a small, repeatable example still gives a surprising result, [contact the site](/contact/) with the file type and expected reading."
+      "answer": "Check whether both tools analyzed the same version and counted the same beat. Compare the numbers with a steady section you can hear clearly. Silence, a long introduction or a tempo change can influence an overall estimate. If a small, repeatable example still gives a surprising result, [contact the site](/contact/) with the file type and expected reading. A playlist analysis result is an estimate, not a verdict."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "How Playlist Analyzer Works: Methods and Limits",
+    "headline": "How this playlist analysis works",
     "description": "The methods and limits behind Playlist Analyzer: parsing, tempo and key estimation, duplicate detection and local-only data handling.",
     "publisher": {
       "@type": "Organization",
