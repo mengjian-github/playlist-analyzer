@@ -1,8 +1,8 @@
 {
-  "title": "How Playlist Analyzer Works – Methods and Limits",
-  "description": "Playlist Analyzer reads your CSV, Spotify export JSON or local audio files in your browser and shows every method behind the numbers: BPM, key, Camelot compatibility, duplicates and duration totals.",
-  "h1": "How Playlist Analyzer Works: Methods and Limits",
-  "heroText": "Find out how playlist analysis works here by checking one number at a time. A playlist export provides labeled rows. A sound file supplies a waveform. This guide follows both paths and shows how to reproduce a duplicate count, a duration total and a missing-field warning.",
+  "title": "Playlist Analysis Methodology — Duplicates, BPM, Key & Energy",
+  "description": "How the audit counts duplicates, sums known durations, estimates BPM and key, builds energy curves and exports formula-safe CSV. Limits included.",
+  "h1": "How this playlist analysis works",
+  "heroText": "Find out how Playlist Analyzer works by checking one number at a time. A playlist export provides labeled rows. A sound file supplies a waveform. This guide follows both paths and shows how to reproduce a duplicate count, a duration total and a missing-field warning.",
   "ctas": [
     {
       "label": "Analyze a playlist now",
@@ -18,66 +18,66 @@
   "sections": [
     {
       "id": "parsing-inputs",
-      "title": "How playlist analysis reads your files",
-      "body": "A list can tell you that an entry has a length of three minutes. An audio decoder can measure the length of the recording you actually picked. Those are two observations about possibly different things. When you [run a playlist analysis in your browser](/), decide which observation answers your question before comparing the numbers.",
+      "title": "How Playlist Analyzer works with files",
+      "body": "A list can tell you that an entry has a length of three minutes. An audio decoder can measure the length of the recording you actually picked. Those are two observations about possibly different things. When you [analyze a playlist in your browser](/), decide which observation answers your question before comparing the numbers.",
       "items": [
         {
           "title": "CSV headers",
-          "body": "A playlist analysis of a CSV starts with one header row. Useful labels include Track Name, Artist Name and Duration (ms). Leave unrelated columns out of a diagnostic copy. A comma inside a title belongs inside a quoted field so it will travel with the title rather than start a new column."
+          "body": "Start with one header row. Useful labels include Track Name, Artist Name and Duration (ms). Leave unrelated columns out of a diagnostic copy. A comma inside a title belongs inside a quoted field so it will travel with the title rather than start a new column."
         },
         {
           "title": "JSON structure",
-          "body": "To understand how playlist analysis reads JSON, first look at the outer structure. The reader accepts an array of track records or a document with an items or tracks array. A record can contain a nested track object. Names, artist labels and duration in milliseconds are useful. A large archive of unrelated account information needs to be narrowed to the actual list."
+          "body": "To understand how Playlist Analyzer works with JSON, first look at the outer structure. The reader accepts an array of track records or a document with an items or tracks array. A record can contain a nested track object. Names, artist labels and duration in milliseconds are useful. A large archive of unrelated account information needs to be narrowed to the actual list."
         },
         {
           "title": "Sound files",
-          "body": "Playlist analysis of audio starts when the browser tries to decode each selected recording. Its filename identifies the row in Audio readings. A similar title in a spreadsheet does not automatically pair the spreadsheet row with that waveform."
+          "body": "The browser tries to decode each selected recording. Its filename identifies the row in Audio readings. A similar title in a spreadsheet does not automatically pair the spreadsheet row with that waveform."
         },
         {
           "title": "Duration units",
-          "body": "A clock value of 3:05 means 185 seconds. An entry of 185000 in duration_ms gives the same length. In a plain duration column, a bare number is treated as seconds. A quick check of playlist analysis with a new export is to import one row whose duration you already know."
+          "body": "A clock value of 3:05 means 185 seconds. An entry of 185000 in duration_ms gives the same length. In a plain duration column, a bare number is treated as seconds. A quick check of how Playlist Analyzer works with a new export is to import one row whose duration you already know."
         },
         {
           "title": "Artist credits",
-          "body": "A second artist in the printed credit can turn a solo name into a different label. Decide whether you want to group collaborations with solo entries. Keep the printed credits in one copy for the playlist analysis and make your grouping changes in another."
+          "body": "A second artist in the printed credit can turn a solo name into a different label. Decide whether you want to group collaborations with solo entries. Keep the printed credits in one copy and make your grouping changes in another."
         }
       ]
     },
     {
       "id": "estimation-methods",
-      "title": "How playlist analysis reads audio",
-      "body": "For audio files, the audit begins when the browser decodes the recording into samples. Tempo estimation looks for a recurring pattern in level changes. Key estimation looks at pitch content. They use different information, so a confident beat and an uncertain tonal center can coexist. Listen to the section you have in mind before choosing a transition.",
+      "title": "How Playlist Analyzer works on audio",
+      "body": "The browser decodes the recording into samples. Tempo estimation looks for a recurring pattern in level changes. Key estimation looks at pitch content. They use different information, so a confident beat and an uncertain tonal center can coexist. Listen to the section you have in mind before choosing a transition.",
       "steps": [
         {
           "title": "Tempo",
-          "body": "Playlist analysis of tempo uses short windows that turn the sound into a series of level measurements. The analyzer compares that series with shifted copies to look for a repeating interval. Strong accents can make one interval stand out. A mathematical peak can also appear in audio without a musical pulse. For background on measuring beats, see [an open-source audio analysis guide](https://librosa.org/doc/latest/beat.html)."
+          "body": "Short windows turn the sound into a series of level measurements. The analyzer compares that series with shifted copies to look for a repeating interval. Strong accents can make one interval stand out. A mathematical peak can also appear in audio without a musical pulse. For background on measuring beats, see [an open-source audio analysis guide](https://librosa.org/doc/latest/beat.html)."
         },
         {
           "title": "Key and Camelot",
-          "body": "Playlist analysis of key samples pitch content in windows from the first four minutes, groups related pitches across octaves and compares possible major and minor centers. A code such as 8A is a compact label for one of those keys. Mixed In Key publish [their own explanation of it](https://mixedinkey.com/workflows/what-is-mixed-in-key). A changing arrangement can make one label a poor description of the ending."
+          "body": "The analyzer samples pitch content in windows from the first four minutes, groups related pitches across octaves and compares possible major and minor centers. A code such as 8A is a compact label for one of those keys. Mixed In Key publish [their own explanation of it](https://mixedinkey.com/workflows/what-is-mixed-in-key). A changing arrangement can make one label a poor description of the ending."
         }
       ]
     },
     {
       "id": "duplicates-and-order",
-      "title": "How playlist analysis decides which entries to flag",
+      "title": "How Playlist Analyzer works out which entries to flag",
       "body": "The first check groups title and artist text inside a single list. It trims outer spaces, collapses runs of whitespace and ignores letter case. That makes a label typed in capitals comparable with the same words in mixed case. The running time is still available for your review. A duration difference does not automatically clear a match.",
       "items": [
         {
           "title": "Matching text",
-          "body": "In playlist analysis, two rows with the same known title and artist can form one duplicate group. The group count is a count of issues to review. It does not mean that every row in the group should be removed."
+          "body": "Two rows with the same known title and artist can form one duplicate group. The group count is a count of issues to review. It does not mean that every row in the group should be removed."
         },
         {
           "title": "Close spellings",
-          "body": "The near-match check in playlist analysis compares titles at least five characters long with the same known artist. A single changed, missing or added character can trigger a review. Paper Boat and Paper Boats are a useful test. They may describe different recordings."
+          "body": "The near-match check compares titles at least five characters long with the same known artist. A single changed, missing or added character can trigger a review. Paper Boat and Paper Boats are a useful test. They may describe different recordings."
         },
         {
           "title": "Same title across artists",
-          "body": "Playlist analysis keeps a separate review list for a title that appears under several artist labels. One entry may belong to both kinds of warning. Compare the original positions before adding the counts together."
+          "body": "The title can appear in a separate review list when several artist labels are present. One entry may belong to both kinds of warning. Compare the original positions before adding the counts together."
         },
         {
           "title": "Comparing keys by hand",
-          "body": "Once playlist analysis gives you a Camelot code, try the same code, an adjacent number with the same letter, or the other letter with the same number. With 8A as a starting point you could audition 7A, 9A or 8B. Keep the original sequence until you have heard the transition."
+          "body": "Try the same code, an adjacent number with the same letter, or the other letter with the same number. With 8A as a starting point you could audition 7A, 9A or 8B. Keep the original sequence until you have heard the transition."
         }
       ],
       "table": {
@@ -125,53 +125,53 @@
     {
       "id": "uncertainty",
       "title": "Why two readings can disagree",
-      "body": "Knowing how playlist analysis reaches each number helps you choose a second check. A different tempo can describe the same pulse at another level. A different key can reflect a section change. A missing value calls for an entirely different investigation.",
+      "body": "Knowing how Playlist Analyzer works helps you choose a second check. A different tempo can describe the same pulse at another level. A different key can reflect a section change. A missing value calls for an entirely different investigation.",
       "items": [
         {
           "title": "Half and double tempo",
-          "body": "To check a playlist analysis tempo reading, count a steady pulse for fifteen seconds. Multiply by four. If you counted twenty beats, you have an estimate of eighty per minute. A tool counting the subdivisions might show a value near one hundred and sixty."
+          "body": "Count a steady pulse for fifteen seconds. Multiply by four. If you counted twenty beats, you have an estimate of eighty per minute. A tool counting the subdivisions might show a value near one hundred and sixty."
         },
         {
           "title": "A file with no musical beat",
-          "body": "In a controlled test, two steady three-second tones received numerical tempo estimates. Neither tone had a deliberately marked beat. This is a practical reason to treat a playlist analysis result as a candidate and check the source by ear."
+          "body": "In a controlled test, two steady three-second tones received numerical tempo estimates. Neither tone had a deliberately marked beat. This is a practical reason to treat a result as a candidate and check the source by ear."
         },
         {
           "title": "Channel and arrangement",
-          "body": "Playlist analysis of pitch samples the first channel. If a stereo recording puts an instrument on one side and a different part on the other, the key label may follow only part of what you hear. Try an isolated source when the choice matters."
+          "body": "The pitch analysis samples the first channel. If a stereo recording puts an instrument on one side and a different part on the other, the key label may follow only part of what you hear. Try an isolated source when the choice matters."
         },
         {
           "title": "Energy",
-          "body": "Playlist analysis of energy normalizes a series of energy readings for each file. The table presents their mean. A steady sound at a modest level can earn a high score because it stays close to its own peak. It need not be louder than another recording."
+          "body": "The audio analysis normalizes a series of energy readings for each file. The table presents their mean. A steady sound at a modest level can earn a high score because it stays close to its own peak. It need not be louder than another recording."
         },
         {
           "title": "Missing information",
-          "body": "A dash in an audio row can indicate that a file could not be read or a feature could not be estimated. In playlist analysis, a missing field in a playlist row means the list did not provide usable text or duration for that field. Check the appropriate source."
+          "body": "A dash in an audio row can indicate that a file could not be read or a feature could not be estimated. A missing field in a playlist row means the list did not provide usable text or duration for that field. Check the appropriate source."
         }
       ]
     },
     {
       "id": "data-handling",
       "title": "Reports and original files",
-      "body": "The clearest way to check how playlist analysis handles personal data is to use a small test file containing invented names. Open the generated report and see which details it carries before sharing anything from a real project.",
+      "body": "The clearest way to check how Playlist Analyzer works with personal data is to use a small test file containing invented names. Open the generated report and see which details it carries before sharing anything from a real project.",
       "items": [
         {
           "title": "Spreadsheet text",
-          "body": "Names in a playlist analysis report can contain punctuation that spreadsheet programs interpret in different ways. Use a text import and review the columns before relying on them. For background, see the [leading-character rule in OWASP's CSV injection guide](https://hunting.owasp.org/payloads/csv-injection). A title with a comma is a good check that the whole value stays together."
+          "body": "Names in the output can contain punctuation that spreadsheet programs interpret in different ways. Use a text import and review the columns before relying on them. For background, see the [leading-character rule in OWASP's CSV injection guide](https://hunting.owasp.org/payloads/csv-injection). A title with a comma is a good check that the whole value stays together."
         },
         {
           "title": "Summary and download",
-          "body": "Copy report gives you a short summary of the playlist analysis. Download the CSV for a row-oriented record of the findings. Keep the source for the original track sequence. A report of counts, warnings and lengths cannot reconstruct every entry of the original playlist."
+          "body": "Copy report gives you a short summary. Download the CSV for a row-oriented record of the findings. Keep the source for the original track sequence. A report of counts, warnings and lengths cannot reconstruct every entry of the original playlist."
         },
         {
           "title": "Your own copy",
-          "body": "Select the smallest useful file from the device for the playlist analysis. If you share the report with a colleague, check filenames as well as track titles. See [how we handle your data](/privacy/) for the site's privacy information."
+          "body": "Select the smallest useful file from the device. If you share the report with a colleague, check filenames as well as track titles. See [how we handle your data](/privacy/) for the site's privacy information."
         }
       ]
     },
     {
       "id": "worked-example",
       "title": "Verify the audit with five rows",
-      "body": "The built-in sample has six entries. The following five-row exercise is a separate way to check a playlist analysis. Create a sheet with columns for title, artist and duration_ms. The names are invented so you can repeat the test without providing any personal data.",
+      "body": "The built-in sample has six entries. The following five-row exercise is a separate way to check how Playlist Analyzer works. Create a sheet with columns for title, artist and duration_ms. The names are invented so you can repeat the test without providing any personal data.",
       "steps": [
         {
           "title": "Enter the data",
@@ -191,52 +191,52 @@
         },
         {
           "title": "Check the exported findings",
-          "body": "In the exported playlist analysis, find the duplicate entry for Blue Gate and the known duration for your file. Change the blank duration to 120000 in a copy and run it again. The new known total should be 15 minutes, leaving only the artist field unresolved."
+          "body": "Find the duplicate entry for Blue Gate and the known duration for your file. Change the blank duration to 120000 in a copy and run it again. The new known total should be 15 minutes, leaving only the artist field unresolved."
         }
       ]
     },
     {
       "id": "results-columns",
       "title": "Reading the report in order",
-      "body": "A useful way to learn how playlist analysis builds its report is to cover the summary and predict it from the detail rows. Begin with one input type. A combined selection is easier to interpret once you know which fields come from which file.",
+      "body": "A useful way to learn how Playlist Analyzer works is to cover the summary and predict it from the detail rows. Begin with one input type. A combined selection is easier to interpret once you know which fields come from which file.",
       "items": [
         {
           "title": "Tracks and playlists",
-          "body": "In playlist analysis, a playlist document supplies rows and a source name. Two independent lists can each contain the same entry without creating a duplicate group across the files. Combine copies deliberately if that is the question you want to test."
+          "body": "A playlist document supplies rows and a source name. Two independent lists can each contain the same entry without creating a duplicate group across the files. Combine copies deliberately if that is the question you want to test."
         },
         {
           "title": "Known total",
-          "body": "A playlist analysis adds a row with a usable duration to the sum even if the title repeats. Compare the raw total before subtracting anything. Removing a candidate from the list is a separate editorial decision."
+          "body": "A row with a usable duration contributes to the sum even if the title repeats. Compare the raw total before subtracting anything. Removing a candidate from the list is a separate editorial decision."
         },
         {
           "title": "Audio length",
-          "body": "Find the filename in Audio readings. Check the length next to that file. An audio-only playlist analysis has no imported playlist rows, even when several sound files decode correctly."
+          "body": "Find the filename in Audio readings. Check the length next to that file. An audio-only selection has no imported playlist rows, even when several sound files decode correctly."
         },
         {
           "title": "BPM and key",
-          "body": "Treat these playlist analysis readings as listening prompts. The tempo can be useful for grouping candidates. The key and Camelot label narrow your audition choices. The number alone tells you little about a vocal overlap."
+          "body": "Treat these as listening prompts. The tempo can be useful for grouping candidates. The key and Camelot label narrow your audition choices. The number alone tells you little about a vocal overlap."
         },
         {
           "title": "Missing fields",
-          "body": "To see how playlist analysis works out the missing count, count fields and rows separately. If three records are missing both artist and duration, you have six fields to investigate across three entries. Correct them at the source and compare a second report."
+          "body": "To see how Playlist Analyzer works out the missing count, count fields and rows separately. If three records are missing both artist and duration, you have six fields to investigate across three entries. Correct them at the source and compare a second report."
         }
       ]
     },
     {
       "id": "cross-checks",
       "title": "Reproduce a result with the same inputs",
-      "body": "To reproduce a playlist analysis, keep the same file, the same units and the same question. A streaming service might display a newer version of the list than your saved copy. Another analyzer may inspect a preview instead of the full recording. Start by comparing one entry whose identity you can establish.",
+      "body": "For a meaningful comparison, keep the same file, the same units and the same question. A streaming service might display a newer version of the list than your saved copy. Another analyzer may inspect a preview instead of the full recording. Start by comparing one entry whose identity you can establish.",
       "steps": [
         {
           "title": "Change one row",
-          "body": "Keep two copies of the same list. Change only the duration of a row from 3:00 to 3:30. A thirty-second change in the known total, with no change in the artist count, is a quick way to check playlist analysis against your particular export."
+          "body": "Keep two copies of the same list. Change only the duration of a row from 3:00 to 3:30. A thirty-second change in the known total, with no change in the artist count, is a quick way to check how Playlist Analyzer works with your particular export."
         }
       ]
     },
     {
       "id": "choosing-inputs",
       "title": "Choose the shortest route to an answer",
-      "body": "Once you understand how playlist analysis works, choose the source that fits the decision. If you are preparing a running order, start with lengths and missing entries. If you are choosing a pair to mix, start with recordings you know well.",
+      "body": "Once you understand how Playlist Analyzer works, choose the source that fits the decision. If you are preparing a running order, start with lengths and missing entries. If you are choosing a pair to mix, start with recordings you know well.",
       "items": [
         {
           "title": "Use a CSV for corrections",
@@ -259,12 +259,12 @@
   ],
   "faq": [
     {
-      "question": "How can I check a playlist analysis without a streaming account?",
+      "question": "How can I check how Playlist Analyzer works without a streaming account?",
       "answer": "Try the example on the homepage or create the five-row test above. Both let you compare known values with the findings without authorizing a streaming service."
     },
     {
       "question": "Why is my tempo different in another tool?",
-      "answer": "Check whether each playlist analysis used the same version and counted the same beat. Compare the numbers with a steady section you can hear clearly. Silence, a long introduction or a tempo change can influence an overall estimate. If a small, repeatable example still gives a surprising result, [contact the site](/contact/) with the file type and expected reading."
+      "answer": "Check whether both tools analyzed the same version and counted the same beat. Compare the numbers with a steady section you can hear clearly. Silence, a long introduction or a tempo change can influence an overall estimate. If a small, repeatable example still gives a surprising result, [contact the site](/contact/) with the file type and expected reading."
     }
   ],
   "schema": {

@@ -193,7 +193,11 @@ h1, h2, h3, h4 {
   border-top: 1px solid var(--plm-line);
 }
 
-@media (min-width: 48rem) {
+/* The links fold into the menu below 64rem: the account area's setting-up
+   line needs the row's width at tablet sizes, and a squeezed row breaks
+   short words mid-letter. 64rem keeps the row past the kit's 60rem
+   container threshold when the links stand. */
+@media (min-width: 64rem) {
   .ss-nav {
     display: flex;
   }
@@ -1238,6 +1242,7 @@ main details:not([class]) {
   line-height: 1.35;
   white-space: normal;
   text-wrap: balance;
+  overflow-wrap: normal;
 }
 .ss-header-actions .ss-account-setup + button[data-shipsite-retry-config] {
   flex: none;

@@ -1,11 +1,12 @@
 "use client";
 
 // The header's account area: the platform sign-in bridge's state at the
-// header's right end. Before /api/auth/config answers (and in the static
-// export) the Sign in link stands, so every exported page carries the
-// control; a settled signInReady=false replaces it with a quiet line and
-// Retry; signed in, the email, the plan, the billing portal (paid plans
-// only) and Sign out.
+// header's right end. The Sign in link stands only once /api/auth/config
+// has settled with signInReady=true; while the probe is out (and in the
+// static export) or signInReady=false, a quiet setting-up line with Retry
+// stands instead, so no visitor clicks into an unready sign-in start;
+// signed in, the email, the plan, the billing portal (paid plans only)
+// and Sign out.
 
 import { useCallback, useEffect, useState } from "react";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -46,7 +47,13 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
         probe("/api/auth/config"),
         probe("/api/auth/me"),
       ]);
-      setConfig(configRes.ok ? ((await configRes.json()) as AuthConfig) : { signInReady: false });
+      // The bridge's config answers sign_in_ready (snake_case); accept the
+      // camelCase spelling too, so the link stands exactly when the backend
+      // says sign-in is ready.
+      const cfg = configRes.ok
+        ? ((await configRes.json()) as { signInReady?: boolean; sign_in_ready?: boolean })
+        : null;
+      setConfig({ signInReady: cfg ? (cfg.signInReady ?? cfg.sign_in_ready ?? false) : false });
       setMe(meRes.ok ? ((await meRes.json()) as Me) : null);
     } catch {
       // Offline or blocked: the not-connected state stands until Retry.
@@ -91,13 +98,13 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
     );
   }
 
-  // Not connected yet: the quiet line with Retry. While the config probe is
-  // still out (and in the static export, before any probe runs), the Sign in
-  // link stands: the product sells accounts, so the exported page carries the
-  // control; only a settled signInReady=false replaces it with the retry line.
-  if (config && !config.signInReady) {
+  // The link stands only once the config probe settled signInReady=true:
+  // while it is out (and in the static export) or settled false, the quiet
+  // setting-up line with Retry stands, so a visitor never clicks a sign-in
+  // start the backend cannot serve yet.
+  if (!config || !config.signInReady) {
     return (
-      <div className={className} data-shipsite-account="" data-sign-in-ready="false">
+      <div className={className} data-shipsite-account="" data-sign-in-ready={config ? "false" : "pending"}>
         <span className="ss-account-setup">{ui.accountSettingUp}</span>
         <button type="button" className="ss-account-link" data-shipsite-retry-config="" onClick={load}>
           {ui.accountRetry}
@@ -107,7 +114,7 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
   }
 
   return (
-    <div className={className} data-shipsite-account="" data-sign-in-ready={config ? "true" : "pending"}>
+    <div className={className} data-shipsite-account="" data-sign-in-ready="true">
       <a
         className={layout === "list" ? "ss-account-link" : "ss-btn ss-btn-secondary ss-account-signin"}
         href="/api/auth/google/start"

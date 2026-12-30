@@ -5,6 +5,7 @@
 
 import type { PageContent } from "@/lib/content";
 import type { Route, SiteConfig } from "@/lib/site-config";
+import { useEffect, useState } from "react";
 import { uiStringsFor } from "@/lib/ui-strings";
 import type { UiStrings } from "@/lib/ui-strings";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
@@ -26,6 +27,7 @@ export default function HomePage({ content, config }: Props) {
     <>
       <SiteHeader config={config as never} />
       <main id="main" className="ss-page ss-home">
+        <SignInSoonNotice t={t} />
         <section className="ss-hero" aria-labelledby="home-title">
           <div className="plm-hero">
             <h1 id="home-title" className="ss-h1">{content.h1}</h1>
@@ -128,6 +130,25 @@ export default function HomePage({ content, config }: Props) {
   );
 }
 
+
+/** The plain-words landing for /api/auth/google/start's redirect while the
+ * sign-in broker is not bound: one quiet line above the tool, read from the
+ * URL on the client so it works on the static export. Never blocks the tool. */
+function SignInSoonNotice({ t }: { t: UiStrings }) {
+  const [soon, setSoon] = useState(false);
+  useEffect(() => {
+    setSoon(new URLSearchParams(window.location.search).get("signin") === "soon");
+  }, []);
+  if (!soon) return null;
+  return (
+    <div className="ss-container">
+      <p className="ss-hint" role="status" data-sign-in-soon="">
+        {t.signInSoonNotice}{" "}
+        <a href="/" data-prose-link="">{t.signInSoonBack}</a>
+      </p>
+    </div>
+  );
+}
 
 /** The homepage's worked example: pasted CSV, the audit's real output for it, the escaping reference, the error boundaries. */
 function WorkedExample({ example }: { example: NonNullable<PageContent["workedExample"]> }) {

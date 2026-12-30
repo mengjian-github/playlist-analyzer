@@ -173,6 +173,8 @@ const extraCopy = {
   accountSettingUp: "Sign-in is being set up",
   accountRetry: "Retry",
   accountFree: "Free plan",
+  signInSoonNotice: "Google sign-in is still being set up. You don't need an account — the free analyzer runs entirely in your browser.",
+  signInSoonBack: "Back to the analyzer",
 } satisfies Record<string, string>;
 
 /** The offer every paywall card carries: the entry plan's checkout. */

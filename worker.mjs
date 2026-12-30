@@ -957,6 +957,15 @@ async function handleApi(request, env) {
     return apiJson({ ok: true }, 202);
   }
 
+  // Sign-in start/callback when handleShipsiteAuth did not serve them (the
+  // broker pair is not bound): a browser navigation lands on the home page's
+  // plain-words notice instead of raw JSON; the page's own fetch calls keep
+  // a JSON answer.
+  if (method === "GET" && (path === "/api/auth/google/start" || path === "/api/auth/google/callback")) {
+    if (wantsJson(request)) return apiJson({ error: "sign_in_not_ready" }, 503);
+    return apiRedirect("/?signin=soon");
+  }
+
   // An /api address the site does not declare stays a JSON 404, never the
   // built 404 page.
   return apiJson({ error: "not_found" }, 404);
