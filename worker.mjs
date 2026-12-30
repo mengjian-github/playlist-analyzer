@@ -5,6 +5,12 @@ import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
 import { SERVER_ONLY_EVENT_NAMES } from "./backend/trial-task.mjs";
+// The key follows the environment, never which key happens to be bound:
+// production charges with the live key, preview and dev with the test key.
+function paymentSecret(env) {
+  return (env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY) || "";
+}
+
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -575,6 +581,16 @@ async function handleApi(request, env) {
     return apiJson({ sign_in_ready: false, google: false, reason: "google_not_connected" }, 200);
   }
 
+  // While the bridge bindings are absent the kit returns null, so the site
+  // answers start/callback itself: a browser is sent home with a readable
+  // notice, a script gets the contract's 409 — never a dead link or raw 404.
+  if ((path === "/api/auth/google/start" || path === "/api/auth/google/callback") && method === "GET") {
+    if (!wantsJson(request)) {
+      return apiRedirect("/?sign_in=google_auth_not_configured");
+    }
+    return apiJson({ error: "google_auth_not_configured" }, 409);
+  }
+
 
   if (path === "/api/auth/me" && method === "GET") {
     if (rateLimited(`auth-me:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
@@ -646,7 +662,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     if (sessionId) {
       const answer = { status: "pending", plan: null, paid: false };
-      const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+      const secret = paymentSecret(env);
       if (secret && env.DB) {
         try {
           const resp = await fetch(
@@ -674,17 +690,41 @@ async function handleApi(request, env) {
       return apiJson(answer, 200);
     }
     // The pricing contract's tiers, per plan; each paid tier differs from
-    // free, and the amounts match what checkout charges.
+    // free, and the amounts match what checkout charges. A signed-in buyer
+    // reads back their granted tier; anyone else gets the free allowance.
+    let tier = "free";
+    if (env.DB) {
+      try {
+        const session = await currentSession(env, request);
+        if (session && session.id) {
+          const granted = await env.DB
+            .prepare(
+              "SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status IN ('active','trialing') " +
+                "ORDER BY current_period_end DESC LIMIT 1",
+            )
+            .bind(session.id)
+            .first();
+          if (granted && granted.tier && PLAN_LIMITS[granted.tier]) tier = granted.tier;
+        }
+      } catch { /* stay free */ }
+    }
+    const limits = PLAN_LIMITS[tier] || PLAN_LIMITS.free;
     return apiJson({
-      tier: "free",
-      ...PLAN_LIMITS.free,
+      tier,
+      ...limits,
+      limits: {
+        tracks: limits.tracks_per_audit,
+        audioFiles: limits.audio_files_per_audit,
+        playlists: limits.playlists_per_batch,
+      },
+      features: tier === "free" ? ["local_audit", "csv_export"] : ["local_audit", "csv_export", "larger_batches", "audio_bpm_key"],
       plans: PLAN_LIMITS,
       prices: PLAN_PRICES,
     });
   }
 
   if (path === "/api/pay/status" && method === "GET") {
-    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    const secret = paymentSecret(env);
     const live = /^s[kc]_live_|^rk_live_/.test(secret);
     let products = [];
     if (secret) {
@@ -727,7 +767,7 @@ async function handleApi(request, env) {
       } catch { /* the query value stands */ }
     }
     if (!SELLING_PLANS.includes(plan)) return apiJson({ error: "plan_not_found" }, 404);
-    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    const secret = paymentSecret(env);
     // The contract's missing-key answer for every billing route.
     if (!secret) return apiJson({ error: "stripe_not_connected" }, 503);
     const session = await currentSession(env, request);
@@ -776,6 +816,11 @@ async function handleApi(request, env) {
       form.append(once ? `payment_intent_data[metadata][${key}]` : `subscription_data[metadata][${key}]`, value);
     }
     if (session.email) form.set("customer_email", session.email);
+    // The contract's billing disclosure on the monthly subscribe button
+    // (pricing.md must_do): today's charge, the renewal, and the way out.
+    if (!once && PLANS[plan] === "month") {
+      form.set("custom_text[subscription][submit][message]", "Starts today. Renews monthly. Cancel anytime.");
+    }
     let checkout = null;
     try {
       const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -797,7 +842,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     const fromParam = url.searchParams.get("from") || "/pricing/";
     const safeFrom = fromParam.startsWith("/") && !fromParam.startsWith("//") ? fromParam : "/pricing/";
-    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    const secret = paymentSecret(env);
     let granted = false;
     if (secret && sessionId && env.DB) {
       try {
@@ -832,7 +877,7 @@ async function handleApi(request, env) {
     if (rateLimited(`pay-portal:${ip}`, 10, 60_000)) {
       return wantsJson(request) ? apiJson({ error: "rate_limited" }, 429) : apiRedirect("/pricing/?portal=unavailable");
     }
-    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
+    const secret = paymentSecret(env);
     if (!secret) {
       return wantsJson(request) ? apiJson({ error: "stripe_not_connected" }, 503) : apiRedirect("/pricing/?portal=unavailable");
     }

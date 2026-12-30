@@ -36,6 +36,32 @@
 
   --plm-pad: clamp(1rem, 3vw, 1.75rem);
   --plm-gap: clamp(1.25rem, 2.5vw, 2rem);
+
+  /* The numeric spacing scale this sheet uses (the kit keeps its own named
+     pairs). Defining them here is what gives every painted box its inner
+     padding and every group its gap. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+}
+
+/* No browser-default body margin: the header, bands and footer reach the
+   window edge, and every block reads from the kit's one gutter. */
+body {
+  margin: 0;
+}
+
+/* Sections share the page's one content edge: the section box sits on the
+   feature line like every other block of main, and its own lines carry no
+   second gutter, so its text starts where the neighbouring blocks start. */
+main > .ss-section.ss-lines,
+main > .ss-hero.ss-lines {
+  grid-column: feature;
+  --ss-gutter: 0px;
 }
 
 /* ---------------------------------------------------------------- the shell */
@@ -1114,13 +1140,13 @@ main details:not([class]) {
   color: white; background: var(--plm-accent);
 }
 .ss-tool .ss-filelist {
-  list-style: none; padding: 0; margin: 1rem 0 0;
-  display: grid; gap: .5rem; min-inline-size: 0;
+  list-style: none; padding: 0; margin: .6rem 0 0;
+  display: grid; gap: .35rem; min-inline-size: 0;
 }
 .ss-tool .ss-filelist-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
   gap: .25rem .75rem; align-items: center; min-inline-size: 0;
-  border-bottom: 1px solid var(--plm-line); padding-block: .5rem;
+  border-bottom: 1px solid var(--plm-line); padding-block: .35rem;
 }
 .ss-tool .ss-filelist-name { font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; line-height: 1.35 }
 .ss-tool .ss-filelist-size { font-size: .9rem; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--plm-ink-soft) }
@@ -1129,8 +1155,8 @@ main details:not([class]) {
   border-radius: var(--plm-radius-sm,8px); color: var(--plm-ink); background: white;
   border: 1px solid var(--plm-line-strong); font-size: 1.25rem; line-height: 1;
 }
-.ss-tool .ss-filekinds { margin-block: .85rem; font-size: .93rem; line-height: 1.5 }
-.ss-tool .ss-result { scroll-margin-top: 6rem; padding-block-start: 1.35rem }
+.ss-tool .ss-filekinds { margin-block: .45rem; font-size: .93rem; line-height: 1.5 }
+.ss-tool .ss-result { scroll-margin-top: 6rem; padding-block-start: .8rem }
 .ss-tool .ss-summary {
   display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem .55rem;
   padding: .85rem 0; margin: .65rem 0; border-block: 1px solid var(--plm-line);
@@ -1139,7 +1165,7 @@ main details:not([class]) {
 .ss-tool .ss-summary dt { font-size: .86rem; color: var(--plm-ink-soft); line-height: 1.4; overflow-wrap: anywhere }
 .ss-tool .ss-summary dd { margin: 0; font-size: 1.45rem; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums }
 .ss-tool .ss-result .ss-block { margin-block-start: 1.35rem }
-.ss-tool .ss-result .ss-actions { margin-block: 1.25rem .65rem; display: flex; flex-wrap: wrap; gap: .75rem }
+.ss-tool .ss-result .ss-actions { margin-block: .7rem .5rem; display: flex; flex-wrap: wrap; gap: .75rem }
 @media (min-width: 48rem) {
   .ss-tool .ss-summary { grid-template-columns: repeat(4,minmax(0,1fr)) }
 }
@@ -1261,9 +1287,8 @@ main details:not([class]) {
   border-radius: var(--plm-radius);
   padding: var(--space-6) var(--space-5);
 }
-.ss-home .ss-hero .ss-h1 { color: #fff; }
-.ss-home .ss-hero .ss-lede { color: rgba(255, 255, 255, 0.94); }
-.ss-home .ss-hero .ss-muted { color: rgba(255, 255, 255, 0.88); }
+.ss-home .ss-hero .ss-hero-head > h1 { color: #fff; }
+.ss-home .ss-hero .ss-hero-intro > p { color: rgba(255, 255, 255, 0.94); }
 .plm-hero-links {
   display: flex;
   flex-wrap: wrap;
@@ -1327,3 +1352,183 @@ main details:not([class]) {
 @media (max-width: 640px) {
   .ss-home .ss-hero { padding: var(--space-4) var(--space-3); }
 }
+
+/* ── The site's button family: one filled primary (same fill and corner as the
+   kit's .ss-primary), one outlined secondary, and quiet underlined links for
+   extra actions. Hover, press and focus each answer with more than a hairline. */
+.ss-btn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--ss-control, 44px);
+  padding: 0.65rem 1.4rem;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-control, var(--plm-radius-sm));
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.ss-btn:focus-visible {
+  outline: 3px solid var(--plm-ink);
+  outline-offset: 2px;
+}
+.ss-btn-primary {
+  background: var(--plm-accent);
+  color: #fff;
+}
+.ss-btn-primary:hover { background: var(--plm-accent-hover); }
+.ss-btn-primary:active { background: var(--plm-accent-press); }
+.ss-btn-secondary,
+.ss-btn-quiet {
+  background: var(--plm-surface);
+  color: var(--plm-ink);
+  border-color: var(--plm-line-strong);
+}
+.ss-btn-secondary:hover,
+.ss-btn-quiet:hover {
+  background: var(--plm-well);
+  border-color: var(--plm-ink-soft);
+}
+.ss-btn-secondary:active,
+.ss-btn-quiet:active { background: var(--plm-line); }
+.ss-btn-link {
+  min-block-size: 44px;
+  padding: 0.5rem 0.25rem;
+  background: none;
+  border: 0;
+  color: var(--plm-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ss-btn-link:hover {
+  color: var(--plm-accent-hover);
+  text-decoration-thickness: 2px;
+}
+.ss-btn-link:active { color: var(--plm-accent-press); }
+
+/* The tool's sample offer is a quiet action, not a second bar: underlined
+   text in the accent, thumb-sized, beside the path it shortcuts. */
+.ss-sample-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: 44px;
+  padding: 0.5rem 0.25rem;
+  background: none;
+  border: 0;
+  color: var(--plm-accent);
+  font: inherit;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+.ss-sample-link:hover {
+  color: var(--plm-accent-hover);
+  text-decoration-thickness: 2px;
+}
+.ss-sample-link:active { color: var(--plm-accent-press); }
+.ss-sample-link:focus-visible {
+  outline: 3px solid var(--plm-ink);
+  outline-offset: 2px;
+}
+
+/* Pricing reads left-aligned like every other page head: the lede starts on
+   the h1's edge instead of floating centred in a left-aligned block. */
+.ss-pricing .plm-hero > .ss-lede { margin-inline: 0; }
+
+/* Contact: the lead sits above the form on the same reading edge as pricing,
+   and the form is one painted panel with the site's field family inside. */
+.ss-contact .ss-hero:has(> .plm-hero) {
+  padding-block-end: var(--space-s);
+}
+.ss-contact .ss-hero > .plm-hero {
+  inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
+  margin-inline: auto;
+}
+.ss-contact .plm-hero > .ss-lede { margin-inline: 0; }
+.ss-contact-form {
+  background: var(--plm-surface);
+  border-radius: calc(var(--plm-radius-sm) + var(--space-3));
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ss-contact-form .ss-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--plm-line-strong);
+  border-radius: var(--plm-radius-sm);
+  background: var(--plm-bg);
+  color: var(--plm-ink);
+  font: inherit;
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+.ss-contact-form textarea.ss-input {
+  min-height: 9rem;
+  resize: vertical;
+}
+.ss-contact-form .ss-input:hover {
+  border-color: var(--plm-accent);
+}
+.ss-contact-form .ss-input:focus-visible {
+  outline: 2px solid var(--plm-accent);
+  outline-offset: 2px;
+  border-color: var(--plm-accent);
+}
+.ss-contact-form .ss-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ss-contact-form .ss-form-actions {
+  display: flex;
+}
+.ss-contact-form .ss-form-status {
+  margin: 0;
+  min-height: 1.5em;
+  font-size: 0.9375rem;
+  color: var(--plm-ink-soft);
+}
+.ss-contact-form .ss-form-status.is-error {
+  color: var(--plm-danger, #b3261e);
+}
+@media (max-width: 640px) {
+  .ss-contact-form { padding: var(--space-3); }
+}
+/* The audit answer reads as the result: summary figures, the total largest,
+   export beside them; the upload area compacts once files are chosen so the
+   whole loop (input, run, answer, export) fits one desktop screen. */
+.ss-tool .ss-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.5rem 1.25rem;
+  list-style: none;
+  margin: 0.5rem 0;
+  padding: 0;
+}
+.ss-tool .ss-summary li { display: flex; flex-direction: column; gap: 0.15rem; }
+.ss-tool .ss-summary li > span { font-size: 0.85rem; color: var(--plm-ink-soft); }
+.ss-tool .ss-summary li > strong {
+  font-size: 1.3rem;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+}
+.ss-tool .ss-result-total strong {
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.ss-hero-tool .ss-tool .ss-drop { min-block-size: clamp(9.5rem, 22svh, 13rem); }
+.ss-tool:has(.ss-filelist) .ss-drop { min-block-size: 6rem; }
+.ss-tool .ss-action { scroll-margin-top: 5.5rem; }

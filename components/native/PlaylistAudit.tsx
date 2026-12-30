@@ -92,6 +92,9 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     setError(null);
     setLimitHit(null);
     setSampleRun(false);
+    // The old report is gone and the page just got shorter: bring the workbench
+    // back under the visitor's eyes instead of leaving them scrolled past it.
+    document.querySelector("#tool .ss-action")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }, []);
 
   // A new selection replaces the previous one: picking or dropping files
@@ -156,13 +159,27 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
         setProgress({ stage: p.stage, done: p.done, total: p.total });
       });
       if (controller.signal.aborted || attemptRef.current !== attempt) return;
+      // An unreadable file (prose, a corrupt clip) must answer with an honest
+      // error, not a success report whose only content is a decode note: when
+      // the audit produced no playlist rows and no decodable audio, nothing
+      // was audited. Real audio that fails to decode says so; anything else
+      // is "no playlist rows found".
+      const usableAudio = out.audio.some((a) => !a.note);
+      if (!out.playlists.length && !usableAudio) {
+        const allAudioExt = files.every((f) => /\.(wav|mp3|m4a|aac|ogg|oga|flac|aiff?|opus|webm)$/i.test(f.name));
+        throw new Error(allAudioExt ? "decode-failed" : "no_rows");
+      }
       setReport(out);
       setStage(null);
       setProgress(null);
       track("task_complete", { tool: "playlist-audit" });
       requestAnimationFrame(() => {
         if (controller.signal.aborted) return;
-        resultRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        // Bring the answer and its export into view with the smallest scroll
+        // that shows them; the inputs and the primary stay on screen when the
+        // whole loop fits, and the long track tables may continue below.
+        const answer = resultRef.current?.querySelector(".ss-actions") ?? resultRef.current;
+        answer?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       });
     } catch (err) {
       if (controller.signal.aborted || attemptRef.current !== attempt) return;
@@ -423,6 +440,15 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             <p className="ss-result-total">
               {ui.toolTotal}: <strong>{formatDuration(totals?.seconds ?? 0)}</strong>
             </p>
+            <div className="ss-actions">
+              <button type="button" className="ss-btn" onClick={downloadCsv}>
+                {ui.toolExportCsv}
+              </button>
+              <button type="button" className="ss-btn ss-btn-secondary" onClick={copyReport}>
+                {copied ? ui.toolCopied : ui.toolCopyReport}
+              </button>
+            </div>
+            <p className="ss-hint">{ui.toolExportNote}</p>
             {report.playlists.some(
               (p) => p.duplicates.length > 0 || p.sameTitleOtherArtists.length > 0,
             ) && (
@@ -566,15 +592,6 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
                 </ul>
               </section>
             )}
-            <div className="ss-actions">
-              <button type="button" className="ss-btn" onClick={downloadCsv}>
-                {ui.toolExportCsv}
-          </button>
-              <button type="button" className="ss-btn ss-btn-secondary" onClick={copyReport}>
-                {copied ? ui.toolCopied : ui.toolCopyReport}
-              </button>
-            </div>
-            <p className="ss-hint">{ui.toolExportNote}</p>
             {!isPaid && (
               <div className="ss-inline-card">
                 <OfferCard

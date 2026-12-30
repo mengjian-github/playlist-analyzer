@@ -75,7 +75,7 @@ export function ContactForm({ strings, lang = "en" }: Props) {
   const busy = state.kind === "sending";
 
   return (
-    <form className="ss-panel ss-contact-form" onSubmit={onSubmit} noValidate>
+    <form className="ss-panel ss-contact-form" data-shipsite-contact onSubmit={onSubmit} noValidate>
       <Fields columns={2}>
         <Field label={t.name} htmlFor="contact-name">
           <input
@@ -140,6 +140,7 @@ export function ContactForm({ strings, lang = "en" }: Props) {
         className={`ss-form-status${state.kind === "error" ? " is-error" : ""}`}
         role="status"
         aria-live="polite"
+        data-shipsite-status
         data-contact-status={state.kind}
       >
         {state.note ?? ""}

@@ -89,7 +89,7 @@ export default function PricingPage({ content, config }: Props) {
                     name={byName("Pro yearly")?.title ?? "Pro yearly"}
                     price="$3.33"
                     period="a month"
-                    terms="Billed $40 yearly. Save 33% against monthly."
+                    terms={<>{t.planYearlyTerms} <s>$60</s> {t.planYearlyWas}</>}
                     billing="year"
                     features={["Same limits as monthly Pro", ...QUOTAS]}
                     action={<PlanActions tier="pro-annual" label={choose("Pro yearly")} pausedLabel={t.planSalesPaused} />}

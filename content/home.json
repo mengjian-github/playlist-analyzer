@@ -38,7 +38,7 @@
       ]
     },
     {
-      "id": "tool",
+      "id": "what-to-feed-it",
       "title": "What to feed it",
       "body": "One drop takes everything: a playlist CSV with your own column names, a Spotify user-export playlist JSON, or several local audio files at once. The playlist analyzer maps the fields actually present and tells you which ones it found.",
       "items": [
