@@ -5,12 +5,6 @@ import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 import { checkoutHandoff } from "./lib/shipsite-checkout.mjs";
 import { SERVER_ONLY_EVENT_NAMES } from "./backend/trial-task.mjs";
-// The key follows the environment, never which key happens to be bound:
-// production charges with the live key, preview and dev with the test key.
-function paymentSecret(env) {
-  return (env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : env.PAYMENT_TEST_SECRET_KEY) || "";
-}
-
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -415,20 +409,16 @@ const PLANS = { pro: "month", "pro-annual": "year", lifetime: "once" };
 // are what the tool enforces and shows; the paid tiers' are what Pro unlocks,
 // exactly as /api/pay/plan and the pricing page state them.
 const PLAN_LIMITS = {
-  free: { tracks_per_audit: 10000, audio_files_per_audit: 25, audio_mb_per_audit: 200, analyses_per_month: null, saved_workspaces: 0, playlists_per_batch: 1 },
-  pro: { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
-  "pro-annual": { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
-  lifetime: { tracks_per_audit: 50000, audio_files_per_audit: 300, audio_mb_per_audit: 2000, analyses_per_month: null, saved_workspaces: null, playlists_per_batch: 10 },
+  free: { tracks_per_audit: 1000, audio_files_per_audit: 10, audio_mb_per_audit: 200, analyses_per_month: 4, saved_workspaces: 0 },
+  pro: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+  "pro-annual": { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
+  lifetime: { tracks_per_audit: 20000, audio_files_per_audit: 100, audio_mb_per_audit: 2000, analyses_per_month: 31, saved_workspaces: null },
 };
-// Prices from the 2026-12-30 pricing contract: pro $5/month, pro-annual
-// $40/year. lifetime stays mapped only so a buyer granted under the old
-// contract keeps their plan; it is no longer sold.
 const PLAN_PRICES = {
-  pro: { amount_usd: 5, period: "month" },
-  "pro-annual": { amount_usd: 40, period: "year" },
+  pro: { amount_usd: 7, period: "month" },
+  "pro-annual": { amount_usd: 70, period: "year" },
   lifetime: { amount_usd: 29, period: "none" },
 };
-const SELLING_PLANS = ["pro", "pro-annual"];
 
 async function stripeSignatureValid(secret, header, payload) {
   const timestamp = Number(/^t=(\d+)/.exec(header || "")?.[1] || 0);
@@ -581,16 +571,6 @@ async function handleApi(request, env) {
     return apiJson({ sign_in_ready: false, google: false, reason: "google_not_connected" }, 200);
   }
 
-  // While the bridge bindings are absent the kit returns null, so the site
-  // answers start/callback itself: a browser is sent home with a readable
-  // notice, a script gets the contract's 409 — never a dead link or raw 404.
-  if ((path === "/api/auth/google/start" || path === "/api/auth/google/callback") && method === "GET") {
-    if (!wantsJson(request)) {
-      return apiRedirect("/?sign_in=google_auth_not_configured");
-    }
-    return apiJson({ error: "google_auth_not_configured" }, 409);
-  }
-
 
   if (path === "/api/auth/me" && method === "GET") {
     if (rateLimited(`auth-me:${ip}`, 60, 60_000)) return apiJson({ error: "rate_limited" }, 429);
@@ -662,7 +642,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     if (sessionId) {
       const answer = { status: "pending", plan: null, paid: false };
-      const secret = paymentSecret(env);
+      const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
       if (secret && env.DB) {
         try {
           const resp = await fetch(
@@ -690,41 +670,17 @@ async function handleApi(request, env) {
       return apiJson(answer, 200);
     }
     // The pricing contract's tiers, per plan; each paid tier differs from
-    // free, and the amounts match what checkout charges. A signed-in buyer
-    // reads back their granted tier; anyone else gets the free allowance.
-    let tier = "free";
-    if (env.DB) {
-      try {
-        const session = await currentSession(env, request);
-        if (session && session.id) {
-          const granted = await env.DB
-            .prepare(
-              "SELECT tier FROM shipsite_plans WHERE client_ref = ? AND status IN ('active','trialing') " +
-                "ORDER BY current_period_end DESC LIMIT 1",
-            )
-            .bind(session.id)
-            .first();
-          if (granted && granted.tier && PLAN_LIMITS[granted.tier]) tier = granted.tier;
-        }
-      } catch { /* stay free */ }
-    }
-    const limits = PLAN_LIMITS[tier] || PLAN_LIMITS.free;
+    // free, and the amounts match what checkout charges.
     return apiJson({
-      tier,
-      ...limits,
-      limits: {
-        tracks: limits.tracks_per_audit,
-        audioFiles: limits.audio_files_per_audit,
-        playlists: limits.playlists_per_batch,
-      },
-      features: tier === "free" ? ["local_audit", "csv_export"] : ["local_audit", "csv_export", "larger_batches", "audio_bpm_key"],
+      tier: "free",
+      ...PLAN_LIMITS.free,
       plans: PLAN_LIMITS,
       prices: PLAN_PRICES,
     });
   }
 
   if (path === "/api/pay/status" && method === "GET") {
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     const live = /^s[kc]_live_|^rk_live_/.test(secret);
     let products = [];
     if (secret) {
@@ -766,8 +722,8 @@ async function handleApi(request, env) {
         if (body && typeof body.plan === "string") plan = body.plan;
       } catch { /* the query value stands */ }
     }
-    if (!SELLING_PLANS.includes(plan)) return apiJson({ error: "plan_not_found" }, 404);
-    const secret = paymentSecret(env);
+    if (!PLANS[plan]) return apiJson({ error: "plan_not_found" }, 404);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     // The contract's missing-key answer for every billing route.
     if (!secret) return apiJson({ error: "stripe_not_connected" }, 503);
     const session = await currentSession(env, request);
@@ -816,11 +772,6 @@ async function handleApi(request, env) {
       form.append(once ? `payment_intent_data[metadata][${key}]` : `subscription_data[metadata][${key}]`, value);
     }
     if (session.email) form.set("customer_email", session.email);
-    // The contract's billing disclosure on the monthly subscribe button
-    // (pricing.md must_do): today's charge, the renewal, and the way out.
-    if (!once && PLANS[plan] === "month") {
-      form.set("custom_text[subscription][submit][message]", "Starts today. Renews monthly. Cancel anytime.");
-    }
     let checkout = null;
     try {
       const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
@@ -842,7 +793,7 @@ async function handleApi(request, env) {
     const sessionId = (url.searchParams.get("session_id") || "").slice(0, 200);
     const fromParam = url.searchParams.get("from") || "/pricing/";
     const safeFrom = fromParam.startsWith("/") && !fromParam.startsWith("//") ? fromParam : "/pricing/";
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     let granted = false;
     if (secret && sessionId && env.DB) {
       try {
@@ -877,7 +828,7 @@ async function handleApi(request, env) {
     if (rateLimited(`pay-portal:${ip}`, 10, 60_000)) {
       return wantsJson(request) ? apiJson({ error: "rate_limited" }, 429) : apiRedirect("/pricing/?portal=unavailable");
     }
-    const secret = paymentSecret(env);
+    const secret = env.PAYMENT_SECRET_KEY || env.PAYMENT_TEST_SECRET_KEY || "";
     if (!secret) {
       return wantsJson(request) ? apiJson({ error: "stripe_not_connected" }, 503) : apiRedirect("/pricing/?portal=unavailable");
     }

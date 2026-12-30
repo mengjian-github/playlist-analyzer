@@ -14,6 +14,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-21 · 免费优先阶段：任何页面不加登录或结账入口（按钮、链接、/sign-in/ 路由都不行），后端路由照常存在并应答。 — why: 业主的 Google/Stripe 密钥尚未接入；检查会拒绝任何登录或结账控件，免费层不因此受影响。 (from run_770c1e9c-06f)
 
 ## Product decisions
+- 2026-12-30 · Sign-in and checkout controls stay on every page: AccountArea renders the Sign in link in the static export (data-shipsite-google-login), and only a settled signInReady=false replaces it with the retry line. — why: The 2026-12-21 free-first never-do assumed owner keys unwired; production now carries GOOGLE_CLIENT_ID/SECRET and live Stripe (check_site_setup: ready, mode live), the owner's later words keep login and mount the sign-in bridge, and QA product-readiness requir (from run_47bd8785-ce8)
 - 2026-12-30 · 首页六行 CSV 样例只有 Title/Artist/Duration 三列：结果不得显示 Camelot chip 或能量曲线（那是音频读数）；签名弧条几何在 CSV 结果里画艺人占比，加入音频后才出 BPM/调性/能量。 — why: 冻结 worked-example 明写三列六行、20:39、1 缺失；给 CSV 样例配调性 chip 是编造数据，第 2 轮已改为艺人占比弧条。 (from run_5e0b9ce4-e90-design)
 - 2026-12-21 · Maker chose build_backend: Make the backend floor pass so this tree publishes. Everything else (pages, copy, design) is built and was not named by any finding; do not touch it, and keep t — why: The failed build check names only the backend floor: the previous engineer's session ended mid-build (session_ended_on_runner after command 347) with worker.mjs still the starter Worker serving pages only and backend-manifest.json missing, (from run_770c1e9c-06f)
 

@@ -321,9 +321,6 @@
     "accent": "#c21e7a",
     "font": "Figtree, system-ui, sans-serif"
   },
-  "fontLinks": [
-    "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap"
-  ],
   "visual": {
     "layoutArchetype": "A committed magenta stage carries the working bench; below i",
     "navigationModel": "Conventional header: mark and wordmark left, five links grou",
@@ -1518,6 +1515,11 @@
     }
   ],
   "footerNote": "Playlist Analyzer is an independent site run by its owner, with no affiliation, sponsorship or endorsement from Spotify or any other brand named here. BPM, key and energy readings are estimates for your ears to confirm; your files never leave your browser.",
+  "qualityData": {
+    "cloudUploads": false,
+    "retentionDays": 0,
+    "donation": false
+  },
   "analyticsTags": {
     "ga4": "G-HWBB1JCPK5",
     "clarity": "zwjj0jjkg0",
@@ -1526,10 +1528,5 @@
       "src": "https://plausible.shipsolo.io/js/script.js",
       "domain": "playlist-analyzer.net"
     }
-  },
-  "qualityData": {
-    "cloudUploads": false,
-    "retentionDays": 0,
-    "donation": false
   }
 }

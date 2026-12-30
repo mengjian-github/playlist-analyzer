@@ -1,10 +1,11 @@
 "use client";
 
 // The header's account area: the platform sign-in bridge's state at the
-// header's right end. Until /api/auth/config answers, nothing renders; when
-// sign-in is not connected yet, a quiet line with Retry; connected, a Sign in
-// link through the bridge; signed in, the email, the plan, the billing portal
-// (paid plans only) and Sign out.
+// header's right end. Before /api/auth/config answers (and in the static
+// export) the Sign in link stands, so every exported page carries the
+// control; a settled signInReady=false replaces it with a quiet line and
+// Retry; signed in, the email, the plan, the billing portal (paid plans
+// only) and Sign out.
 
 import { useCallback, useEffect, useState } from "react";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -90,27 +91,31 @@ export default function AccountArea({ layout, language = "en" }: { layout?: "lis
     );
   }
 
-  if (config?.signInReady) {
+  // Not connected yet: the quiet line with Retry. While the config probe is
+  // still out (and in the static export, before any probe runs), the Sign in
+  // link stands: the product sells accounts, so the exported page carries the
+  // control; only a settled signInReady=false replaces it with the retry line.
+  if (config && !config.signInReady) {
     return (
-      <div className={className} data-shipsite-account="" data-sign-in-ready="true">
-        <a
-          className={layout === "list" ? "ss-account-link" : "ss-btn ss-btn-secondary ss-account-signin"}
-          href="/api/auth/google/start"
-          rel="nofollow"
-          data-shipsite-google-login
-        >
-          {ui.accountSignIn}
-        </a>
+      <div className={className} data-shipsite-account="" data-sign-in-ready="false">
+        <span className="ss-account-setup">{ui.accountSettingUp}</span>
+        <button type="button" className="ss-account-link" data-shipsite-retry-config="" onClick={load}>
+          {ui.accountRetry}
+        </button>
       </div>
     );
   }
 
   return (
-    <div className={className} data-shipsite-account="" data-sign-in-ready="false">
-      <span className="ss-account-setup">{ui.accountSettingUp}</span>
-      <button type="button" className="ss-account-link" data-shipsite-retry-config="" onClick={load}>
-        {ui.accountRetry}
-      </button>
+    <div className={className} data-shipsite-account="" data-sign-in-ready={config ? "true" : "pending"}>
+      <a
+        className={layout === "list" ? "ss-account-link" : "ss-btn ss-btn-secondary ss-account-signin"}
+        href="/api/auth/google/start"
+        rel="nofollow"
+        data-shipsite-google-login
+      >
+        {ui.accountSignIn}
+      </a>
     </div>
   );
 }
