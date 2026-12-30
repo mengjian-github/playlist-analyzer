@@ -1,37 +1,43 @@
 {
   "title": "Contact Playlist Analyzer",
-  "description": "Write to Playlist Analyzer about a result that looks wrong, a missing feature, a billing question or a privacy request.",
+  "description": "Report a wrong audit result, ask about Pro billing, or send a privacy request through the Playlist Analyzer contact form.",
   "h1": "Contact Playlist Analyzer",
-  "heroText": "Use the form below. It goes to the site's own message store, read by the owner; nothing is published.",
+  "heroText": "Write to the owner of Playlist Analyzer through the form below. One person reads every message, so replies are personal rather than instant.",
   "ctas": [],
   "sections": [
     {
-      "id": "what-to-write",
-      "title": "What to include",
-      "body": "A short message is fine. What matters depends on what you are writing about:",
+      "id": "what-to-write-about",
+      "title": "What to write about",
+      "body": "",
       "items": [
         {
           "title": "A result that looks wrong",
-          "body": "Say which file you ran and what you expected the tool to show. The [methodology page](/methodology/) lists what it computes, so you can point at the step."
+          "body": "Tell us the input you used (CSV, playlist JSON or audio), the field or track involved, and the result you expected instead."
         },
         {
           "title": "A missing feature",
-          "body": "Describe the playlist job it does not cover yet, with an example row or file layout."
+          "body": "Describe the job you were trying to do and where the tool stopped short."
         },
         {
-          "title": "A billing question",
-          "body": "Include which plan you are on and roughly when you paid. The [pricing page](/pricing/) lists the plans; the [refund policy](/refund/) covers cancellations and refunds."
+          "title": "Pro billing or plans",
+          "body": "Include your account email and the charge in question; [refund terms](/refund/) cover cancellations, and [the plans](/pricing/) list what each includes."
         },
         {
-          "title": "A privacy or deletion request",
-          "body": "Say what you want deleted. The [privacy page](/privacy/) explains what the site keeps."
+          "title": "Privacy or deletion",
+          "body": "Say what account data you want removed; the [privacy policy](/privacy/) explains what is held."
         }
       ]
     },
     {
-      "id": "cannot-help",
-      "title": "What the site cannot help with",
-      "body": "Spotify account or app problems belong to Spotify's own support; this site never connects to a Spotify account, so it cannot see or fix yours. Files you did not back up cannot be recovered, because nothing you run here is stored. Legal advice about licensing your sets is outside what the owner can give."
+      "id": "what-we-cannot-help-with",
+      "title": "What this site cannot help with",
+      "body": "We cannot recover streaming accounts, fetch tracks from links, or clear music rights for your sets. The tool never touches remote accounts, so there is nothing here to reconnect."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/contact/"
+  }
 }

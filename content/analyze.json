@@ -1,31 +1,55 @@
 {
   "title": "Analyze a Playlist – Playlist Analyzer",
-  "description": "This address now points to the playlist analyzer on the home page.",
-  "h1": "Analyze a Playlist",
-  "heroText": "The analyzer lives on the home page now.",
+  "description": "The free playlist audit now runs on the Playlist Analyzer home page. Bring a playlist CSV, a Spotify export JSON or your own audio files.",
+  "h1": "Analyze a playlist",
+  "heroText": "This is the analyzer's old address. The working tool, with its imports and results, now sits at the top of the [home page](/).",
   "ctas": [
     {
-      "label": "Open the analyzer",
+      "label": "Analyze my playlist",
       "href": "/",
       "primary": true
+    },
+    {
+      "label": "See how readings are made",
+      "href": "/methodology/",
+      "primary": false
     }
   ],
   "sections": [
     {
-      "id": "where-the-tool-is",
-      "title": "Where the tool is",
-      "body": "This address now points at the analyzer on the [home page](/). Open it there and drop in your CSV, Spotify export JSON or audio files; the working tool sits above everything else on that page."
+      "id": "why-this-page-exists",
+      "title": "Why this page exists",
+      "body": "This address is kept so bookmarks and old links still land somewhere useful. Nothing runs on this page itself; the audit is one click away."
     },
     {
-      "id": "why-one-page",
-      "title": "Why one page",
-      "body": "Keeping one analyzer keeps the site simple: every link that starts a run lands on the same tool, so bookmarks and shared notes always reach the current version. The [methodology page](/methodology/) explains what it computes before you spend a minute on it."
+      "id": "where-to-go-next",
+      "title": "Where to go next",
+      "body": "",
+      "items": [
+        {
+          "title": "Run an audit",
+          "body": "[Open the free playlist audit](/) and drop your files at the top of the page."
+        },
+        {
+          "title": "Check the method",
+          "body": "Read [how duplicates, BPM, key and energy are computed](/methodology/) before you trust a reading."
+        },
+        {
+          "title": "Compare plans",
+          "body": "See [what Pro adds to the free audit](/pricing/) if your library is large."
+        }
+      ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Analyze a Playlist",
-    "url": "https://playlist-analyzer.net/analyze/"
+    "url": "https://playlist-analyzer.net/analyze/",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Playlist Analyzer",
+      "url": "https://playlist-analyzer.net/"
+    }
   }
 }

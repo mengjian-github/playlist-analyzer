@@ -5,68 +5,65 @@ import { run as textTransform } from "./capability-ops/text-transform";
 export const capabilityContracts: CapabilityContract[] = [
   {
     "id": "contact-message",
-    "title": "Contact form",
-    "summary": "The contact page's message form validates and prepares the visitor's note, then hands it to the site's own contact endpoint (data-shipsite-contact); the status line reports sent or failed.",
+    "title": "Send a message",
+    "summary": "Validates and normalises the visitor's message in the browser; the platform's data-shipsite-contact form delivers it to the site's monitored inbox and the status line says whether it was sent.",
     "operation": "text-transform",
     "params": {
       "pipeline": [
         "trim",
         "collapse-whitespace"
-      ]
+      ],
+      "sourceInput": "message"
     },
     "execution": "client",
     "privacy": "in-browser",
-    "privacyNote": "The note travels by the site's own contact endpoint; playlist files are never involved and nothing is tracked.",
+    "privacyNote": "Only the email and message text reach the site's contact endpoint; no files, no tracking.",
     "inputs": [
-      {
-        "id": "name",
-        "kind": "text",
-        "label": "Name"
-      },
       {
         "id": "email",
         "kind": "text",
-        "label": "Email",
+        "label": "Your email",
         "required": true
       },
       {
         "id": "message",
         "kind": "text",
-        "label": "Message",
-        "required": true
+        "label": "Your message",
+        "required": true,
+        "multiline": true
       }
     ],
     "outputs": [
       {
         "kind": "text",
-        "label": "Confirmation line"
+        "label": "Message status"
       }
     ],
     "states": {
-      "idle": "Empty labelled fields and one filled Send button",
-      "working": "Button shows sending state",
-      "success": "Status line confirms the message was sent",
-      "error": "Status line names what failed and keeps the typed text",
-      "empty": "Same idle state"
+      "idle": "The form waits empty; the send button reads not-ready until email and message ar",
+      "working": "The send button shows a sending state in place",
+      "success": "The status line says the message was sent and when to expect an answer",
+      "error": "The status line names what failed and keeps the visitor's text",
+      "empty": "Empty fields keep their labels and hints; no placeholder result"
     },
     "validation": [
       {
-        "id": "email-shape",
-        "rule": "email must contain @",
-        "message": "Add an email so we can reply."
+        "id": "email-format",
+        "rule": "a valid email address",
+        "message": "Add an email we can reply to"
       },
       {
         "id": "message-length",
-        "rule": "message must be at least 10 characters",
-        "message": "Tell us a little more so we can help."
+        "rule": "at least 20 characters",
+        "message": "Tell us a little more so we can reproduce it"
       }
     ],
     "limits": {
-      "maxInputBytes": 20000,
-      "notes": "Plain text only; no attachments."
+      "maxInputBytes": 8192,
+      "notes": "Text only; never attach playlist files to a message"
     },
     "telemetry": [
-      "contact-message-run"
+      "contact-submitted"
     ]
   }
 ];

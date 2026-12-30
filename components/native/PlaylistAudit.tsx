@@ -229,7 +229,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     a.click();
     URL.revokeObjectURL(url);
     setExportOpen(true);
-    track("task_complete", { tool: "playlist-audit", download: "csv" });
+    track("export", { tool: "playlist-audit", format: "csv" });
   }, [report]);
 
   const copyReport = useCallback(async () => {

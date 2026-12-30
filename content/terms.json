@@ -1,29 +1,40 @@
 {
   "title": "Terms of Service – Playlist Analyzer",
-  "description": "The rules for using Playlist Analyzer: local analysis as-is, subscription terms, fair use and the site's independence.",
-  "h1": "Terms of Service",
-  "heroText": "Short, plain terms for a tool that works on your own files in your own browser.",
+  "description": "The terms for using Playlist Analyzer: your rights to your files, estimate accuracy, Pro billing and refunds, and the site's independence.",
+  "h1": "Terms of service",
+  "heroText": "These terms cover your use of Playlist Analyzer, the free audit and the optional Pro plan.",
   "ctas": [],
   "sections": [
     {
       "id": "the-service",
-      "title": "What the service is",
-      "body": "Playlist Analyzer reads playlist and audio files in your browser and reports what it finds: parsed fields, duplicate songs flagged for review, totals, artist distribution and a suggested transition order. It is provided as-is. Analysis is a guide for your own judgment; check results before a live set. The site has no connection to Spotify, does not access accounts, stream or scrape, and the way it computes results is described openly on the [methodology page](/methodology/)."
+      "title": "The service",
+      "body": "Playlist Analyzer reads playlist files and audio you provide and returns an audit in your browser. It is an independent tool, not affiliated with, sponsored or endorsed by Spotify or any other brand named on the site."
+    },
+    {
+      "id": "your-files-and-rights",
+      "title": "Your files and rights",
+      "body": "You keep all rights to the files you analyze. Use the tool only with material you own or are licensed to handle; the site never fetches tracks from streaming services or bypasses any access control."
+    },
+    {
+      "id": "accuracy",
+      "title": "Accuracy of readings",
+      "body": "BPM, key and energy readings are estimates computed from your audio, not guarantees. Check anything a performance depends on. Duplicate flags are suggestions for your review, never automatic deletions."
     },
     {
       "id": "paid-plans",
       "title": "Paid plans",
-      "body": "Paid plans unlock larger limits; each states its price, renewal and limits on the [pricing page](/pricing/) before you pay. Subscriptions renew per their billing period and can be cancelled at any time from the Manage / cancel subscription control; what you keep after cancelling and when refunds apply is in the [refund policy](/refund/). Questions about a charge go through the [contact form](/contact/)."
+      "body": "Pro is billed as shown on the [pricing page](/pricing/) and renews until cancelled. Cancellation and refunds follow the [refund policy](/refund/). If plan pricing changes, the price you paid holds for the period you bought."
     },
     {
-      "id": "fair-use",
-      "title": "Fair use",
-      "body": "Use the site for your own playlist and audio files that you have the right to analyze. Do not try to break rate limits, resell access, or present the tool as an official Spotify product."
-    },
-    {
-      "id": "independence",
-      "title": "Independence",
-      "body": "Playlist Analyzer is an independent site run by its owner. It is not affiliated with, endorsed by or connected to Spotify or any other service it names, and all trademarks belong to their owners."
+      "id": "liability-and-changes",
+      "title": "Liability and changes",
+      "body": "The service is provided as is, without warranty of fitness for a particular purpose. To the extent the law allows, the owner is not liable for losses arising from decisions made on the audit's output. Terms may be updated, and continued use means the current version applies. Questions go through the [contact form](/contact/)."
     }
-  ]
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Terms of Service – Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/terms/"
+  }
 }

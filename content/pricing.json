@@ -1,135 +1,125 @@
 {
   "title": "Playlist Analyzer Pro – Plans & Pricing",
-  "description": "Pro plans for Playlist Analyzer: monthly, yearly or a one-time lifetime license. The free analyzer stays free; Pro adds bigger limits for long sets.",
-  "h1": "Pricing",
-  "heroText": "Playlist Analyzer Pro is for DJs who analyze long sets: more tracks per run, more files per session, more analyses per month. The free analyzer on the [home page](/) keeps working the way it always has.",
+  "description": "Playlist Analyzer Pro compared with the free audit: bigger batches for whole crates, monthly or yearly billing, and the same local analysis. Cancel anytime.",
+  "h1": "Playlist Analyzer Pro pricing",
+  "heroText": "For DJs and playlist owners deciding whether the free audit is enough for their library. Not sure what the audit checks? Read the [analysis methodology](/methodology/) first.",
   "ctas": [
     {
-      "label": "Open the analyzer",
+      "label": "Audit a set free",
       "href": "/",
-      "primary": true
+      "primary": false
+    },
+    {
+      "label": "Start Pro monthly",
+      "href": "/pricing/",
+      "primary": true,
+      "action": "checkout",
+      "product": "pro",
+      "provider": "stripe"
+    },
+    {
+      "label": "Start Pro yearly",
+      "href": "/pricing/",
+      "primary": false,
+      "action": "checkout",
+      "product": "pro_yearly",
+      "provider": "stripe"
     }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Three paid plans, one free tool. Every paid plan runs the same analyzer with the same features; the plans differ in how long you keep access. Need to manage an existing subscription? Use the Manage / cancel subscription button below.",
+      "body": "One audit, two ways to run it. Checkout is secured by Stripe.",
       "items": [
         {
           "title": "Free",
-          "body": "$0. The analyzer on the home page, no sign-up and nothing uploaded. For short sets and a first look at the tool."
+          "body": "$0, no account. The complete audit for a set you want checked today: every reading, every export, right in your browser."
         },
         {
-          "title": "Pro",
-          "body": "$7 a month. 20,000 tracks per analysis, 100 audio files per session, 31 analyses per month."
+          "title": "Pro monthly",
+          "body": "$5 a month, renewing monthly. Audit whole crates in one pass instead of splitting them into batches. For working DJs."
         },
         {
           "title": "Pro yearly",
-          "body": "$70 a year, about $5.83 a month. Same limits as monthly Pro: 20,000 tracks per analysis, 100 audio files per session, 31 analyses per month."
-        },
-        {
-          "title": "Lifetime",
-          "body": "$29 once, no renewal. Same limits as Pro: 20,000 tracks per analysis, 100 audio files per session, 31 analyses per month."
+          "body": "$3.33 a month, billed $40 yearly. Save 33% against the monthly plan. Best value if you audit year-round."
         }
       ]
     },
     {
       "id": "comparison",
-      "title": "What differs between the plans",
-      "body": "",
+      "title": "What separates the plans",
+      "body": "Pro's ceilings are identical on monthly and yearly billing; the free tool's batch sizes are stated with it on the [home page](/).",
       "table": {
-        "caption": "Playlist Analyzer plans compared",
+        "caption": "Free vs Pro limits",
         "columns": [
-          "Plan",
-          "Price",
-          "Renews",
-          "Access lasts",
-          "Best for"
+          "Limit",
+          "Free",
+          "Pro"
         ],
         "rows": [
           {
             "cells": [
-              "Free",
-              "$0",
-              "Never",
-              "Forever",
-              "Short sets, first try"
+              "Tracks per audit",
+              "See the free tool",
+              "Up to 50,000"
             ],
-            "status": "working",
-            "recordKey": "plan-free",
-            "observedAt": "2026-12-26"
+            "status": "unconfirmed",
+            "recordKey": "pro-tracks-per-audit",
+            "observedAt": "2026-12-30"
           },
           {
             "cells": [
-              "Pro",
-              "$7 a month",
-              "Monthly",
-              "While subscribed",
-              "Regular gig prep"
+              "Audio files per batch",
+              "Shown in the tool",
+              "Up to 300"
             ],
-            "status": "working",
-            "recordKey": "plan-pro",
-            "observedAt": "2026-12-26"
+            "status": "unconfirmed",
+            "recordKey": "pro-audio-files-per-batch",
+            "observedAt": "2026-12-30"
           },
           {
             "cells": [
-              "Pro yearly",
-              "$70 a year",
-              "Yearly",
-              "While subscribed",
-              "A year of gig prep"
+              "Playlists per batch",
+              "Stated with the tool",
+              "Up to 10"
             ],
-            "status": "working",
-            "recordKey": "plan-pro-yearly",
-            "observedAt": "2026-12-26"
+            "status": "unconfirmed",
+            "recordKey": "pro-playlists-per-batch",
+            "observedAt": "2026-12-30"
           },
           {
             "cells": [
-              "Lifetime",
-              "$29 once",
-              "Never",
-              "Forever",
-              "One payment, long-term use"
+              "Account",
+              "Not needed",
+              "Google sign-in"
             ],
-            "status": "working",
-            "recordKey": "plan-lifetime",
-            "observedAt": "2026-12-26"
+            "status": "unconfirmed",
+            "recordKey": "pro-account-required",
+            "observedAt": "2026-12-30"
           }
-        ]
+        ],
+        "lastCheckedAt": "2026-12-30"
       }
     },
     {
-      "id": "payments",
-      "title": "Payments",
-      "body": "Checkout and card payments run through Stripe. Subscriptions can be cancelled at any time; refunds are described in the [refund policy](/refund/)."
-    },
-    {
       "id": "faq",
-      "title": "Pricing FAQ",
-      "body": "Billing questions, answered from the plan terms."
+      "title": "Billing questions",
+      "body": "The money side, answered before you subscribe."
     }
   ],
   "faq": [
     {
-      "question": "How do I cancel a subscription?",
-      "answer": "Use the Manage / cancel subscription control on this page, which opens your Stripe billing portal. Cancelling stops the next charge; access and your current limits stay until the end of the period you already paid for."
+      "question": "When am I charged, and does Pro renew?",
+      "answer": "Pro is charged at checkout and renews automatically each period, monthly or yearly, at the price shown on your plan. You can stop renewal anytime, and the price never changes mid-period."
     },
     {
-      "question": "Can I get a refund?",
-      "answer": "The [refund policy](/refund/) states when a refund applies and how to ask. If the tool clearly failed to do what a plan promises, write through the [contact form](/contact/) and the charge will be put right."
+      "question": "How do I cancel?",
+      "answer": "Cancel from your account whenever you like; there is no cancellation fee. Pro keeps working until the end of the period you already paid for, then your audits continue on the free tool."
     },
     {
-      "question": "Should I pick Pro yearly or Pro monthly?",
-      "answer": "The plans have identical limits. Yearly costs $70, which is about $5.83 a month against $7, so it suits a year of regular gig prep; monthly suits trying Pro first."
-    },
-    {
-      "question": "Is Lifetime really a one-time payment?",
-      "answer": "Yes: $29 once, no renewal, and the plan's limits never depend on a subscription staying active."
-    },
-    {
-      "question": "Does paying change the free analyzer?",
-      "answer": "No. The free analyzer on the [home page](/) keeps its limits either way; a plan only raises the limits for your signed-in runs."
+      "question": "What is the refund policy?",
+      "answer": "Refunds follow the [refund and cancellation policy](/refund/). If a charge looks wrong, send the date and amount through the [contact form](/contact/) and the owner will look at it."
     }
   ],
   "schema": {
@@ -153,30 +143,53 @@
         ]
       },
       {
+        "@type": "SoftwareApplication",
+        "name": "Playlist Analyzer",
+        "url": "https://playlist-analyzer.net/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web browser",
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Pro monthly",
+            "price": "5.00",
+            "priceCurrency": "USD",
+            "url": "https://playlist-analyzer.net/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro yearly",
+            "price": "40.00",
+            "priceCurrency": "USD",
+            "url": "https://playlist-analyzer.net/pricing/"
+          }
+        ]
+      },
+      {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "How do I cancel a subscription?",
+            "name": "When am I charged, and does Pro renew?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Use the Manage / cancel subscription control on the pricing page, which opens your Stripe billing portal. Cancelling stops the next charge; access stays until the end of the paid period."
+              "text": "Pro is charged at checkout and renews automatically each period, monthly or yearly, at the price shown on your plan. You can stop renewal anytime, and the price never changes mid-period."
             }
           },
           {
             "@type": "Question",
-            "name": "Should I pick Pro yearly or Pro monthly?",
+            "name": "How do I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The plans have identical limits. Yearly costs $70, about $5.83 a month against $7."
+              "text": "Cancel from your account whenever you like; there is no cancellation fee. Pro keeps working until the end of the period you already paid for, then your audits continue on the free tool."
             }
           },
           {
             "@type": "Question",
-            "name": "Is Lifetime really a one-time payment?",
+            "name": "What is the refund policy?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Yes: $29 once, no renewal."
+              "text": "Refunds follow the refund and cancellation policy at https://playlist-analyzer.net/refund/. If a charge looks wrong, send the date and amount through the contact form and the owner will look at it."
             }
           }
         ]

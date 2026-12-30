@@ -1,62 +1,63 @@
 {
   "title": "About Playlist Analyzer – Who Runs It and How It Works",
-  "description": "Playlist Analyzer is an independent site run by its owner. It reads playlist files in your browser, computes BPM, key and energy, and uploads nothing.",
+  "description": "Who runs Playlist Analyzer, how the local audit reads your files and computes its readings, and what the tool deliberately never does.",
   "h1": "About Playlist Analyzer",
-  "heroText": "Playlist Analyzer is a local DJ playlist lab. Start with the analyzer on the [home page](/).",
+  "heroText": "Playlist Analyzer is a browser-based audit for DJs and playlist owners who want to know what is really in their sets before they play them. It is free to use.",
   "ctas": [
     {
-      "label": "Open the analyzer",
+      "label": "Try the free audit",
       "href": "/",
       "primary": true
     }
   ],
   "sections": [
     {
-      "id": "how-it-works",
-      "title": "How results are made",
-      "body": "Everything runs in your browser: your files are read where they sit, and nothing is uploaded. From one import the analyzer sums known durations, shows the artist distribution and flags what needs a human eye.",
+      "id": "how-a-result-is-made",
+      "title": "How a result is made",
+      "body": "What the audit can tell you depends on what you give it.",
       "items": [
         {
-          "title": "Duplicates it asks about",
-          "body": "Songs with the same title by different artists are flagged for review, never merged silently."
+          "title": "Metadata inputs",
+          "body": "From a playlist CSV or a Spotify user-export playlist JSON it parses the fields actually present, flags duplicates and missing values for your review, sums the total duration of readable tracks, and shows the artist distribution."
         },
         {
-          "title": "Gaps it shows",
-          "body": "Tracks with missing metadata are listed, so you can fix them at the source instead of guessing."
+          "title": "Audio inputs",
+          "body": "From your audio files it estimates BPM (tempo), musical key and energy, maps keys onto the Camelot wheel for compatibility, and draws the set's energy curve."
         },
         {
-          "title": "Musical fit",
-          "body": "Local audio is analyzed for BPM, key and compatible keys on the Camelot wheel, plus an energy curve across the running order."
+          "title": "Where it runs",
+          "body": "Everything happens in your browser; files are never uploaded, and the page keeps working offline once loaded. A recent browser such as Chrome or Edge handles large batches best."
         },
         {
-          "title": "Reversible order",
-          "body": "The suggested transition order is reversible: your original sequence is preserved."
+          "title": "What you get back",
+          "body": "A reversible transition order that preserves your original sequence, a formula-safe CSV export, and a printable report."
+        },
+        {
+          "title": "What it cannot read",
+          "body": "A streaming link carries no audio to measure, so BPM, key and energy need the actual files. Metadata-only inputs still get the full duplicate and duration audit."
         }
       ]
     },
     {
-      "id": "what-it-does-not",
-      "title": "What it does not do",
-      "body": "By choice, the site does none of this: no Spotify account connection, no scraping of streaming services, no cloud AI. If a number cannot be computed from the file you gave it, the tool says so rather than guessing. Very large audio sessions simply take longer on an older device."
+      "id": "what-it-does-not-do",
+      "title": "What it deliberately leaves out",
+      "body": "No Spotify links, no scraping, no streaming, no signing in to your accounts: the tool reads only files you export or own. No cloud service sits behind the readings, and nothing about your files is tracked."
     },
     {
       "id": "who-runs-it",
       "title": "Who runs it",
-      "body": "Playlist Analyzer is an independent site run by its owner, with no company behind it. Questions and corrections reach the owner through the [contact form](/contact/); the [methodology page](/methodology/) explains the calculations in detail."
+      "body": "Playlist Analyzer is an independent site run by its owner, with no affiliation, sponsorship or endorsement from Spotify or any other brand named here. The [contact form](/contact/) reaches the owner directly; the [methodology page](/methodology/) documents how each reading is computed."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "About Playlist Analyzer",
-    "author": {
+    "@type": "AboutPage",
+    "name": "About Playlist Analyzer",
+    "url": "https://playlist-analyzer.net/about/",
+    "mainEntity": {
       "@type": "Organization",
-      "name": "Playlist Analyzer"
-    },
-    "publisher": {
-      "@type": "Organization",
-      "name": "Playlist Analyzer"
-    },
-    "url": "https://playlist-analyzer.net/about/"
+      "name": "Playlist Analyzer",
+      "url": "https://playlist-analyzer.net/"
+    }
   }
 }

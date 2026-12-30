@@ -1,87 +1,82 @@
 {
   "title": "Refunds and Cancellations – Playlist Analyzer",
-  "description": "How to cancel a Pro subscription and when Playlist Analyzer issues refunds. Monthly, yearly and lifetime plans explained in plain terms.",
-  "h1": "Refunds and Cancellations",
-  "heroText": "Playlist Analyzer is free to use. If you bought a Pro plan and it did not work for you, this page explains how to cancel and when we refund. Cancel from your account yourself, and write to us through the form on the contact page when you want a refund; we answer every message.",
+  "description": "Cancel Playlist Analyzer Pro at any time and keep the period you paid for. Which charges we refund, what a request needs, and how disputed results are checked.",
+  "h1": "Refunds and cancellations",
+  "heroText": "You can cancel Playlist Analyzer Pro at any time, and a qualifying charge is refunded to the payment method you used at checkout. The policy below covers what cancelling does, which charges qualify, and what to send us.",
   "ctas": [
     {
-      "label": "See Pro plans and prices",
-      "href": "/pricing/",
-      "primary": true
-    },
-    {
-      "label": "Write to us about a charge",
+      "label": "Request a refund",
       "href": "/contact/",
-      "primary": false
+      "primary": true
     }
   ],
   "sections": [
     {
-      "id": "cancel",
-      "title": "Cancelling a subscription",
-      "body": "You can cancel a Pro plan yourself at any time, and cancelling takes effect at the end of the period you already paid for.",
-      "steps": [
-        {
-          "title": "Open the billing portal",
-          "body": "On the pricing page, use the \"Manage / cancel subscription\" button. It opens your payment account's own customer portal, where you cancel in one click."
-        },
-        {
-          "title": "Keep what you paid for",
-          "body": "Cancelling stops the next charge. Your Pro limits stay active until the end of the period you paid for, then the plan returns to the free tool."
-        }
-      ]
-    },
-    {
-      "id": "refunds",
-      "title": "When we refund",
-      "body": "We refund without argument in the cases below, whatever you used the plan for. Whether your month went on bpm detection, the energy curve across a long set, or building a reversible transition order for one gig, the rule is the same.",
+      "id": "cancelling-pro",
+      "title": "Cancelling Pro",
+      "body": "Pro keeps working until the end of the period you already paid for, then the subscription simply does not renew. We confirm every cancellation by reply.",
       "items": [
         {
-          "title": "Duplicate charge",
-          "body": "You were charged twice for the same plan in the same period. We refund the extra charge in full."
-        },
-        {
-          "title": "First month did not help",
-          "body": "Within 14 days of your first Pro payment, write to us and we refund that payment. This applies to monthly and yearly plans alike."
-        },
-        {
-          "title": "Lifetime purchase",
-          "body": "The lifetime plan carries the same 14-day guarantee from the date of purchase."
-        },
-        {
-          "title": "Tool could not do the job",
-          "body": "A feature failed on your files and we could not fix it within a reasonable time. We refund the affected period."
+          "title": "The free audit is unaffected",
+          "body": "It needs no account, so cancelling changes nothing about the [free browser audit](/)."
         }
       ]
-    }
-  ],
-  "faq": [
-    {
-      "question": "Does using the Pro features affect my refund?",
-      "answer": "No. A refund depends on when you paid and what went wrong, not on how much of the plan you used. You may have run every analysis in the tool and still receive a first-payment refund inside the 14-day window."
     },
     {
-      "question": "What happens to my files when I cancel?",
-      "answer": "Nothing needs to happen. The tool runs in your browser and your files are never uploaded, so cancelling removes no data of yours. Your analysis results live on your device and in the CSV exports you saved."
+      "id": "what-we-refund",
+      "title": "What we refund",
+      "body": "A refund depends on the charge itself, not on how much of the plan you used.",
+      "items": [
+        {
+          "title": "Charged in error",
+          "body": "A double charge, or a renewal taken after we confirmed your cancellation, is refunded in full."
+        },
+        {
+          "title": "Pro not delivered",
+          "body": "If your account cannot run the batch sizes the [plans and pricing](/pricing/) page promises and we cannot fix that, we refund the period affected."
+        },
+        {
+          "title": "Worked as described",
+          "body": "Run your own files through the tool before subscribing; a period where Pro worked as promised is not refundable."
+        }
+      ]
     },
     {
-      "question": "How do I ask for a refund?",
-      "answer": "Use the contact form and include the email address on the payment account, the plan you bought, the date of the charge, and one line on what went wrong. We answer every request."
+      "id": "what-a-request-needs",
+      "title": "What a request needs",
+      "body": "One message through the contact form is enough; the details below let us find the charge without a back-and-forth.",
+      "items": [
+        {
+          "title": "Account email",
+          "body": "The email you used at checkout, so we can locate the subscription."
+        },
+        {
+          "title": "The charge",
+          "body": "Its date and amount as they appear on your statement."
+        },
+        {
+          "title": "The reason",
+          "body": "A cancelled renewal, a double charge, or the Pro limit that failed and the batch you tried."
+        }
+      ]
     },
     {
-      "question": "Do you refund partial months?",
-      "answer": "If you cancel mid-period we do not refund the unused days automatically, because you keep full Pro limits until the period ends. Ask anyway if a charge felt wrong; we look at each case."
+      "id": "a-result-you-dispute",
+      "title": "A result you dispute",
+      "body": "Report a doubtful reading before asking for a refund: we check disputed results against the [analysis methodology](/methodology/) and fix what we can.",
+      "items": [
+        {
+          "title": "Examples worth sending",
+          "body": "A duplicate flag you disagree with, an odd artist distribution count, a harmonic mixing suggestion that pairs clashing keys, or a title changed by formula injection protection in the CSV export."
+        }
+      ]
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Refunds and Cancellations",
+    "name": "Refunds and Cancellations – Playlist Analyzer",
     "url": "https://playlist-analyzer.net/refund/",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Playlist Analyzer",
-      "url": "https://playlist-analyzer.net/"
-    }
+    "inLanguage": "en"
   }
 }
