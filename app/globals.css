@@ -56,12 +56,18 @@ body {
 }
 
 /* Sections share the page's one content edge: the section box sits on the
-   feature line like every other block of main, and its own lines carry no
-   second gutter, so its text starts where the neighbouring blocks start. */
+   feature line like every other block of main. The kit's --ss-lines token is
+   declared at :root, so its inner var(--ss-gutter) is already substituted
+   there — overriding --ss-gutter on the section cannot reach it. Redeclare
+   the tracks here with no second gutter, keeping the kit's line names, so
+   the section's text starts where the neighbouring blocks start. */
 main > .ss-section.ss-lines,
 main > .ss-hero.ss-lines {
   grid-column: feature;
-  --ss-gutter: 0px;
+  grid-template-columns:
+    [full-start feature-start content-start] minmax(0, min(var(--ss-measure), 100%))
+    [content-end] minmax(0, calc(100% - var(--ss-measure)))
+    [feature-end full-end];
 }
 
 /* ---------------------------------------------------------------- the shell */
