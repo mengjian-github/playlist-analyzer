@@ -65,11 +65,12 @@ export function MethodologyPage({ content }: MethodologyPageProps) {
                 <ol className="ss-steps">
                   {section.steps.map((step, j) => (
                     <li key={j}>
-                      <strong>{step.title}</strong> {step.body}
+                      <strong>{step.title}</strong> {renderCopy(step.body)}
                     </li>
                   ))}
                 </ol>
               )}
+              <SectionTable section={section} />
             </Section>
           ))}
         {(faqSection?.title || faq.length > 0) && (
@@ -106,6 +107,38 @@ export function MethodologyPage({ content }: MethodologyPageProps) {
       </main>
       <SiteFooter />
     </>
+  );
+}
+
+/** A section's own comparison table (the copy file's columns and rows), in
+ * the kit's scrolling table wrapper so it never overflows a narrow screen. */
+function SectionTable({ section }: { section: unknown }) {
+  const table = (section as { table?: { columns?: string[]; rows?: Array<string[] | { cells: string[] }> } }).table;
+  if (!table?.columns?.length || !table.rows?.length) return null;
+  return (
+    <div className="ss-scroll">
+      <table className="ss-table">
+        <thead>
+          <tr>
+            {table.columns.map((column) => (
+              <th key={column} scope="col">{column}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, i) => {
+            const cells = Array.isArray(row) ? row : row.cells;
+            return (
+              <tr key={i}>
+                {cells.map((cell, j) => (
+                  <td key={j}>{renderCopy(cell)}</td>
+                ))}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
