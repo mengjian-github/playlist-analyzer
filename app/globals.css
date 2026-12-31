@@ -1168,3 +1168,85 @@ main details:not([class]) {
   .ss-header .ss-header-row .ss-brand img { width: 22px; height: 22px }
   .ss-header .ss-header-row .ss-brand-mark { flex: none }
 }
+
+/* The analyzer link and the methods page share the tool's reading edge. */
+.ss-analyze .ss-hero:has(> .plm-hero),
+.ss-hero#methodology {
+  padding-block-end: var(--space-s);
+}
+.ss-analyze .ss-hero > .plm-hero {
+  inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
+  margin-inline: auto;
+}
+.ss-analyze .plm-hero > .ss-lede {
+  margin-inline: 0;
+}
+.ss-hero#methodology .ss-hero-head > h1 {
+  justify-self: start;
+  margin-inline: 0;
+  text-align: start;
+  text-wrap: balance;
+}
+.ss-hero#methodology .ss-hero-intro > p {
+  max-inline-size: 72ch;
+  text-wrap: pretty;
+}
+:is(.ss-analyze .plm-hero, .ss-hero#methodology .ss-hero-tool) > .ss-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-m);
+}
+:is(.ss-analyze .plm-hero, .ss-hero#methodology .ss-hero-tool) > .ss-hero-actions > a.ss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-block-size: 44px;
+  padding-block: var(--space-2xs);
+  box-sizing: border-box;
+  line-height: 1.4;
+  font-weight: 600;
+  font-size: 1rem;
+  border-radius: var(--radius-control);
+  text-underline-offset: .2em;
+}
+:is(.ss-analyze .plm-hero, .ss-hero#methodology .ss-hero-tool) > .ss-hero-actions > a.ss-btn-primary {
+  padding-inline: var(--space-s);
+  color: var(--on-accent);
+  background: var(--accent);
+  text-decoration: none;
+}
+.ss-hero#methodology .ss-hero-actions > a.ss-btn-secondary {
+  color: var(--accent-ink);
+}
+:is(.ss-analyze .plm-hero, .ss-hero#methodology .ss-hero-tool) > .ss-hero-actions > a.ss-btn:hover {
+  text-decoration: underline;
+}
+@media (max-width: 38rem) {
+  :is(.ss-analyze .plm-hero, .ss-hero#methodology .ss-hero-tool) > .ss-hero-actions > a.ss-btn {
+    inline-size: 100%;
+  }
+}
+.ss-header-actions > .ss-account:has(> .ss-account-setup + button[data-shipsite-retry-config]) {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  gap: var(--space-2xs);
+}
+.ss-header-actions .ss-account-setup {
+  line-height: 1.35;
+  white-space: normal;
+  text-wrap: balance;
+}
+.ss-header-actions .ss-account-setup + button[data-shipsite-retry-config] {
+  flex: none;
+  min-block-size: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  color: var(--accent-ink);
+  background: var(--surface);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
