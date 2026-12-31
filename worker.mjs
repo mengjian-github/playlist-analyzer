@@ -405,6 +405,35 @@ function plainToken(value) {
 // for each comes from the environment (PAYMENT_PRICE_<PLAN>), never a literal.
 const PLANS = { pro: "month", "pro-annual": "year", lifetime: "once" };
 
+// The tier's current active price on this project's own tagged products, read
+// with the environment's own key (never another environment's). Used only
+// when the configured price id is refused by the provider.
+async function activePriceForTier(env, secret, plan) {
+  try {
+    const response = await fetch("https://api.stripe.com/v1/prices?active=true&limit=100&expand[]=data.product", {
+      headers: { authorization: `Bearer ${secret}` },
+    });
+    if (!response.ok) return "";
+    const data = await response.json();
+    const wanted = PLANS[plan] === "once" ? "one_time" : PLANS[plan];
+    const matches = (data.data || []).filter((price) => {
+      const meta = price && price.product && price.product.metadata;
+      if (!meta || meta.shipsite_project_id !== (env.SHIPSITE_PROJECT_ID || "")) return false;
+      if (meta.shipsite_tier_id !== plan) return false;
+      if (String(price.currency || "").toLowerCase() !== "usd") return false;
+      const interval = price.recurring && price.recurring.interval ? price.recurring.interval : "one_time";
+      return interval === wanted;
+    });
+    if (matches.length === 0) return "";
+    // Several active prices for one tier only happen while a price change is
+    // being rolled out: the newest is the one that replaced the others.
+    matches.sort((a, b) => (b.created || 0) - (a.created || 0));
+    return matches[0].id || "";
+  } catch {
+    return "";
+  }
+}
+
 // The pricing contract's limits and prices, per tier. The free tier's numbers
 // are what the tool enforces and shows; the paid tiers' are what Pro unlocks,
 // exactly as /api/pay/plan and the pricing page state them.
@@ -565,10 +594,17 @@ async function handleApi(request, env) {
   // ---- auth ----
   // /api/auth/config, /api/auth/google/start and /api/auth/google/callback
   // are owned by handleShipsiteAuth (mounted in fetch above) whenever the
-  // broker secrets are bound. While they are not, this site answers config
-  // itself with sign_in_ready:false so the page and the API agree.
+  // broker secrets are bound. While they are not, this site answers them
+  // itself with the contract's not-ready answers (backend-manifest.json), so
+  // the page and the API agree: config carries readiness flags only, and the
+  // start route sends a browser to a page of this site that says sign-in is
+  // not set up yet while a script gets the 409 it can read.
   if (path === "/api/auth/config" && method === "GET") {
-    return apiJson({ sign_in_ready: false, google: false, reason: "google_not_connected" }, 200);
+    return apiJson({ sign_in_ready: false }, 200);
+  }
+  if (path === "/api/auth/google/start" && method === "GET") {
+    if (wantsJson(request)) return apiJson({ error: "google_auth_not_configured" }, 409);
+    return apiRedirect(`${origin}/?sign_in=google_auth_not_configured`);
   }
 
 
@@ -780,7 +816,30 @@ async function handleApi(request, env) {
         body: form,
       });
       if (response.ok) checkout = await response.json();
-    } catch { /* the 502 below */ }
+      else {
+        // The provider's own reason (an archived price, a bad key) stays in the
+        // Worker's log: a 502 without it costs a round to diagnose.
+        console.error("stripe_checkout_failed", response.status, (await response.text()).slice(0, 400));
+        // A configured price id goes stale whenever the provider archives a
+        // superseded price, and one mistyped character does the same. Rather
+        // than answer 502 for a tier that is still sold, charge the tier's
+        // current active price on this project's own tagged products
+        // (the same lookup /api/pay/status reports) and try once more.
+        const current = await activePriceForTier(env, secret, plan);
+        if (current && current !== priceId) {
+          form.set("line_items[0][price]", current);
+          const retry = await fetch("https://api.stripe.com/v1/checkout/sessions", {
+            method: "POST",
+            headers: { authorization: `Bearer ${secret}`, "content-type": "application/x-www-form-urlencoded" },
+            body: form,
+          });
+          if (retry.ok) {
+            checkout = await retry.json();
+            console.warn("stripe_checkout_price_recovered", plan, priceId, current);
+          } else console.error("stripe_checkout_failed", retry.status, (await retry.text()).slice(0, 400));
+        }
+      }
+    } catch (error) { console.error("stripe_checkout_unreachable", String(error)); }
     if (!checkout || !checkout.url) return apiJson({ error: "checkout_unavailable" }, 502);
     return apiRedirect(checkout.url);
   }

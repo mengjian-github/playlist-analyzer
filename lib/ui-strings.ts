@@ -153,7 +153,7 @@ const extraCopy = {
   toolErrorUnknown: "The audit did not finish. Your files stay on this page — try again.",
   accountSignIn: "Sign in",
   accountSignOut: "Sign out",
-  accountSettingUp: "Sign-in is being set up",
+  accountSettingUp: "Sign-in is not set up yet",
   accountRetry: "Retry",
   accountFree: "Free plan",
 } satisfies Record<string, string>;
