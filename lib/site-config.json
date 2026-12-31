@@ -73,6 +73,34 @@
       "lastModified": "2026-12-27"
     },
     {
+      "path": "/playlist-analyzer-pro/",
+      "contentKey": "playlist-analyzer-pro",
+      "title": "Playlist Analyzer Pro – The Checks Behind Every Number",
+      "description": "Playlist Analyzer Pro reads a playlist file or a recording in your browser. This page shows a five-row example, how duplicates and duration totals are checked, and where the two paths disagree.",
+      "index": true,
+      "canonical": "/playlist-analyzer-pro/",
+      "navLabel": "Features",
+      "role": "feature",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "publicExposure": true,
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/playlist-analyzer-pro/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "02a2f73b13df4145c95adf5328b7ab441e63f60c4536a553bffd3d09d41eb504",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:db29a33ada4ad6fb24872601048e721f780382ed896d3be703a5d88dc4353101",
+      "verdict": "not_applicable",
+      "lastModified": "2026-12-31"
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Playlist Analyzer Pro – Plans & Pricing",
@@ -310,6 +338,10 @@
     {
       "label": "Methodology",
       "href": "/methodology/"
+    },
+    {
+      "label": "Features",
+      "href": "/playlist-analyzer-pro/"
     }
   ],
   "navGroups": [],
@@ -576,6 +608,54 @@
             "type": "cards",
             "variant": "definition rows ending in one quiet link into the home workb",
             "source": "choosing-inputs"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/playlist-analyzer-pro/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "hero",
+            "variant": "one compact line naming the feature page, one short hint under it, the analyzer tool below",
+            "emphasis": "lead"
+          },
+          {
+            "type": "table",
+            "variant": "the five-row sample as a small table followed by the steps that check every number",
+            "source": "five-row-example"
+          },
+          {
+            "type": "cards",
+            "variant": "definition rows: the file path, the audio path, and what each can answer",
+            "source": "two-paths"
+          },
+          {
+            "type": "cards",
+            "variant": "method definition rows, one check per row",
+            "source": "checks"
+          },
+          {
+            "type": "cards",
+            "variant": "honest-limit rows: heading above one sentence, no boxes",
+            "source": "limits"
+          },
+          {
+            "type": "cards",
+            "variant": "symptom-and-fix rows: heading names the symptom, sentence names the recovery",
+            "source": "errors-recovery"
+          },
+          {
+            "type": "actions",
+            "variant": "closing band with one underlined tool verb linking back to the analyzer on the page",
+            "source": "back-to-tool"
           },
           {
             "type": "footer"
@@ -1572,6 +1652,10 @@
         {
           "label": "Methodology",
           "href": "/methodology/"
+        },
+        {
+          "label": "Features",
+          "href": "/playlist-analyzer-pro/"
         },
         {
           "label": "About",

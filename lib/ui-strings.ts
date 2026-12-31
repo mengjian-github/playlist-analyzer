@@ -42,6 +42,7 @@ const primary = {
   toolRetry: "Try again",
   toolClear: "Clear",
   toolSample: "Try a sample playlist",
+  toolSampleFive: "Try the five-row sample",
   toolAddMissing: "Add a playlist file first",
 
   // Tool — primary action states
@@ -101,6 +102,7 @@ const primary = {
   toolErrorUnsupportedTitle: "This file type is not supported",
   toolErrorUnsupportedLine: "Pick a CSV, Spotify JSON, or audio file.",
   toolSampleLoaded: "Sample loaded. Run the audit.",
+  toolSampleFiveLoaded: "Five-row sample loaded. Run the audit.",
   toolEstimate: "usually a few seconds",
 
   // Tool — frame label

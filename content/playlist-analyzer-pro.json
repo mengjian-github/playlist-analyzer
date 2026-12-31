@@ -1,0 +1,285 @@
+{
+  "title": "Playlist Analyzer Pro – The Checks Behind Every Number",
+  "description": "Playlist Analyzer Pro reads a playlist file or a recording in your browser. This page shows a five-row example, how duplicates and duration totals are checked, and where the two paths disagree.",
+  "h1": "Playlist Analyzer Pro explained",
+  "heroText": "Drop a playlist file or a recording; the report appears under the tool.",
+  "ctas": [
+    {
+      "label": "Analyze a playlist now",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "Read the methodology",
+      "href": "/methodology/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "five-row-example",
+      "title": "A five-row example you can check by hand",
+      "body": "The tool carries a second sample named five-row-sample.csv. It loads through the same path as a file you pick yourself, so the report you see is the report the code produces for everyone. The file has one header row and five data rows in three columns. Press Try the five-row sample, then Run the audit, and compare the report with the figures below. A dash in the table marks an empty cell.",
+      "table": {
+        "caption": "five-row-sample.csv as the tool reads it",
+        "columns": [
+          "Row",
+          "Track Name",
+          "Artist Name(s)",
+          "Duration (ms)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "1",
+              "Harbour Lights",
+              "Nora Vale",
+              "180000"
+            ]
+          },
+          {
+            "cells": [
+              "2",
+              "harbour lights",
+              "Nora Vale",
+              "210000"
+            ]
+          },
+          {
+            "cells": [
+              "3",
+              "Harbour Lights",
+              "The Tides",
+              "170000"
+            ]
+          },
+          {
+            "cells": [
+              "4",
+              "Paper Kites",
+              "—",
+              "160000"
+            ]
+          },
+          {
+            "cells": [
+              "5",
+              "Quiet Signal",
+              "Nora Vale",
+              "—"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "Count the rows.",
+          "body": "One header line and five data lines make five rows in the report. No row is dropped for having an empty cell."
+        },
+        {
+          "title": "Add the durations.",
+          "body": "The four known values are 180000, 210000, 170000 and 160000 milliseconds. That is 3:00 + 3:30 + 2:50 + 2:40, which is 720 seconds, shown as 12:00. Row 5 has no duration, so it adds nothing to the total and the missing list names it once, as a duration."
+        },
+        {
+          "title": "Compare the first two rows.",
+          "body": "After trimming, lowercasing and collapsing whitespace, row 1 and row 2 carry the same title and the same artist. They form one duplicate group of two rows. Their durations differ, 3:00 against 3:30, and that does not clear the match. Both rows stay in the report: the group is flagged, never removed."
+        },
+        {
+          "title": "Compare row 3.",
+          "body": "Its title normalises to the same words, but the artist is The Tides, so it is not part of the duplicate group. It is listed as the same title by a different artist, together with rows 1 and 2."
+        },
+        {
+          "title": "Count the missing fields.",
+          "body": "Row 4 is missing an artist and row 5 is missing a duration, so the report shows 2 missing fields and lists both. A missing title, a missing artist and a missing duration are counted as three separate things; here there is no missing title."
+        },
+        {
+          "title": "Look for near duplicates.",
+          "body": "There are none. Row 2 is identical to row 1 once normalised, and every other pair differs by more than one character or belongs to a different artist."
+        },
+        {
+          "title": "Check the artist counts.",
+          "body": "Nora Vale appears on rows 1, 2 and 5, and The Tides on row 3, so the artist counts are 3 and 1. An artist is counted by the credit as written in the row, so a credit that differs in capitalisation is a second artist."
+        }
+      ]
+    },
+    {
+      "id": "two-paths",
+      "title": "The file path and the audio path",
+      "body": "A playlist file and a recording answer different questions. Playlist Analyzer Pro keeps the two apart, because a list carries no sound and a recording carries no rows. The table says which path can answer what.",
+      "table": {
+        "caption": "What each path can tell you",
+        "columns": [
+          "What you want to know",
+          "Playlist file (CSV or JSON)",
+          "Recording (audio)"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "How many rows the list holds",
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "cells": [
+              "Which rows repeat a title and artist",
+              "Yes",
+              "No"
+            ]
+          },
+          {
+            "cells": [
+              "How long the list runs",
+              "Yes, from the durations in the file",
+              "No"
+            ]
+          },
+          {
+            "cells": [
+              "Tempo of a track",
+              "No",
+              "Yes, estimated from the samples"
+            ]
+          },
+          {
+            "cells": [
+              "Key and Camelot code",
+              "No",
+              "Yes, estimated from the samples"
+            ]
+          },
+          {
+            "cells": [
+              "Energy across the track",
+              "No",
+              "Yes, measured from the samples"
+            ]
+          }
+        ]
+      },
+      "items": [
+        {
+          "title": "The file path",
+          "body": "A CSV or JSON export is read as text. It can supply a title, an artist credit and a duration for each row, and from those the tool works out duplicate groups, same-title groups, missing fields and the total runtime. Nothing else is read from it. BPM and key columns in a CSV or JSON are not read, whatever they contain."
+        },
+        {
+          "title": "The audio path",
+          "body": "A recording is decoded into samples in your browser. Tempo, key, the Camelot label and the energy curve are computed from those samples alone. Each recording is one entry in the audio readings, named by its file. An entry is not matched to a row of a text list, even when a title in the list resembles the file name."
+        },
+        {
+          "title": "When both are present",
+          "body": "A run that holds a list and recordings shows both kinds of result in their own place: the row checks for the list, the readings for the recordings. Neither one corrects the other, and a reading never changes a row's duration or a row's place in a duplicate group."
+        }
+      ]
+    },
+    {
+      "id": "checks",
+      "title": "How duplicates and duration totals are checked",
+      "body": "Every text comparison starts with the same normalisation. Each title and each artist credit is trimmed of outer spaces, lowercased, and has every run of whitespace collapsed to a single space. The comparisons below use that normalised text, so a title typed in capitals matches the same words in mixed case.",
+      "items": [
+        {
+          "title": "Exact duplicates",
+          "body": "Rows are keyed on the normalised title plus the normalised artist. Rows that share a key form one duplicate group. The group is flagged for your review and never removed, because a list can hold two entries on purpose: a single and its extended version, or the same track on two albums."
+        },
+        {
+          "title": "Near duplicates",
+          "body": "Two rows with the same artist are treated as a near match when their titles differ by one single-character edit and both titles are at least five characters long. Titles shorter than that are never treated as a near match, so a one-letter title cannot pair with another by accident. A near match is flagged as a duplicate group of two rows, like an exact match."
+        },
+        {
+          "title": "Same title, other artists",
+          "body": "Rows whose normalised title is the same but whose artists differ are listed together. A cover or a same-named track is a different recording, so it is kept out of the duplicate groups and shown in its own list."
+        },
+        {
+          "title": "Missing fields",
+          "body": "A missing title, a missing artist and a missing duration are counted separately. A row with no duration is still listed and still takes part in the title comparisons; it is only left out of the runtime total."
+        },
+        {
+          "title": "Reading a duration",
+          "body": "A clock value such as 3:05 is read as 185 seconds, and an hour value such as 1:02:03 is read the same way. A Duration (ms) column is converted from milliseconds once. A seconds column is taken as seconds. In a plain duration column a bare number is treated as seconds. In a JSON export the duration is a plain number with no column name, so it is read as milliseconds and that reading is only a guess. In a file with at least two durations, a guess is divided by ten when it alone would make a track longer than fifteen minutes and more than five times the median of the tracks that fit the fifteen-minute limit, or when every duration in the file would make a track longer than ten minutes."
+        },
+        {
+          "title": "Adding up the runtime",
+          "body": "The total adds only the durations that parsed. Rows with a missing or unreadable duration contribute nothing, and the number of those rows is shown beside the total so a short runtime is never mistaken for a short list."
+        }
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limits, and why the two paths can disagree",
+      "body": "A figure taken from a file and a figure measured from a recording can describe different things. Playlist Analyzer Pro reports each one as it is and does not try to reconcile them.",
+      "items": [
+        {
+          "title": "A file's duration is the export's claim",
+          "body": "A list carries the length the exporting service recorded. The recording you own can be a different master, a radio edit or a file with extra silence, so its decoded length can be longer or shorter than the row says."
+        },
+        {
+          "title": "Tempo is searched in one range",
+          "body": "Tempo is searched between 70 and 180 BPM, with octave folding so that a half-time or double-time reading folds back into that range. A result near either end of the range can be the folded version of a tempo outside it."
+        },
+        {
+          "title": "Key comes from the opening",
+          "body": "Key is estimated from at most the first four minutes of a recording. A track that changes key, or that reaches its tonal centre late, can be labelled by its opening rather than by the passage you have in mind."
+        },
+        {
+          "title": "A reading is not proof",
+          "body": "A tempo or a key is an estimate made from the decoded samples. It is not proof that a clear beat exists, that the tempo is steady, or that the track stays in one key. Listen before you commit to a transition."
+        },
+        {
+          "title": "No audio, no reading",
+          "body": "A text list never produces a tempo, a key, a Camelot code or an energy curve, whatever columns it carries. Only a recording the browser can decode produces those."
+        },
+        {
+          "title": "Readings stay separate",
+          "body": "An audio reading is its own entry. It is not attached to a row, so a list and a recording that happen to share a name are still two results, and a file that fails to decode leaves the list results untouched."
+        }
+      ]
+    },
+    {
+      "id": "errors-recovery",
+      "title": "Common errors and how to recover",
+      "body": "Most wrong results come from the file, not from the checks. Each case below has a recovery that needs no change to the tool.",
+      "items": [
+        {
+          "title": "A total of 0:00 with rows present",
+          "body": "The durations were not found. Check that the header names a duration column, that the values are not empty, and that the column was not split by a comma inside an unquoted title. Fix the header or the quoting and run the audit again."
+        },
+        {
+          "title": "A runtime far too long",
+          "body": "A millisecond value in a plain duration column is read as seconds, which turns a three-minute track into fifty hours. Rename the column Duration (ms) or write the value as 3:00, then run the audit again."
+        },
+        {
+          "title": "A duplicate you expected is missing",
+          "body": "The artist credits differ after normalisation, for example a solo name on one row and a name with a second artist on the other. Compare the two credits as they are printed and decide which one your list should keep."
+        },
+        {
+          "title": "A group you did not expect",
+          "body": "The same title and artist appear twice, spelled the same apart from case or spacing. Open the group, read the durations, and keep both rows if the list needs them."
+        },
+        {
+          "title": "A recording gives no reading",
+          "body": "The browser could not decode that file. The list results stay as they are. Convert the recording to a format the browser decodes and add it again."
+        },
+        {
+          "title": "Nothing happens after a drop",
+          "body": "Check that the file landed in the playlist or the audio side of the selection. Choose the file again with the file picker if the drop was refused."
+        }
+      ]
+    },
+    {
+      "id": "back-to-tool",
+      "title": "Run the checks on your own list",
+      "body": "Load a CSV or JSON export, or add recordings, and read the report under the tool at the top of this page. The [methodology](/methodology/) describes the same methods at greater length, and the [analyzer on the home page](/) is the same tool.",
+      "items": [
+        {
+          "title": "Start with the five-row sample",
+          "body": "It is the quickest way to see what a clean report looks like: five rows, one duplicate group, two missing fields and a runtime of 12:00."
+        },
+        {
+          "title": "Then use your own export",
+          "body": "Export the list from the service you use, keep the title, artist and duration columns, and compare the row count and the runtime with what the service shows."
+        }
+      ]
+    }
+  ]
+}

@@ -10,6 +10,7 @@ import AnalyzePage from "./AnalyzePage";
 import ContactPage from "./ContactPage";
 import { LegalPage } from "./LegalPage";
 import { MethodologyPage } from "./MethodologyPage";
+import PlaylistAnalyzerProPage from "./PlaylistAnalyzerProPage";
 import PricingPage from "./PricingPage";
 
 // AUTO-COMPOSED by the per-route native authoring pass — entries are
@@ -29,6 +30,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/cookies/": LegalPage,
   "/methodology/": MethodologyPage,
+  "/playlist-analyzer-pro/": PlaylistAnalyzerProPage,
   "/pricing/": PricingPage,
   "/privacy/": LegalPage,
   "/refund/": LegalPage,

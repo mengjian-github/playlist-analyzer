@@ -58,6 +58,21 @@ const SAMPLE_CSV = [
   "Last Film,",
 ].join("\n");
 
+/** A second, smaller sample for the worked example on /playlist-analyzer-pro/:
+ * five data rows that each trigger one check, so every number in that page can
+ * be read off the report by hand. Row 1 and row 2 are one exact duplicate (the
+ * key ignores letter case), row 3 repeats the title under another artist, row 4
+ * has no artist and row 5 has no duration. Known durations: 180000 + 210000 +
+ * 170000 + 160000 = 720000 ms = 720 s = 12:00. */
+const FIVE_ROW_SAMPLE_CSV = [
+  "Track Name,Artist Name(s),Duration (ms)",
+  "Harbour Lights,Nora Vale,180000",
+  "harbour lights,Nora Vale,210000",
+  "Harbour Lights,The Tides,170000",
+  "Paper Kites,,160000",
+  "Quiet Signal,Nora Vale,",
+].join("\n");
+
 export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [files, setFiles] = useState<File[]>([]);
   const [stage, setStage] = useState<JobStage | null>(null);
@@ -65,7 +80,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   const [report, setReport] = useState<AuditReport | null>(null);
   const [error, setError] = useState<{ title: string; line: string; retry?: boolean } | null>(null);
   const [limitHit, setLimitHit] = useState<"tracks" | "audio" | null>(null);
-  const [sampleRun, setSampleRun] = useState(false);
+  const [sampleRun, setSampleRun] = useState<"six" | "five" | null>(null);
   const [copied, setCopied] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -91,7 +106,7 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
     setExportOpen(false);
     setError(null);
     setLimitHit(null);
-    setSampleRun(false);
+    setSampleRun(null);
   }, []);
 
   // A new selection replaces the previous one: picking or dropping files
@@ -121,8 +136,17 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
   /** One explicit way in: the six-track sample CSV, audited like any upload. */
   const loadSample = useCallback(() => {
     resetSelection();
-    setSampleRun(true);
+    setSampleRun("six");
     setFiles([new File([SAMPLE_CSV], "six-track-sample.csv", { type: "text/csv" })]);
+  }, [resetSelection]);
+
+  /** The second explicit way in: the five-row sample the worked example on
+   * /playlist-analyzer-pro/ describes, loaded as its own file and audited by
+   * the same start() run as any upload. */
+  const loadFiveRowSample = useCallback(() => {
+    resetSelection();
+    setSampleRun("five");
+    setFiles([new File([FIVE_ROW_SAMPLE_CSV], "five-row-sample.csv", { type: "text/csv" })]);
   }, [resetSelection]);
 
   const start = useCallback(async () => {
@@ -331,11 +355,20 @@ export default function PlaylistAudit({ t: ui, language = "en" }: Props) {
             pick-file slogan and without a second label on the same input id. */}
         <p className="ss-hint ss-filekinds">{ui.toolAudioHint}</p>
         {!working && files.length === 0 && (
-          <button type="button" className="ss-sample-link" onClick={loadSample}>
-            {ui.toolSample}
-          </button>
+          <div className="ss-sample-links">
+            <button type="button" className="ss-sample-link" onClick={loadSample}>
+              {ui.toolSample}
+            </button>
+            <button type="button" className="ss-sample-link" onClick={loadFiveRowSample}>
+              {ui.toolSampleFive}
+            </button>
+          </div>
         )}
-        {sampleRun && !working && <p className="ss-hint ss-sample-loaded">{ui.toolSampleLoaded}</p>}
+        {sampleRun && !working && (
+          <p className="ss-hint ss-sample-loaded">
+            {sampleRun === "five" ? ui.toolSampleFiveLoaded : ui.toolSampleLoaded}
+          </p>
+        )}
         {limitCard && <div className="ss-inline-card">{limitCard}</div>}
         <PrimaryAction
           onClick={start}
