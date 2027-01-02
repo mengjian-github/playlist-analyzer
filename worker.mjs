@@ -221,6 +221,20 @@ export default {
     // /api/pay/webhook below). Both return null on every other route, so
     // /api/auth/me, /api/auth/logout and /api/pay/webhook still reach the
     // site's own handlers in handleApi.
+    // /api/auth/config answers exactly {"sign_in_ready":<bool>} and nothing
+    // else: the page's sign-in gate reads this one key, and any extra shape
+    // from the platform bridge is folded down here.
+    if (new URL(request.url).pathname === "/api/auth/config" && request.method === "GET") {
+      const configResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4ebac79f-756" });
+      let ready = false;
+      if (configResponse) {
+        try {
+          const body = await configResponse.json();
+          ready = body && (body.sign_in_ready === true || body.signInReady === true);
+        } catch { ready = false; }
+      }
+      return apiJson({ sign_in_ready: ready === true });
+    }
     const authResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4ebac79f-756" });
     if (authResponse) return authResponse;
     const relayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4ebac79f-756", fulfill: (event, e) => fulfillStripeEvent(event, e) });
@@ -568,7 +582,15 @@ async function handleApi(request, env) {
   // broker secrets are bound. While they are not, this site answers config
   // itself with sign_in_ready:false so the page and the API agree.
   if (path === "/api/auth/config" && method === "GET") {
-    return apiJson({ sign_in_ready: false, google: false, reason: "google_not_connected" }, 200);
+    return apiJson({ sign_in_ready: false }, 200);
+  }
+
+  // A buyer sent to sign-in while Google sign-in is not connected: a script
+  // gets the 409, a browser a redirect back to a site page that explains it
+  // — never the raw JSON 404 (finding site-outcome:checkout-sign-in-return).
+  if (path === "/api/auth/google/start" && method === "GET") {
+    if (wantsJson(request)) return apiJson({ error: "google_not_connected" }, 409);
+    return apiRedirect(`${url.origin}/?sign_in=google_auth_not_configured`);
   }
 
 
@@ -727,12 +749,14 @@ async function handleApi(request, env) {
     // The contract's missing-key answer for every billing route.
     if (!secret) return apiJson({ error: "stripe_not_connected" }, 503);
     const session = await currentSession(env, request);
-    if (!session) {
-      // A signed-out visitor goes to sign-in (the contract's route order).
-      return apiRedirect(`/api/auth/google/start?from=${encodeURIComponent(keptPath(request))}`);
-    }
+    // The buyer's opaque checkout reference: a signed-in buyer carries its
+    // session id; a signed-out buyer proceeds straight to Stripe's hosted
+    // checkout as a guest (owner-accounts.md: the order binds to the buyer or
+    // guest session) — never a redirect to a sign-in route that may not be
+    // configured.
+    const clientRef = session ? session.id : `guest_${randomHex(12)}`;
     const priceId = env[`PAYMENT_PRICE_${String(plan).toUpperCase().replace(/-/g, "_")}`] || "";
-    if (!priceId) return apiJson({ error: "plan_not_found" }, 404);
+    if (!priceId) return apiJson({ error: "plan_not_found", price_missing: plan }, 404);
     const from = keptPath(request);
     // The pricing contract's order reference, carried on the checkout session
     // and the subscription it creates so fulfillment can bind them.
@@ -750,7 +774,7 @@ async function handleApi(request, env) {
     const once = PLANS[plan] === "once";
     const form = new URLSearchParams({
       mode: once ? "payment" : "subscription",
-      client_reference_id: session.id,
+      client_reference_id: clientRef,
       // owner-accounts.md: the success URL is the site's own return route; it
       // verifies the checkout server-side (never trusting the redirect
       // alone), grants on the same path as the webhook, then sends the buyer
@@ -771,17 +795,39 @@ async function handleApi(request, env) {
       form.append(`metadata[${key}]`, value);
       form.append(once ? `payment_intent_data[metadata][${key}]` : `subscription_data[metadata][${key}]`, value);
     }
-    if (session.email) form.set("customer_email", session.email);
+    if (session && session.email) form.set("customer_email", session.email);
     let checkout = null;
+    let stripeError = null;
     try {
       const response = await fetch("https://api.stripe.com/v1/checkout/sessions", {
         method: "POST",
         headers: { authorization: `Bearer ${secret}`, "content-type": "application/x-www-form-urlencoded" },
         body: form,
       });
-      if (response.ok) checkout = await response.json();
-    } catch { /* the 502 below */ }
-    if (!checkout || !checkout.url) return apiJson({ error: "checkout_unavailable" }, 502);
+      const bodyText = await response.text();
+      if (response.ok) {
+        try { checkout = JSON.parse(bodyText); } catch { checkout = null; }
+      } else {
+        // Read the actual failure out of Stripe's body instead of swallowing
+        // it: an invalid price id, a key in the wrong mode or a parameter
+        // Stripe rejects each name themselves in error.message.
+        let message = "";
+        let type = null;
+        try {
+          const parsed = JSON.parse(bodyText);
+          message = (parsed && parsed.error && parsed.error.message) || "";
+          type = (parsed && parsed.error && parsed.error.type) || null;
+        } catch { message = bodyText.slice(0, 300); }
+        stripeError = { status: response.status, type, message: message || bodyText.slice(0, 300) };
+        console.warn(`checkout_create_failed: stripe ${response.status} ${type || ""} ${stripeError.message}`);
+      }
+    } catch (err) {
+      stripeError = { status: 0, type: "network", message: String((err && err.message) || err) };
+      console.warn(`checkout_create_failed: ${stripeError.message}`);
+    }
+    if (!checkout || !checkout.url) {
+      return apiJson({ error: "checkout_unavailable", ...(stripeError ? { stripe_error: stripeError } : {}) }, 502);
+    }
     return apiRedirect(checkout.url);
   }
 
