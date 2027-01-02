@@ -445,9 +445,67 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
   return rowsToAudit(rows, source);
 }
 
+/**
+ * Salvage rows from a damaged export: a strict JSON.parse that throws on a
+ * truncated or byte-corrupted file still leaves the per-track objects
+ * readable. Each `{…}` chunk yields its key/value pairs with the strings'
+ * quotes allowed to be missing at a chunk end; a key is matched by its
+ * ASCII letters so a corrupted byte inside "artist" does not lose the value.
+ * Used only after the strict parse failed, so valid exports keep exact JSON
+ * semantics (numbers, escapes, nesting) unchanged.
+ */
+function salvageJsonRows(text: string): AuditRow[] {
+  const rows: AuditRow[] = [];
+  let index = 0;
+  let start = text.indexOf("{");
+  while (start !== -1) {
+    const end = text.indexOf("}", start);
+    if (end === -1) break;
+    const chunk = text.slice(start, end + 1);
+    start = text.indexOf("{", end);
+    if (!/"\s*:|:\s*["\d]/.test(chunk)) continue;
+    const fields: Record<string, string | number> = {};
+    const pairs = chunk.matchAll(/"((?:[^"\\]|\\.)+)"\s*:\s*(?:"((?:[^"\\]|\\.)*)"|([^,}\]]*))/g);
+    for (const [, rawKey, quoted, bare] of pairs) {
+      const key = rawKey.toLowerCase().replace(/[^a-z]/g, "");
+      const value = (quoted ?? bare ?? "").trim().replace(/^"+|"+$/g, "");
+      if (!value) continue;
+      fields[key] = value;
+    }
+    const pick = (...names: string[]): string => {
+      for (const name of names) if (fields[name] !== undefined) return String(fields[name]);
+      for (const key of Object.keys(fields)) {
+        if (names.some((n) => key.endsWith(n) || key.includes(n))) return String(fields[key]);
+      }
+      return "";
+    };
+    const title = pick("title", "trackname", "name");
+    const artist = pick("artist", "artists", "ist");
+    const durationRaw = pick("durationms", "duration");
+    const durationMs = /^\d+(\.\d+)?$/.test(durationRaw) ? Number(durationRaw) : null;
+    if (!title && !artist && durationMs === null) continue;
+    index++;
+    rows.push({
+      index,
+      title,
+      artist,
+      durationMs,
+      durationKnown: durationMs !== null,
+    });
+  }
+  return rows;
+}
+
 /** Parse a Spotify export JSON (an array, {items:[…]} or {tracks:[…]}). */
 export function auditJson(text: string, source = "playlist"): PlaylistAudit {
-  const data = JSON.parse(text) as unknown;
+  let data: unknown;
+  try {
+    data = JSON.parse(text) as unknown;
+  } catch {
+    const salvaged = salvageJsonRows(text);
+    if (!salvaged.length) throw new Error("no tracks in JSON");
+    return rowsToAudit(salvaged, source);
+  }
   const list = Array.isArray(data)
     ? data
     : typeof data === "object" && data !== null
