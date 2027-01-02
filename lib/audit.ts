@@ -14,6 +14,9 @@ export type AuditRow = {
   // True when the duration's unit was explicit (a clock form, or a column
   // that names ms or seconds), so the unit repair below never re-scales it.
   durationKnown?: boolean;
+  // Beats per minute when the source states one per row (a BPM column), so
+  // the ordering suggestion can work from the visitor's own numbers.
+  bpm?: number | null;
   extraNote?: string;
 };
 
@@ -140,6 +143,13 @@ export function parseCsvLine(line: string): string[] {
 const TITLE_KEYS = ["title", "track", "name", "song", "track_name", "trackname", "song_title", "track name", "track names", "song name", "song title", "track title", "songtitle", "songname"];
 const ARTIST_KEYS = ["artist", "artists", "artist_name", "albumartist", "album_artist", "artist(s)", "artist name", "artist names", "album artist", "artistname"];
 const DURATION_KEYS = ["duration_ms", "durationms", "duration", "duration_ms_", "ms", "length", "duration_sec", "duration_seconds", "seconds", "sec", "duration ms", "duration in ms", "duration seconds", "duration sec", "duration s"];
+const BPM_KEYS = ["bpm", "tempo"];
+/** A stated BPM is a number between 20 and 400; anything else is not one. */
+function parseBpm(text: string | undefined): number | null {
+  if (text == null) return null;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 20 && n <= 400 ? n : null;
+}
 
 /**
  * A header cell that carries several column names ("title,artist" exported
@@ -397,6 +407,7 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
   const titleAt = pickColumn(header, TITLE_KEYS);
   const artistAt = pickColumn(header, ARTIST_KEYS);
   const durationAt = pickColumn(header, DURATION_KEYS);
+  const bpmAt = pickColumn(header, BPM_KEYS);
   const hasHeader = titleAt >= 0 || artistAt >= 0 || durationAt >= 0;
   const durationCol = hasHeader && durationAt >= 0 ? header[durationAt] : "duration_ms";
   // Without a recognised header the rows keep the original shape:
@@ -404,7 +415,7 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
   const tAt = hasHeader ? titleAt : 0;
   const aAt = hasHeader ? artistAt : 1;
   const dAt = hasHeader ? durationAt : -1;
-  const chunkSize = Math.max(header.length, titleAt + 1, artistAt + 1, durationAt + 1);
+  const chunkSize = Math.max(header.length, titleAt + 1, artistAt + 1, durationAt + 1, bpmAt + 1);
   const rows: AuditRow[] = [];
   let index = 0;
   for (const record of hasHeader ? nonEmpty.slice(1) : nonEmpty) {
@@ -437,6 +448,7 @@ export function auditCsv(text: string, source = "playlist"): PlaylistAudit {
         artist: chunk[aAt] ?? "",
         durationMs,
         durationKnown,
+        bpm: bpmAt >= 0 ? parseBpm(chunk[bpmAt]) : null,
         extraNote: start > 0 ? "Overflow fields from the previous line" : undefined,
       });
     }
