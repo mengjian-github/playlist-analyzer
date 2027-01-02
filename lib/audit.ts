@@ -474,10 +474,10 @@ export function auditJson(text: string, source = "playlist"): PlaylistAudit {
       ? track.artists.map((a: any) => (typeof a === "string" ? a : a?.name)).filter(Boolean).join(", ")
       : typeof track.artist === "string" ? track.artist
       : Array.isArray(obj.artists) ? obj.artists.map((a: any) => a?.name ?? a).filter(Boolean).join(", ")
-      : "";
+      : typeof track.artist === "string" && track.artist ? track.artist : "";
     rows.push({
       index: i + 1,
-      title: String(track.name ?? track.track_name ?? ""),
+      title: String(track.name ?? track.track_name ?? track.title ?? ""),
       artist: String(artistNames),
       durationMs: Number(track.duration_ms ?? track.durationMs ?? obj.duration_ms) || null,
     });
